@@ -1,0 +1,19 @@
+# dependencias y compilados
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# configuración local con credenciales de desarrollo
+.env
+.env.*
+!.env.example
+
+# sistema / editor
+.DS_Store
+.idea/
+.vscode/
+*.log
+
+# herramientas del editor
+.claude/

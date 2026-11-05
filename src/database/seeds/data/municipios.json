@@ -1,0 +1,66 @@
+[
+  {
+    "id": "869a65af-1b8c-529b-a6cd-d47b73efd805",
+    "departamentoId": "4ab273b4-ae5f-56a2-add6-544657ae311a",
+    "nombre": "Medellín",
+    "codigoDane": "05001",
+    "lat": 6.2442,
+    "lng": -75.5812
+  },
+  {
+    "id": "de8f8dcd-be59-59a6-962e-69c3004a791b",
+    "departamentoId": "4ab273b4-ae5f-56a2-add6-544657ae311a",
+    "nombre": "Rionegro",
+    "codigoDane": "05615",
+    "lat": 6.1552,
+    "lng": -75.3737
+  },
+  {
+    "id": "de3464a6-5e44-5d2e-8769-bdae0d0c12f3",
+    "departamentoId": "4ab273b4-ae5f-56a2-add6-544657ae311a",
+    "nombre": "Santa Rosa de Osos",
+    "codigoDane": "05686",
+    "lat": 6.6417,
+    "lng": -75.4592
+  },
+  {
+    "id": "a07296c9-4004-53f4-a267-1fcd3ab4b1be",
+    "departamentoId": "bb06d059-d15c-5f26-86bd-f70e076eff18",
+    "nombre": "Fusagasugá",
+    "codigoDane": "25290",
+    "lat": 4.3367,
+    "lng": -74.3636
+  },
+  {
+    "id": "cf57d476-b363-5872-a3a3-7f1f2204f5a5",
+    "departamentoId": "bb06d059-d15c-5f26-86bd-f70e076eff18",
+    "nombre": "Zipaquirá",
+    "codigoDane": "25899",
+    "lat": 5.0228,
+    "lng": -74.0049
+  },
+  {
+    "id": "463d9fc1-f19c-5eb8-9c9e-d7ce484e6635",
+    "departamentoId": "bb06d059-d15c-5f26-86bd-f70e076eff18",
+    "nombre": "Facatativá",
+    "codigoDane": "25269",
+    "lat": 4.8137,
+    "lng": -74.3541
+  },
+  {
+    "id": "264d07de-9ee0-51cc-bf5c-55c94157f58b",
+    "departamentoId": "0db7ec8c-0f28-5079-9bec-a71bc36f8a15",
+    "nombre": "Bucaramanga",
+    "codigoDane": "68001",
+    "lat": 7.1193,
+    "lng": -73.1227
+  },
+  {
+    "id": "21da7ff8-bf3f-5949-a2db-0e48b198ba2b",
+    "departamentoId": "0db7ec8c-0f28-5079-9bec-a71bc36f8a15",
+    "nombre": "San Gil",
+    "codigoDane": "68679",
+    "lat": 6.5558,
+    "lng": -73.1337
+  }
+]

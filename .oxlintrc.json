@@ -1,0 +1,23 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "import", "node"],
+  "categories": {
+    "correctness": "error"
+  },
+  "rules": {
+    "typescript/no-explicit-any": "off",
+    "typescript/no-floating-promises": "error",
+    "typescript/no-unused-vars": "error",
+    "no-console": "error"
+  },
+  "overrides": [
+    {
+      "files": ["src/database/cli/**/*.ts", "src/database/seeds/**/*.ts", "src/database/migrador.ts"],
+      "rules": { "no-console": "off" }
+    }
+  ],
+  "ignorePatterns": ["dist/**", "node_modules/**", "src/database/seeds/data/**"],
+  "env": {
+    "node": true
+  }
+}

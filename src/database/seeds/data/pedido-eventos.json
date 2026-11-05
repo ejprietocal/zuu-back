@@ -1,0 +1,316 @@
+[
+  {
+    "id": "7044e62e-6193-5642-bd0a-0ec654102960",
+    "pedidoId": "84d77e2f-80d9-546b-8388-822aefe4f4d4",
+    "estadoAnterior": null,
+    "estado": "creado",
+    "actorId": "e4638dab-52c2-5ff3-8c29-1e129680b529",
+    "actorNombre": "Luz Marina Restrepo",
+    "actorRol": "comprador",
+    "creadoEn": "2026-09-12T08:20:00-05:00"
+  },
+  {
+    "id": "2e4f954c-88a1-5809-b4e9-16e91710e1db",
+    "pedidoId": "84d77e2f-80d9-546b-8388-822aefe4f4d4",
+    "estadoAnterior": "creado",
+    "estado": "aceptado",
+    "actorId": "6dfe8879-2b27-57d3-bc2e-e09c1b945856",
+    "actorNombre": "Julián Cárdenas",
+    "actorRol": "vendedor",
+    "nota": "Disponible. Despachamos mañana.",
+    "creadoEn": "2026-09-12T09:05:00-05:00"
+  },
+  {
+    "id": "b962691c-baf4-5700-bc34-b78a78942271",
+    "pedidoId": "84d77e2f-80d9-546b-8388-822aefe4f4d4",
+    "estadoAnterior": "aceptado",
+    "estado": "confirmado",
+    "actorId": "6dfe8879-2b27-57d3-bc2e-e09c1b945856",
+    "actorNombre": "Julián Cárdenas",
+    "actorRol": "vendedor",
+    "nota": "Pago recibido por transferencia.",
+    "creadoEn": "2026-09-12T11:40:00-05:00"
+  },
+  {
+    "id": "a53daee9-c2d3-5379-ab66-1be1371194ea",
+    "pedidoId": "84d77e2f-80d9-546b-8388-822aefe4f4d4",
+    "estadoAnterior": "confirmado",
+    "estado": "entregado",
+    "actorId": "6dfe8879-2b27-57d3-bc2e-e09c1b945856",
+    "actorNombre": "Julián Cárdenas",
+    "actorRol": "vendedor",
+    "nota": "Entregado y recibido por Luz Marina.",
+    "creadoEn": "2026-09-14T15:10:00-05:00"
+  },
+  {
+    "id": "e17a1794-adeb-54d1-b40b-89f457f2b879",
+    "pedidoId": "a8e0458b-9cef-5399-a7e0-15aaa0b2a64b",
+    "estadoAnterior": null,
+    "estado": "creado",
+    "actorId": "267b3068-b28d-5e8e-a74a-7131bd2abebf",
+    "actorNombre": "Carlos Muñoz",
+    "actorRol": "comprador",
+    "creadoEn": "2026-10-08T09:15:00-05:00"
+  },
+  {
+    "id": "672c09f1-e9a8-5d9d-b82f-f678ede9cf19",
+    "pedidoId": "a8e0458b-9cef-5399-a7e0-15aaa0b2a64b",
+    "estadoAnterior": "creado",
+    "estado": "aceptado",
+    "actorId": "60170934-84ae-5e17-9eba-a1deab364f03",
+    "actorNombre": "Ricardo Gaviria",
+    "actorRol": "vendedor",
+    "nota": "Pollitas listas para el 10 de octubre.",
+    "creadoEn": "2026-10-08T10:00:00-05:00"
+  },
+  {
+    "id": "88b7d1a1-51db-5bb7-991d-cadfb77936a1",
+    "pedidoId": "a8e0458b-9cef-5399-a7e0-15aaa0b2a64b",
+    "estadoAnterior": "aceptado",
+    "estado": "confirmado",
+    "actorId": "60170934-84ae-5e17-9eba-a1deab364f03",
+    "actorNombre": "Ricardo Gaviria",
+    "actorRol": "vendedor",
+    "nota": "Transferencia verificada.",
+    "creadoEn": "2026-10-09T08:30:00-05:00"
+  },
+  {
+    "id": "92c6f366-d3ab-5e14-ad7f-df187c65ef89",
+    "pedidoId": "a8e0458b-9cef-5399-a7e0-15aaa0b2a64b",
+    "estadoAnterior": "confirmado",
+    "estado": "entregado",
+    "actorId": "60170934-84ae-5e17-9eba-a1deab364f03",
+    "actorNombre": "Ricardo Gaviria",
+    "actorRol": "vendedor",
+    "nota": "Entrega en finca. 100 pollitas en buen estado.",
+    "creadoEn": "2026-10-11T14:00:00-05:00"
+  },
+  {
+    "id": "fa9d65f1-b772-53dc-82a3-8203286a16b7",
+    "pedidoId": "a5ffdf2b-f6e9-5d34-b65c-f53b816f15bd",
+    "estadoAnterior": null,
+    "estado": "creado",
+    "actorId": "64122280-e156-5595-afba-508327f08d5e",
+    "actorNombre": "Jhon Fredy Ortiz",
+    "actorRol": "comprador",
+    "creadoEn": "2026-10-28T10:40:00-05:00"
+  },
+  {
+    "id": "b79361a3-768b-5651-84bc-84866c3587f1",
+    "pedidoId": "a5ffdf2b-f6e9-5d34-b65c-f53b816f15bd",
+    "estadoAnterior": "creado",
+    "estado": "aceptado",
+    "actorId": "77d36125-cee8-5245-8a60-92e509f5f021",
+    "actorNombre": "Óscar Mantilla",
+    "actorRol": "vendedor",
+    "creadoEn": "2026-10-28T11:20:00-05:00"
+  },
+  {
+    "id": "df4847e2-e5cf-5473-b59c-14af5eabef59",
+    "pedidoId": "a5ffdf2b-f6e9-5d34-b65c-f53b816f15bd",
+    "estadoAnterior": "aceptado",
+    "estado": "confirmado",
+    "actorId": "77d36125-cee8-5245-8a60-92e509f5f021",
+    "actorNombre": "Óscar Mantilla",
+    "actorRol": "vendedor",
+    "nota": "Pago confirmado. Programamos despacho.",
+    "creadoEn": "2026-10-29T09:00:00-05:00"
+  },
+  {
+    "id": "fd67ab4c-6aed-513a-834e-726f7e1e97c4",
+    "pedidoId": "927921a3-a524-5e02-8ee0-1af5e0373c34",
+    "estadoAnterior": null,
+    "estado": "creado",
+    "actorId": "267b3068-b28d-5e8e-a74a-7131bd2abebf",
+    "actorNombre": "Carlos Muñoz",
+    "actorRol": "comprador",
+    "creadoEn": "2026-11-01T16:05:00-05:00"
+  },
+  {
+    "id": "b5d6373e-cb9f-5bd1-ac6a-669198c94494",
+    "pedidoId": "927921a3-a524-5e02-8ee0-1af5e0373c34",
+    "estadoAnterior": "creado",
+    "estado": "aceptado",
+    "actorId": "b3db51d8-4e66-5454-8a18-ed343dcb071b",
+    "actorNombre": "Hernán Zapata",
+    "actorRol": "vendedor",
+    "nota": "Pago contra entrega acordado.",
+    "creadoEn": "2026-11-02T08:10:00-05:00"
+  },
+  {
+    "id": "6f92bdb7-7af1-512f-9910-e72248cdbdb8",
+    "pedidoId": "9e82707d-74b1-539a-80be-ccf3d78fc7f4",
+    "estadoAnterior": null,
+    "estado": "creado",
+    "actorId": "e4638dab-52c2-5ff3-8c29-1e129680b529",
+    "actorNombre": "Luz Marina Restrepo",
+    "actorRol": "comprador",
+    "creadoEn": "2026-11-03T07:50:00-05:00"
+  },
+  {
+    "id": "002bef47-74cb-5e9d-9b0d-d5275053235a",
+    "pedidoId": "5200676c-d5ef-5427-8970-eda228f99b35",
+    "estadoAnterior": null,
+    "estado": "creado",
+    "actorId": "64122280-e156-5595-afba-508327f08d5e",
+    "actorNombre": "Jhon Fredy Ortiz",
+    "actorRol": "comprador",
+    "nota": "Cotización enviada.",
+    "creadoEn": "2026-11-04T07:30:00-05:00"
+  },
+  {
+    "id": "eeac3da6-d0a0-57ac-94ba-aba5ea17255f",
+    "pedidoId": "72f352ae-589c-5a88-baf5-c1298cc34450",
+    "estadoAnterior": null,
+    "estado": "creado",
+    "actorId": "267b3068-b28d-5e8e-a74a-7131bd2abebf",
+    "actorNombre": "Carlos Muñoz",
+    "actorRol": "comprador",
+    "creadoEn": "2026-10-20T12:10:00-05:00"
+  },
+  {
+    "id": "76f07606-fa05-51a8-b119-7c1b896f9afd",
+    "pedidoId": "72f352ae-589c-5a88-baf5-c1298cc34450",
+    "estadoAnterior": "creado",
+    "estado": "rechazado",
+    "actorId": "c5daa390-94c6-5ad9-b97d-b722404a07ed",
+    "actorNombre": "Patricia Londoño",
+    "actorRol": "vendedor",
+    "nota": "Producto en reposición, no alcanzamos la fecha pedida.",
+    "creadoEn": "2026-10-20T15:30:00-05:00"
+  },
+  {
+    "id": "7eb38dc8-1864-56cd-a8ee-3c1d95631072",
+    "pedidoId": "f8dda630-f5f3-5727-920f-f2cfb91274b0",
+    "estadoAnterior": null,
+    "estado": "creado",
+    "actorId": "e4638dab-52c2-5ff3-8c29-1e129680b529",
+    "actorNombre": "Luz Marina Restrepo",
+    "actorRol": "comprador",
+    "creadoEn": "2026-10-15T09:00:00-05:00"
+  },
+  {
+    "id": "05a9cba1-5756-5c7f-ad8a-5bbd2570e9c2",
+    "pedidoId": "f8dda630-f5f3-5727-920f-f2cfb91274b0",
+    "estadoAnterior": "creado",
+    "estado": "aceptado",
+    "actorId": "6dfe8879-2b27-57d3-bc2e-e09c1b945856",
+    "actorNombre": "Julián Cárdenas",
+    "actorRol": "vendedor",
+    "creadoEn": "2026-10-15T10:20:00-05:00"
+  },
+  {
+    "id": "c4736246-db39-55c3-b04b-9a170e751aa7",
+    "pedidoId": "f8dda630-f5f3-5727-920f-f2cfb91274b0",
+    "estadoAnterior": "aceptado",
+    "estado": "cancelado",
+    "actorId": "e4638dab-52c2-5ff3-8c29-1e129680b529",
+    "actorNombre": "Luz Marina Restrepo",
+    "actorRol": "comprador",
+    "nota": "Encontré el concentrado a mejor precio.",
+    "creadoEn": "2026-10-16T08:00:00-05:00"
+  },
+  {
+    "id": "84eebd9b-ccb1-5500-8e5c-5f3d88818c67",
+    "pedidoId": "b80a562b-d464-5ae0-8175-09532220f913",
+    "estadoAnterior": null,
+    "estado": "creado",
+    "actorId": "267b3068-b28d-5e8e-a74a-7131bd2abebf",
+    "actorNombre": "Carlos Muñoz",
+    "actorRol": "comprador",
+    "creadoEn": "2026-10-02T08:00:00-05:00"
+  },
+  {
+    "id": "7f933e06-eb8c-5ea4-891b-648b0ba4d854",
+    "pedidoId": "b80a562b-d464-5ae0-8175-09532220f913",
+    "estadoAnterior": "creado",
+    "estado": "aceptado",
+    "actorId": "60170934-84ae-5e17-9eba-a1deab364f03",
+    "actorNombre": "Ricardo Gaviria",
+    "actorRol": "vendedor",
+    "creadoEn": "2026-10-02T08:45:00-05:00"
+  },
+  {
+    "id": "6e80ee11-1abd-5604-a88a-979e74bc802a",
+    "pedidoId": "b80a562b-d464-5ae0-8175-09532220f913",
+    "estadoAnterior": "aceptado",
+    "estado": "confirmado",
+    "actorId": "60170934-84ae-5e17-9eba-a1deab364f03",
+    "actorNombre": "Ricardo Gaviria",
+    "actorRol": "vendedor",
+    "nota": "Acuerdo comercial: pago a 8 días.",
+    "creadoEn": "2026-10-03T09:00:00-05:00"
+  },
+  {
+    "id": "d3b1e1e2-ba56-572e-b14f-31550678f0b0",
+    "pedidoId": "b80a562b-d464-5ae0-8175-09532220f913",
+    "estadoAnterior": "confirmado",
+    "estado": "entregado",
+    "actorId": "60170934-84ae-5e17-9eba-a1deab364f03",
+    "actorNombre": "Ricardo Gaviria",
+    "actorRol": "vendedor",
+    "creadoEn": "2026-10-04T13:30:00-05:00"
+  },
+  {
+    "id": "1c672160-03a1-509e-9e22-396d0d39b19f",
+    "pedidoId": "b80a562b-d464-5ae0-8175-09532220f913",
+    "estadoAnterior": "entregado",
+    "estado": "devuelto",
+    "actorId": "e4b94fa6-2c29-5965-82d9-7884b0216970",
+    "actorNombre": "Marcela Quintero",
+    "actorRol": "admin",
+    "nota": "Se devolvieron 20 cubetas por huevo quebrado. Comisión ajustada.",
+    "creadoEn": "2026-10-06T10:00:00-05:00"
+  },
+  {
+    "id": "d511f036-a9f9-5247-9149-41179ea4258c",
+    "pedidoId": "47667b6c-5616-5b25-be0e-a18a46a03680",
+    "estadoAnterior": null,
+    "estado": "creado",
+    "actorId": "64122280-e156-5595-afba-508327f08d5e",
+    "actorNombre": "Jhon Fredy Ortiz",
+    "actorRol": "comprador",
+    "creadoEn": "2026-10-22T09:30:00-05:00"
+  },
+  {
+    "id": "70d49bd3-69b7-5367-afbb-e212727e4822",
+    "pedidoId": "47667b6c-5616-5b25-be0e-a18a46a03680",
+    "estadoAnterior": "creado",
+    "estado": "aceptado",
+    "actorId": "77d36125-cee8-5245-8a60-92e509f5f021",
+    "actorNombre": "Óscar Mantilla",
+    "actorRol": "vendedor",
+    "creadoEn": "2026-10-22T10:15:00-05:00"
+  },
+  {
+    "id": "445a2a99-8269-599d-8b19-d15d7b517aa7",
+    "pedidoId": "47667b6c-5616-5b25-be0e-a18a46a03680",
+    "estadoAnterior": "aceptado",
+    "estado": "confirmado",
+    "actorId": "77d36125-cee8-5245-8a60-92e509f5f021",
+    "actorNombre": "Óscar Mantilla",
+    "actorRol": "vendedor",
+    "creadoEn": "2026-10-23T08:50:00-05:00"
+  },
+  {
+    "id": "147140a1-3c77-59fc-9499-b226902a8ec3",
+    "pedidoId": "47667b6c-5616-5b25-be0e-a18a46a03680",
+    "estadoAnterior": "confirmado",
+    "estado": "entregado",
+    "actorId": "77d36125-cee8-5245-8a60-92e509f5f021",
+    "actorNombre": "Óscar Mantilla",
+    "actorRol": "vendedor",
+    "creadoEn": "2026-10-26T11:20:00-05:00"
+  },
+  {
+    "id": "63a8c29f-0d2e-5121-999b-2e93b2be479a",
+    "pedidoId": "47667b6c-5616-5b25-be0e-a18a46a03680",
+    "estadoAnterior": "entregado",
+    "estado": "en_reclamacion",
+    "actorId": "64122280-e156-5595-afba-508327f08d5e",
+    "actorNombre": "Jhon Fredy Ortiz",
+    "actorRol": "comprador",
+    "nota": "Cuatro bultos de urea llegaron húmedos y empacados con rotura.",
+    "creadoEn": "2026-10-27T09:10:00-05:00"
+  }
+]

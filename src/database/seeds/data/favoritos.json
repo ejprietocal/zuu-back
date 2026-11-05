@@ -1,0 +1,38 @@
+[
+  {
+    "usuarioId": "267b3068-b28d-5e8e-a74a-7131bd2abebf",
+    "productoId": "0cd04663-b143-57ca-b431-17569627bc78"
+  },
+  {
+    "usuarioId": "267b3068-b28d-5e8e-a74a-7131bd2abebf",
+    "productoId": "da63be83-95b1-5106-881f-c0bf63f538c9"
+  },
+  {
+    "usuarioId": "267b3068-b28d-5e8e-a74a-7131bd2abebf",
+    "productoId": "5041ae4b-1ec6-56a2-aa15-d4de24a0abb9"
+  },
+  {
+    "usuarioId": "267b3068-b28d-5e8e-a74a-7131bd2abebf",
+    "productoId": "b47bec6f-e0b5-55e7-8091-f45379f69709"
+  },
+  {
+    "usuarioId": "e4638dab-52c2-5ff3-8c29-1e129680b529",
+    "productoId": "ec229637-8acb-5c19-b906-9320bec686b8"
+  },
+  {
+    "usuarioId": "e4638dab-52c2-5ff3-8c29-1e129680b529",
+    "productoId": "a5c60e2b-944d-5f6b-9b49-a352f0d5be49"
+  },
+  {
+    "usuarioId": "e4638dab-52c2-5ff3-8c29-1e129680b529",
+    "productoId": "a6f84499-db4f-5a01-abcf-8f358ab25895"
+  },
+  {
+    "usuarioId": "64122280-e156-5595-afba-508327f08d5e",
+    "productoId": "6464b883-49ff-520d-aa58-fdbae0a8367f"
+  },
+  {
+    "usuarioId": "64122280-e156-5595-afba-508327f08d5e",
+    "productoId": "af1fffbf-2075-5aac-b8c4-fa4eec772fea"
+  }
+]

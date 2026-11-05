@@ -1,0 +1,1259 @@
+[
+  {
+    "id": "0cd04663-b143-57ca-b431-17569627bc78",
+    "slug": "huevo-aa-cubeta-x30-san-isidro",
+    "aliadoId": "081109b1-5368-51ed-b33a-c6b1d8ebad4a",
+    "categoriaId": "f74660f4-fd66-5279-9b1a-6724ec054afb",
+    "grupoComparacion": "huevo-aa-cubeta",
+    "nombre": "Huevo AA",
+    "marca": "San Isidro",
+    "descripcion": "Huevo fresco clasificado AA, empacado en cubeta de 30 unidades. Postura del día, sin lavar.",
+    "imagen": null,
+    "unidades": [
+      {
+        "id": "c32bdf99-bb85-5a4b-956f-b907c740bcba",
+        "nombre": "Cubeta x30",
+        "abreviatura": "cubeta",
+        "precio": 16500,
+        "esPrincipal": true,
+        "preciosVolumen": [
+          {
+            "id": "d36f3737-2eb4-5de9-a1bd-2150b5153ea9",
+            "cantidadMinima": 10,
+            "precio": 16200
+          },
+          {
+            "id": "f8521de1-907b-5ee0-9a79-774627816e48",
+            "cantidadMinima": 50,
+            "precio": 15800
+          },
+          {
+            "id": "c2cb0d53-d081-56ff-8853-32c6812d70a4",
+            "cantidadMinima": 100,
+            "precio": 15500
+          }
+        ],
+        "inventario": {
+          "cantidad": 480,
+          "umbralBajo": 60,
+          "actualizadoEn": "2026-11-04T06:10:00-05:00"
+        }
+      }
+    ],
+    "activo": true,
+    "destacado": true,
+    "calificacion": 4.5,
+    "numCalificaciones": 2,
+    "creadoEn": "2026-02-10T10:00:00-05:00",
+    "actualizadoEn": "2026-11-04T06:10:00-05:00"
+  },
+  {
+    "id": "a6f84499-db4f-5a01-abcf-8f358ab25895",
+    "slug": "huevo-aa-cubeta-x30-granja-cundi",
+    "aliadoId": "7f6858eb-5c9a-5ee7-8fab-75057f8ce226",
+    "categoriaId": "f74660f4-fd66-5279-9b1a-6724ec054afb",
+    "grupoComparacion": "huevo-aa-cubeta",
+    "nombre": "Huevo AA",
+    "marca": "Granja Cundi",
+    "descripcion": "Huevo AA de gallina feliz de la Sabana. Cubeta de 30 unidades.",
+    "imagen": null,
+    "unidades": [
+      {
+        "id": "49e1a57f-7506-5001-81fb-c5eab96ff65d",
+        "nombre": "Cubeta x30",
+        "abreviatura": "cubeta",
+        "precio": 17200,
+        "esPrincipal": true,
+        "preciosVolumen": [
+          {
+            "id": "543b4632-0846-56f2-9e1d-d6c69e7e8a57",
+            "cantidadMinima": 10,
+            "precio": 16900
+          },
+          {
+            "id": "e86b65da-2edb-5f6e-8229-2c2e2caf8c77",
+            "cantidadMinima": 50,
+            "precio": 16500
+          },
+          {
+            "id": "1275e045-2e32-5a66-a4e4-e1412f83664d",
+            "cantidadMinima": 100,
+            "precio": 16200
+          }
+        ],
+        "inventario": {
+          "cantidad": 220,
+          "umbralBajo": 40,
+          "actualizadoEn": "2026-11-03T17:30:00-05:00"
+        }
+      }
+    ],
+    "activo": true,
+    "destacado": false,
+    "calificacion": 4,
+    "numCalificaciones": 1,
+    "creadoEn": "2026-02-10T10:00:00-05:00",
+    "actualizadoEn": "2026-11-03T17:30:00-05:00"
+  },
+  {
+    "id": "c3cf3fa0-1a3b-57c3-bc6c-7183278fd928",
+    "slug": "huevo-aa-cubeta-x30-la-esperanza",
+    "aliadoId": "8cbc6920-08d3-5c14-ae4f-cb4e6359ed29",
+    "categoriaId": "f74660f4-fd66-5279-9b1a-6724ec054afb",
+    "grupoComparacion": "huevo-aa-cubeta",
+    "nombre": "Huevo AA",
+    "marca": "La Esperanza",
+    "descripcion": "Huevo AA en cubeta de 30. Disponible según despacho semanal.",
+    "imagen": null,
+    "unidades": [
+      {
+        "id": "a6158b93-4b44-59f2-b082-562a28fc5116",
+        "nombre": "Cubeta x30",
+        "abreviatura": "cubeta",
+        "precio": 16900,
+        "esPrincipal": true,
+        "preciosVolumen": [
+          {
+            "id": "3be8e583-f2eb-58a0-bb91-3152a7e33c5f",
+            "cantidadMinima": 10,
+            "precio": 16600
+          },
+          {
+            "id": "6034a22a-f4d2-5381-ac30-941e9b8a1a02",
+            "cantidadMinima": 50,
+            "precio": 16200
+          },
+          {
+            "id": "6ee31e63-918c-5c4e-8eee-814d8e23338f",
+            "cantidadMinima": 100,
+            "precio": 15900
+          }
+        ],
+        "inventario": {
+          "cantidad": 0,
+          "umbralBajo": 30,
+          "actualizadoEn": "2026-11-02T15:00:00-05:00"
+        }
+      }
+    ],
+    "activo": true,
+    "destacado": false,
+    "calificacion": 3.5,
+    "numCalificaciones": 0,
+    "creadoEn": "2026-02-10T10:00:00-05:00",
+    "actualizadoEn": "2026-11-02T15:00:00-05:00"
+  },
+  {
+    "id": "2232a931-86bf-5414-9df5-2c42f8f8264a",
+    "slug": "huevo-a-cubeta-x30-san-isidro",
+    "aliadoId": "081109b1-5368-51ed-b33a-c6b1d8ebad4a",
+    "categoriaId": "f74660f4-fd66-5279-9b1a-6724ec054afb",
+    "grupoComparacion": "huevo-a-cubeta",
+    "nombre": "Huevo A",
+    "marca": "San Isidro",
+    "descripcion": "Huevo A para panadería y restaurantes. Cubeta de 30 unidades.",
+    "imagen": null,
+    "unidades": [
+      {
+        "id": "9b676f86-1c18-5046-9ff7-a70f4ff97423",
+        "nombre": "Cubeta x30",
+        "abreviatura": "cubeta",
+        "precio": 15200,
+        "esPrincipal": true,
+        "preciosVolumen": [
+          {
+            "id": "ad66d1d1-de54-5e36-a2d4-b8d06e6151cb",
+            "cantidadMinima": 10,
+            "precio": 14900
+          },
+          {
+            "id": "68f374e3-b711-5488-9b2d-20baf9b4d86f",
+            "cantidadMinima": 50,
+            "precio": 14600
+          },
+          {
+            "id": "82d3e18a-15f1-50d5-a8ef-ae5912d3fa81",
+            "cantidadMinima": 100,
+            "precio": 14300
+          }
+        ],
+        "inventario": {
+          "cantidad": 640,
+          "umbralBajo": 80,
+          "actualizadoEn": "2026-11-04T06:10:00-05:00"
+        }
+      }
+    ],
+    "activo": true,
+    "destacado": false,
+    "calificacion": 4.8,
+    "numCalificaciones": 0,
+    "creadoEn": "2026-02-10T10:00:00-05:00",
+    "actualizadoEn": "2026-11-04T06:10:00-05:00"
+  },
+  {
+    "id": "da63be83-95b1-5106-881f-c0bf63f538c9",
+    "slug": "concentrado-para-ponedoras-fase-1-bulto-40-kg-san-isidro",
+    "aliadoId": "081109b1-5368-51ed-b33a-c6b1d8ebad4a",
+    "categoriaId": "f74660f4-fd66-5279-9b1a-6724ec054afb",
+    "grupoComparacion": "concentrado-ponedoras-40",
+    "nombre": "Concentrado para ponedoras fase 1",
+    "marca": "NutriPostura",
+    "descripcion": "Alimento balanceado 17 % de proteína para gallinas en postura. Bulto de 40 kg.",
+    "imagen": null,
+    "unidades": [
+      {
+        "id": "0a32aa6e-400e-5c43-9caa-647425367661",
+        "nombre": "Bulto 40 kg",
+        "abreviatura": "bulto",
+        "precio": 118000,
+        "esPrincipal": true,
+        "preciosVolumen": [
+          {
+            "id": "c4850f2e-9f24-575f-8b69-f240aca641fa",
+            "cantidadMinima": 10,
+            "precio": 114500
+          },
+          {
+            "id": "55fd543c-c770-5d26-b8c2-29baebdd63f4",
+            "cantidadMinima": 50,
+            "precio": 110900
+          }
+        ],
+        "inventario": {
+          "cantidad": 150,
+          "umbralBajo": 30,
+          "actualizadoEn": "2026-11-03T10:20:00-05:00"
+        }
+      }
+    ],
+    "activo": true,
+    "destacado": true,
+    "calificacion": 5,
+    "numCalificaciones": 1,
+    "creadoEn": "2026-02-10T10:00:00-05:00",
+    "actualizadoEn": "2026-11-03T10:20:00-05:00"
+  },
+  {
+    "id": "842fefb5-86e6-58bb-a913-5c0a0d67bc60",
+    "slug": "concentrado-para-ponedoras-fase-1-bulto-40-kg-la-esperanza",
+    "aliadoId": "8cbc6920-08d3-5c14-ae4f-cb4e6359ed29",
+    "categoriaId": "f74660f4-fd66-5279-9b1a-6724ec054afb",
+    "grupoComparacion": "concentrado-ponedoras-40",
+    "nombre": "Concentrado para ponedoras fase 1",
+    "marca": "NutriPostura",
+    "descripcion": "Alimento balanceado 17 % de proteína para gallinas en postura. Bulto de 40 kg.",
+    "imagen": null,
+    "unidades": [
+      {
+        "id": "4117cc7c-15a8-572d-963b-dcf7e0583f05",
+        "nombre": "Bulto 40 kg",
+        "abreviatura": "bulto",
+        "precio": 121500,
+        "esPrincipal": true,
+        "preciosVolumen": [
+          {
+            "id": "f88533f4-f28d-5600-9bf9-a665144ce65b",
+            "cantidadMinima": 10,
+            "precio": 117900
+          },
+          {
+            "id": "531dff48-698c-5bb6-80d3-a30564b6be91",
+            "cantidadMinima": 50,
+            "precio": 114200
+          }
+        ],
+        "inventario": {
+          "cantidad": 60,
+          "umbralBajo": 20,
+          "actualizadoEn": "2026-11-03T09:00:00-05:00"
+        }
+      }
+    ],
+    "activo": true,
+    "destacado": false,
+    "calificacion": 3.5,
+    "numCalificaciones": 0,
+    "creadoEn": "2026-02-10T10:00:00-05:00",
+    "actualizadoEn": "2026-11-03T09:00:00-05:00"
+  },
+  {
+    "id": "5b866876-0ca6-51dd-838b-3af85d5ccdea",
+    "slug": "pollita-ponedora-16-semanas-unidad-san-isidro",
+    "aliadoId": "081109b1-5368-51ed-b33a-c6b1d8ebad4a",
+    "categoriaId": "f74660f4-fd66-5279-9b1a-6724ec054afb",
+    "grupoComparacion": "pollita-ponedora",
+    "nombre": "Pollita ponedora 16 semanas",
+    "marca": "Línea Roja",
+    "descripcion": "Pollita ponedora de 16 semanas, vacunada y lista para iniciar postura. Mínimo 50 unidades.",
+    "imagen": null,
+    "unidades": [
+      {
+        "id": "ff16ec47-9e64-5246-93c9-a22e66a31f5b",
+        "nombre": "Unidad",
+        "abreviatura": "unidad",
+        "precio": 21500,
+        "esPrincipal": true,
+        "preciosVolumen": [
+          {
+            "id": "cbc6e2e5-8aad-59f8-b1a3-58e61ae05a15",
+            "cantidadMinima": 100,
+            "precio": 20000
+          },
+          {
+            "id": "235ca9d1-4192-5d30-946a-5e3ba50e7aa6",
+            "cantidadMinima": 500,
+            "precio": 19000
+          }
+        ],
+        "inventario": {
+          "cantidad": 1200,
+          "umbralBajo": 200,
+          "actualizadoEn": "2026-11-04T07:45:00-05:00"
+        }
+      }
+    ],
+    "activo": true,
+    "destacado": false,
+    "calificacion": 5,
+    "numCalificaciones": 1,
+    "creadoEn": "2026-02-10T10:00:00-05:00",
+    "actualizadoEn": "2026-11-04T07:45:00-05:00"
+  },
+  {
+    "id": "5041ae4b-1ec6-56a2-aa15-d4de24a0abb9",
+    "slug": "sal-mineralizada-8-fosforo-bulto-40-kg-la-cuchilla",
+    "aliadoId": "afc43be8-2584-5ca2-ac3d-8d9942fd31a4",
+    "categoriaId": "8853b3db-5c31-5e43-83f5-5ef851ebf70d",
+    "grupoComparacion": "sal-mineralizada-40",
+    "nombre": "Sal mineralizada 8 % fósforo",
+    "marca": "Ganasal",
+    "descripcion": "Sal mineralizada con 8 % de fósforo para ganado de leche y carne. Bulto de 40 kg.",
+    "imagen": null,
+    "unidades": [
+      {
+        "id": "ca425d3f-b1ef-5ccd-b735-f467a576e830",
+        "nombre": "Bulto 40 kg",
+        "abreviatura": "bulto",
+        "precio": 98000,
+        "esPrincipal": true,
+        "preciosVolumen": [
+          {
+            "id": "78766e7c-aa91-5f81-9b3c-c2a4a7ff511c",
+            "cantidadMinima": 10,
+            "precio": 95100
+          },
+          {
+            "id": "b50519ab-af63-5a47-95af-86f26e99b4ad",
+            "cantidadMinima": 50,
+            "precio": 92100
+          }
+        ],
+        "inventario": {
+          "cantidad": 90,
+          "umbralBajo": 20,
+          "actualizadoEn": "2026-11-03T14:15:00-05:00"
+        }
+      }
+    ],
+    "activo": true,
+    "destacado": true,
+    "calificacion": 5,
+    "numCalificaciones": 1,
+    "creadoEn": "2026-02-10T10:00:00-05:00",
+    "actualizadoEn": "2026-11-03T14:15:00-05:00"
+  },
+  {
+    "id": "fc57cd44-2289-5b34-a23d-cf59e58c3b76",
+    "slug": "sal-mineralizada-8-fosforo-bulto-40-kg-la-esperanza",
+    "aliadoId": "8cbc6920-08d3-5c14-ae4f-cb4e6359ed29",
+    "categoriaId": "8853b3db-5c31-5e43-83f5-5ef851ebf70d",
+    "grupoComparacion": "sal-mineralizada-40",
+    "nombre": "Sal mineralizada 8 % fósforo",
+    "marca": "Ganasal",
+    "descripcion": "Sal mineralizada con 8 % de fósforo. Bulto de 40 kg.",
+    "imagen": null,
+    "unidades": [
+      {
+        "id": "5ab92dc5-a033-530a-b345-b84ea1e17bd1",
+        "nombre": "Bulto 40 kg",
+        "abreviatura": "bulto",
+        "precio": 102000,
+        "esPrincipal": true,
+        "preciosVolumen": [
+          {
+            "id": "bc8fe084-634d-5df0-a931-31a7612c16c4",
+            "cantidadMinima": 10,
+            "precio": 98900
+          },
+          {
+            "id": "371d02e4-7916-55bf-ac14-d62dd937d538",
+            "cantidadMinima": 50,
+            "precio": 95900
+          }
+        ],
+        "inventario": {
+          "cantidad": 40,
+          "umbralBajo": 15,
+          "actualizadoEn": "2026-11-03T09:00:00-05:00"
+        }
+      }
+    ],
+    "activo": true,
+    "destacado": false,
+    "calificacion": 3.5,
+    "numCalificaciones": 0,
+    "creadoEn": "2026-02-10T10:00:00-05:00",
+    "actualizadoEn": "2026-11-03T09:00:00-05:00"
+  },
+  {
+    "id": "4a556b2d-c7f9-5a53-8310-f8e9e680d848",
+    "slug": "concentrado-lechero-18-bulto-40-kg-la-cuchilla",
+    "aliadoId": "afc43be8-2584-5ca2-ac3d-8d9942fd31a4",
+    "categoriaId": "8853b3db-5c31-5e43-83f5-5ef851ebf70d",
+    "grupoComparacion": "concentrado-lechero-40",
+    "nombre": "Concentrado lechero 18 %",
+    "marca": "LecheMax",
+    "descripcion": "Concentrado de 18 % de proteína para vacas en producción. Bulto de 40 kg.",
+    "imagen": null,
+    "unidades": [
+      {
+        "id": "d6cabf85-a2ba-515e-a862-90fa0bc98731",
+        "nombre": "Bulto 40 kg",
+        "abreviatura": "bulto",
+        "precio": 89500,
+        "esPrincipal": true,
+        "preciosVolumen": [
+          {
+            "id": "525caf2b-ac4f-5029-9a7b-0e9d1211b5e8",
+            "cantidadMinima": 10,
+            "precio": 86800
+          },
+          {
+            "id": "be66b6e4-67b8-5b4d-990f-6670602262e0",
+            "cantidadMinima": 50,
+            "precio": 84100
+          }
+        ],
+        "inventario": {
+          "cantidad": 200,
+          "umbralBajo": 40,
+          "actualizadoEn": "2026-11-04T07:00:00-05:00"
+        }
+      }
+    ],
+    "activo": true,
+    "destacado": false,
+    "calificacion": 4,
+    "numCalificaciones": 1,
+    "creadoEn": "2026-02-10T10:00:00-05:00",
+    "actualizadoEn": "2026-11-04T07:00:00-05:00"
+  },
+  {
+    "id": "6fb008de-8b37-5f8c-b96c-8875dcc6c1aa",
+    "slug": "bloque-multinutricional-bloque-20-kg-la-cuchilla",
+    "aliadoId": "afc43be8-2584-5ca2-ac3d-8d9942fd31a4",
+    "categoriaId": "8853b3db-5c31-5e43-83f5-5ef851ebf70d",
+    "grupoComparacion": "bloque-multinutricional",
+    "nombre": "Bloque multinutricional",
+    "marca": "Ganasal",
+    "descripcion": "Bloque de melaza, urea y minerales para suplementar en verano. 20 kg.",
+    "imagen": null,
+    "unidades": [
+      {
+        "id": "ec8cc374-af9b-5fff-9943-6e0445a90646",
+        "nombre": "Bloque 20 kg",
+        "abreviatura": "bloque",
+        "precio": 62000,
+        "esPrincipal": true,
+        "preciosVolumen": [],
+        "inventario": {
+          "cantidad": 12,
+          "umbralBajo": 20,
+          "actualizadoEn": "2026-11-02T11:30:00-05:00"
+        }
+      }
+    ],
+    "activo": true,
+    "destacado": false,
+    "calificacion": 4.5,
+    "numCalificaciones": 0,
+    "creadoEn": "2026-02-10T10:00:00-05:00",
+    "actualizadoEn": "2026-11-02T11:30:00-05:00"
+  },
+  {
+    "id": "ec229637-8acb-5c19-b906-9320bec686b8",
+    "slug": "concentrado-cerdo-levante-bulto-40-kg-granja-cundi",
+    "aliadoId": "7f6858eb-5c9a-5ee7-8fab-75057f8ce226",
+    "categoriaId": "2203062d-040a-5ecf-943d-d3a32b75acfe",
+    "grupoComparacion": "concentrado-cerdo-levante-40",
+    "nombre": "Concentrado cerdo levante",
+    "marca": "PorciPlus",
+    "descripcion": "Alimento para cerdos de 25 a 60 kg, 18 % de proteína. Bulto de 40 kg.",
+    "imagen": null,
+    "unidades": [
+      {
+        "id": "8540db51-1a09-58c2-9b5d-f8d7efa6acf0",
+        "nombre": "Bulto 40 kg",
+        "abreviatura": "bulto",
+        "precio": 96500,
+        "esPrincipal": true,
+        "preciosVolumen": [
+          {
+            "id": "e514194e-26f0-5f08-b2f7-735a5e0559e5",
+            "cantidadMinima": 10,
+            "precio": 93600
+          },
+          {
+            "id": "d133585a-7ea1-5c58-bbff-a0699466488a",
+            "cantidadMinima": 50,
+            "precio": 90700
+          }
+        ],
+        "inventario": {
+          "cantidad": 110,
+          "umbralBajo": 25,
+          "actualizadoEn": "2026-11-04T06:30:00-05:00"
+        }
+      }
+    ],
+    "activo": true,
+    "destacado": true,
+    "calificacion": 5,
+    "numCalificaciones": 1,
+    "creadoEn": "2026-02-10T10:00:00-05:00",
+    "actualizadoEn": "2026-11-04T06:30:00-05:00"
+  },
+  {
+    "id": "a4bd3d85-8530-59cb-bf21-1da14f836888",
+    "slug": "concentrado-cerdo-levante-bulto-40-kg-la-esperanza",
+    "aliadoId": "8cbc6920-08d3-5c14-ae4f-cb4e6359ed29",
+    "categoriaId": "2203062d-040a-5ecf-943d-d3a32b75acfe",
+    "grupoComparacion": "concentrado-cerdo-levante-40",
+    "nombre": "Concentrado cerdo levante",
+    "marca": "PorciPlus",
+    "descripcion": "Alimento para cerdos de 25 a 60 kg. Bulto de 40 kg.",
+    "imagen": null,
+    "unidades": [
+      {
+        "id": "42db5fb8-0a52-53ca-80b6-8d13393d1a3b",
+        "nombre": "Bulto 40 kg",
+        "abreviatura": "bulto",
+        "precio": 99000,
+        "esPrincipal": true,
+        "preciosVolumen": [
+          {
+            "id": "dc7b3f1c-fa4a-55f0-a2c6-6ab646ad908a",
+            "cantidadMinima": 10,
+            "precio": 96000
+          },
+          {
+            "id": "733a0625-039b-5fd0-b456-3f1c42d2b979",
+            "cantidadMinima": 50,
+            "precio": 93100
+          }
+        ],
+        "inventario": {
+          "cantidad": 75,
+          "umbralBajo": 20,
+          "actualizadoEn": "2026-11-03T09:00:00-05:00"
+        }
+      }
+    ],
+    "activo": true,
+    "destacado": false,
+    "calificacion": 3.5,
+    "numCalificaciones": 0,
+    "creadoEn": "2026-02-10T10:00:00-05:00",
+    "actualizadoEn": "2026-11-03T09:00:00-05:00"
+  },
+  {
+    "id": "a5c60e2b-944d-5f6b-9b49-a352f0d5be49",
+    "slug": "concentrado-cerdo-ceba-bulto-40-kg-granja-cundi",
+    "aliadoId": "7f6858eb-5c9a-5ee7-8fab-75057f8ce226",
+    "categoriaId": "2203062d-040a-5ecf-943d-d3a32b75acfe",
+    "grupoComparacion": "concentrado-cerdo-ceba-40",
+    "nombre": "Concentrado cerdo ceba",
+    "marca": "PorciPlus",
+    "descripcion": "Alimento de engorde para cerdos de 60 kg al sacrificio. Bulto de 40 kg.",
+    "imagen": null,
+    "unidades": [
+      {
+        "id": "e259018c-f32b-59d4-8578-d07f47bd8633",
+        "nombre": "Bulto 40 kg",
+        "abreviatura": "bulto",
+        "precio": 92000,
+        "esPrincipal": true,
+        "preciosVolumen": [
+          {
+            "id": "bbf7867f-f2ee-598d-bb60-9e2f50d4e616",
+            "cantidadMinima": 10,
+            "precio": 89200
+          },
+          {
+            "id": "5eb73793-28c6-5346-b56e-d10af3768249",
+            "cantidadMinima": 50,
+            "precio": 86500
+          }
+        ],
+        "inventario": {
+          "cantidad": 130,
+          "umbralBajo": 25,
+          "actualizadoEn": "2026-11-04T06:30:00-05:00"
+        }
+      }
+    ],
+    "activo": true,
+    "destacado": false,
+    "calificacion": 4.3,
+    "numCalificaciones": 0,
+    "creadoEn": "2026-02-10T10:00:00-05:00",
+    "actualizadoEn": "2026-11-04T06:30:00-05:00"
+  },
+  {
+    "id": "d12971b4-4d43-55a7-bfd5-cebdab98d969",
+    "slug": "lechon-destetado-unidad-granja-cundi",
+    "aliadoId": "7f6858eb-5c9a-5ee7-8fab-75057f8ce226",
+    "categoriaId": "2203062d-040a-5ecf-943d-d3a32b75acfe",
+    "grupoComparacion": "lechon-destetado",
+    "nombre": "Lechón destetado",
+    "marca": "Genética Cundi",
+    "descripcion": "Lechón destetado de 22 kg aprox., desparasitado y con plan sanitario inicial.",
+    "imagen": null,
+    "unidades": [
+      {
+        "id": "8ef19db1-e401-5c63-b6eb-957e3ca06b6b",
+        "nombre": "Unidad",
+        "abreviatura": "unidad",
+        "precio": 330000,
+        "esPrincipal": true,
+        "preciosVolumen": [
+          {
+            "id": "6d0258f4-2dcc-52a1-bd68-e54d53596878",
+            "cantidadMinima": 3,
+            "precio": 320100
+          }
+        ],
+        "inventario": {
+          "cantidad": 38,
+          "umbralBajo": 10,
+          "actualizadoEn": "2026-11-03T16:00:00-05:00"
+        }
+      }
+    ],
+    "activo": true,
+    "destacado": false,
+    "calificacion": 4,
+    "numCalificaciones": 1,
+    "creadoEn": "2026-02-10T10:00:00-05:00",
+    "actualizadoEn": "2026-11-03T16:00:00-05:00"
+  },
+  {
+    "id": "af1fffbf-2075-5aac-b8c4-fa4eec772fea",
+    "slug": "alevino-de-tilapia-roja-millar-rio-bravo",
+    "aliadoId": "ff85fd70-8168-5c50-acae-cc482b077389",
+    "categoriaId": "b82e193e-2553-5452-beb6-ed5c9922e25d",
+    "grupoComparacion": "alevino-tilapia-roja",
+    "nombre": "Alevino de tilapia roja",
+    "marca": "Río Bravo",
+    "descripcion": "Alevino revertido sexualmente, 2–3 g, con certificado sanitario. Se vende por millar o por ciento.",
+    "imagen": null,
+    "unidades": [
+      {
+        "id": "44ad31ec-38e9-514b-9977-79cb78e6b282",
+        "nombre": "Millar",
+        "abreviatura": "millar",
+        "precio": 180000,
+        "esPrincipal": true,
+        "preciosVolumen": [
+          {
+            "id": "06ed4ef7-cb30-544f-8cbd-8cb1b06491c7",
+            "cantidadMinima": 5,
+            "precio": 174600
+          }
+        ],
+        "inventario": {
+          "cantidad": 60,
+          "umbralBajo": 10,
+          "actualizadoEn": "2026-11-04T05:50:00-05:00"
+        }
+      },
+      {
+        "id": "d81cd68d-51a2-56bc-9f2a-7021a43fbdaa",
+        "nombre": "Ciento",
+        "abreviatura": "ciento",
+        "precio": 22000,
+        "esPrincipal": false,
+        "preciosVolumen": [],
+        "inventario": {
+          "cantidad": 400,
+          "umbralBajo": 100,
+          "actualizadoEn": "2026-11-04T05:50:00-05:00"
+        }
+      }
+    ],
+    "activo": true,
+    "destacado": true,
+    "calificacion": 5,
+    "numCalificaciones": 1,
+    "creadoEn": "2026-02-10T10:00:00-05:00",
+    "actualizadoEn": "2026-11-04T05:50:00-05:00"
+  },
+  {
+    "id": "fc0f9445-5d7d-50d5-993d-a8f08d78d859",
+    "slug": "alevino-de-cachama-blanca-millar-rio-bravo",
+    "aliadoId": "ff85fd70-8168-5c50-acae-cc482b077389",
+    "categoriaId": "b82e193e-2553-5452-beb6-ed5c9922e25d",
+    "grupoComparacion": "alevino-cachama-blanca",
+    "nombre": "Alevino de cachama blanca",
+    "marca": "Río Bravo",
+    "descripcion": "Alevino de cachama blanca 3–4 g, transportado con oxígeno. Por millar.",
+    "imagen": null,
+    "unidades": [
+      {
+        "id": "d6b64e0b-b79b-55c8-87cd-c6484f51ab3e",
+        "nombre": "Millar",
+        "abreviatura": "millar",
+        "precio": 210000,
+        "esPrincipal": true,
+        "preciosVolumen": [
+          {
+            "id": "e345e623-71a0-5969-86fa-634a5c7fe6c2",
+            "cantidadMinima": 5,
+            "precio": 203700
+          }
+        ],
+        "inventario": {
+          "cantidad": 25,
+          "umbralBajo": 8,
+          "actualizadoEn": "2026-11-04T05:50:00-05:00"
+        }
+      }
+    ],
+    "activo": true,
+    "destacado": false,
+    "calificacion": 5,
+    "numCalificaciones": 0,
+    "creadoEn": "2026-02-10T10:00:00-05:00",
+    "actualizadoEn": "2026-11-04T05:50:00-05:00"
+  },
+  {
+    "id": "bc307295-3ad0-5a2f-b9b7-f58fe0e74517",
+    "slug": "concentrado-para-peces-32-bulto-40-kg-rio-bravo",
+    "aliadoId": "ff85fd70-8168-5c50-acae-cc482b077389",
+    "categoriaId": "b82e193e-2553-5452-beb6-ed5c9922e25d",
+    "grupoComparacion": "concentrado-peces-32-40",
+    "nombre": "Concentrado para peces 32 %",
+    "marca": "AcuaNutri",
+    "descripcion": "Alimento extruido flotante 32 % de proteína para levante. Bulto de 40 kg.",
+    "imagen": null,
+    "unidades": [
+      {
+        "id": "8ee54b9d-78bc-5ed4-83f8-e6fa304ee682",
+        "nombre": "Bulto 40 kg",
+        "abreviatura": "bulto",
+        "precio": 134000,
+        "esPrincipal": true,
+        "preciosVolumen": [
+          {
+            "id": "1a2d4858-853d-597a-8a18-f88204478cfc",
+            "cantidadMinima": 10,
+            "precio": 130000
+          },
+          {
+            "id": "a0a96e31-78cc-5695-9265-95f7a6f24ace",
+            "cantidadMinima": 50,
+            "precio": 126000
+          }
+        ],
+        "inventario": {
+          "cantidad": 80,
+          "umbralBajo": 20,
+          "actualizadoEn": "2026-11-03T13:40:00-05:00"
+        }
+      }
+    ],
+    "activo": true,
+    "destacado": false,
+    "calificacion": 5,
+    "numCalificaciones": 0,
+    "creadoEn": "2026-02-10T10:00:00-05:00",
+    "actualizadoEn": "2026-11-03T13:40:00-05:00"
+  },
+  {
+    "id": "5a9fe0e5-e0d2-555c-ad80-52d798e7bcdb",
+    "slug": "concentrado-para-peces-32-bulto-40-kg-granja-cundi",
+    "aliadoId": "7f6858eb-5c9a-5ee7-8fab-75057f8ce226",
+    "categoriaId": "b82e193e-2553-5452-beb6-ed5c9922e25d",
+    "grupoComparacion": "concentrado-peces-32-40",
+    "nombre": "Concentrado para peces 32 %",
+    "marca": "AcuaNutri",
+    "descripcion": "Alimento extruido flotante 32 % de proteína. Bulto de 40 kg.",
+    "imagen": null,
+    "unidades": [
+      {
+        "id": "ff282c01-8c5d-5d50-8f0a-e7d9fdcf77cb",
+        "nombre": "Bulto 40 kg",
+        "abreviatura": "bulto",
+        "precio": 138500,
+        "esPrincipal": true,
+        "preciosVolumen": [
+          {
+            "id": "d5c138f4-5219-5f68-b197-f410189babf5",
+            "cantidadMinima": 10,
+            "precio": 134300
+          },
+          {
+            "id": "2b9a1bcb-af07-5f09-ac19-269374ab5c1b",
+            "cantidadMinima": 50,
+            "precio": 130200
+          }
+        ],
+        "inventario": {
+          "cantidad": 18,
+          "umbralBajo": 20,
+          "actualizadoEn": "2026-11-01T10:00:00-05:00"
+        }
+      }
+    ],
+    "activo": true,
+    "destacado": false,
+    "calificacion": 4.3,
+    "numCalificaciones": 0,
+    "creadoEn": "2026-02-10T10:00:00-05:00",
+    "actualizadoEn": "2026-11-01T10:00:00-05:00"
+  },
+  {
+    "id": "f28b2cf1-5526-5d05-bfaf-9f1bb21e3b04",
+    "slug": "fertilizante-compuesto-15-15-15-bulto-50-kg-la-esperanza",
+    "aliadoId": "8cbc6920-08d3-5c14-ae4f-cb4e6359ed29",
+    "categoriaId": "f3050061-1176-5b5a-b9cd-7a2f8ce48e7a",
+    "grupoComparacion": "fertilizante-15-15-15-50",
+    "nombre": "Fertilizante compuesto 15-15-15",
+    "marca": "AgroFert",
+    "descripcion": "Fertilizante NPK 15-15-15 granulado para café, plátano y hortalizas. Bulto de 50 kg.",
+    "imagen": null,
+    "unidades": [
+      {
+        "id": "35267a9e-9db9-5a87-881e-c60aa4ebc1a9",
+        "nombre": "Bulto 50 kg",
+        "abreviatura": "bulto",
+        "precio": 148000,
+        "esPrincipal": true,
+        "preciosVolumen": [
+          {
+            "id": "d676e568-4878-5f63-91c4-668ff6e29c69",
+            "cantidadMinima": 10,
+            "precio": 143600
+          },
+          {
+            "id": "aa57e06b-d3bc-57a2-a0a8-c45abfd9c67d",
+            "cantidadMinima": 50,
+            "precio": 139100
+          }
+        ],
+        "inventario": {
+          "cantidad": 95,
+          "umbralBajo": 20,
+          "actualizadoEn": "2026-11-03T09:00:00-05:00"
+        }
+      }
+    ],
+    "activo": true,
+    "destacado": false,
+    "calificacion": 3,
+    "numCalificaciones": 1,
+    "creadoEn": "2026-02-10T10:00:00-05:00",
+    "actualizadoEn": "2026-11-03T09:00:00-05:00"
+  },
+  {
+    "id": "b47bec6f-e0b5-55e7-8091-f45379f69709",
+    "slug": "fertilizante-compuesto-15-15-15-bulto-50-kg-maquiagro-santander",
+    "aliadoId": "ba7472b8-c809-575e-9ceb-d60f603460ef",
+    "categoriaId": "f3050061-1176-5b5a-b9cd-7a2f8ce48e7a",
+    "grupoComparacion": "fertilizante-15-15-15-50",
+    "nombre": "Fertilizante compuesto 15-15-15",
+    "marca": "AgroFert",
+    "descripcion": "Fertilizante NPK 15-15-15 granulado. Bulto de 50 kg.",
+    "imagen": null,
+    "unidades": [
+      {
+        "id": "5f0cc063-67a1-5af7-8160-fbb86079ca3f",
+        "nombre": "Bulto 50 kg",
+        "abreviatura": "bulto",
+        "precio": 144500,
+        "esPrincipal": true,
+        "preciosVolumen": [
+          {
+            "id": "6e13cf1d-6ddc-5a3e-9773-5d3c46fe0712",
+            "cantidadMinima": 10,
+            "precio": 140200
+          },
+          {
+            "id": "2fd8f60f-9200-595e-b8e7-af0c1673d65c",
+            "cantidadMinima": 50,
+            "precio": 135800
+          }
+        ],
+        "inventario": {
+          "cantidad": 300,
+          "umbralBajo": 50,
+          "actualizadoEn": "2026-11-04T08:00:00-05:00"
+        }
+      }
+    ],
+    "activo": true,
+    "destacado": true,
+    "calificacion": 4,
+    "numCalificaciones": 1,
+    "creadoEn": "2026-02-10T10:00:00-05:00",
+    "actualizadoEn": "2026-11-04T08:00:00-05:00"
+  },
+  {
+    "id": "509ab7ce-852d-5a40-bf40-d0b7bc67fac3",
+    "slug": "urea-46-bulto-50-kg-maquiagro-santander",
+    "aliadoId": "ba7472b8-c809-575e-9ceb-d60f603460ef",
+    "categoriaId": "f3050061-1176-5b5a-b9cd-7a2f8ce48e7a",
+    "grupoComparacion": "urea-46-50",
+    "nombre": "Urea 46 %",
+    "marca": "AgroFert",
+    "descripcion": "Fuente concentrada de nitrógeno para pastos y cultivos. Bulto de 50 kg.",
+    "imagen": null,
+    "unidades": [
+      {
+        "id": "ac9580d3-b26f-5deb-a5bf-b1f59f342dd0",
+        "nombre": "Bulto 50 kg",
+        "abreviatura": "bulto",
+        "precio": 135000,
+        "esPrincipal": true,
+        "preciosVolumen": [
+          {
+            "id": "282f4d2d-6166-509c-a66a-0f19d9ea6a7c",
+            "cantidadMinima": 10,
+            "precio": 131000
+          },
+          {
+            "id": "3016a212-b5ef-52aa-88c4-b98146d607f3",
+            "cantidadMinima": 50,
+            "precio": 126900
+          }
+        ],
+        "inventario": {
+          "cantidad": 210,
+          "umbralBajo": 40,
+          "actualizadoEn": "2026-11-04T08:00:00-05:00"
+        }
+      }
+    ],
+    "activo": true,
+    "destacado": false,
+    "calificacion": 3.7,
+    "numCalificaciones": 0,
+    "creadoEn": "2026-02-10T10:00:00-05:00",
+    "actualizadoEn": "2026-11-04T08:00:00-05:00"
+  },
+  {
+    "id": "b8fa6c6a-35ca-5027-9da6-b861ac7bd04b",
+    "slug": "semilla-de-maiz-hibrido-bolsa-5-kg-maquiagro-santander",
+    "aliadoId": "ba7472b8-c809-575e-9ceb-d60f603460ef",
+    "categoriaId": "f3050061-1176-5b5a-b9cd-7a2f8ce48e7a",
+    "grupoComparacion": "semilla-maiz-hibrido",
+    "nombre": "Semilla de maíz híbrido",
+    "marca": "Semillas del Valle",
+    "descripcion": "Semilla certificada de maíz amarillo híbrido, alto rendimiento. Bolsa de 5 kg.",
+    "imagen": null,
+    "unidades": [
+      {
+        "id": "27af2fd9-1f67-57c8-a160-7d77f9d194b0",
+        "nombre": "Bolsa 5 kg",
+        "abreviatura": "bolsa",
+        "precio": 98000,
+        "esPrincipal": true,
+        "preciosVolumen": [
+          {
+            "id": "104ae74f-dce1-5bd2-a430-065961a498b0",
+            "cantidadMinima": 10,
+            "precio": 94100
+          }
+        ],
+        "inventario": {
+          "cantidad": 140,
+          "umbralBajo": 30,
+          "actualizadoEn": "2026-11-03T12:00:00-05:00"
+        }
+      }
+    ],
+    "activo": true,
+    "destacado": false,
+    "calificacion": 3.7,
+    "numCalificaciones": 0,
+    "creadoEn": "2026-02-10T10:00:00-05:00",
+    "actualizadoEn": "2026-11-03T12:00:00-05:00"
+  },
+  {
+    "id": "6464b883-49ff-520d-aa58-fdbae0a8367f",
+    "slug": "guadana-a-gasolina-52-cc-unidad-maquiagro-santander",
+    "aliadoId": "ba7472b8-c809-575e-9ceb-d60f603460ef",
+    "categoriaId": "420d0f15-9766-56af-88d3-62f0ded198e8",
+    "grupoComparacion": "guadana-52cc",
+    "nombre": "Guadaña a gasolina 52 cc",
+    "marca": "Fortaleza",
+    "descripcion": "Guadaña 2 tiempos, 52 cc, eje rígido y arnés. Incluye disco y nylon.",
+    "imagen": null,
+    "unidades": [
+      {
+        "id": "e5723c29-18f9-5a6c-8b2f-51b4f9f7fdbd",
+        "nombre": "Unidad",
+        "abreviatura": "unidad",
+        "precio": 1180000,
+        "esPrincipal": true,
+        "preciosVolumen": [
+          {
+            "id": "0033d67a-a87e-5a38-9f1b-92674ae9572b",
+            "cantidadMinima": 3,
+            "precio": 1144600
+          }
+        ],
+        "inventario": {
+          "cantidad": 7,
+          "umbralBajo": 8,
+          "actualizadoEn": "2026-11-04T08:00:00-05:00"
+        }
+      }
+    ],
+    "activo": true,
+    "destacado": true,
+    "calificacion": 5,
+    "numCalificaciones": 1,
+    "creadoEn": "2026-02-10T10:00:00-05:00",
+    "actualizadoEn": "2026-11-04T08:00:00-05:00"
+  },
+  {
+    "id": "89bbacaa-bd4d-5c23-b445-bb4d6793582d",
+    "slug": "fumigadora-de-espalda-20-l-unidad-maquiagro-santander",
+    "aliadoId": "ba7472b8-c809-575e-9ceb-d60f603460ef",
+    "categoriaId": "420d0f15-9766-56af-88d3-62f0ded198e8",
+    "grupoComparacion": "fumigadora-espalda-20",
+    "nombre": "Fumigadora de espalda 20 L",
+    "marca": "Agrospray",
+    "descripcion": "Fumigadora manual de palanca, tanque de 20 litros, lanza de acero inoxidable.",
+    "imagen": null,
+    "unidades": [
+      {
+        "id": "b35c07c8-55db-5148-9f39-a8c944850c81",
+        "nombre": "Unidad",
+        "abreviatura": "unidad",
+        "precio": 245000,
+        "esPrincipal": true,
+        "preciosVolumen": [
+          {
+            "id": "56a198bb-c5dd-5fcc-976c-7ad9d8e31f79",
+            "cantidadMinima": 3,
+            "precio": 237700
+          }
+        ],
+        "inventario": {
+          "cantidad": 22,
+          "umbralBajo": 8,
+          "actualizadoEn": "2026-11-04T08:00:00-05:00"
+        }
+      }
+    ],
+    "activo": true,
+    "destacado": false,
+    "calificacion": 3.7,
+    "numCalificaciones": 0,
+    "creadoEn": "2026-02-10T10:00:00-05:00",
+    "actualizadoEn": "2026-11-04T08:00:00-05:00"
+  },
+  {
+    "id": "980bb351-5234-571e-b205-bb8dfe90a14a",
+    "slug": "motobomba-2-6-5-hp-unidad-maquiagro-santander",
+    "aliadoId": "ba7472b8-c809-575e-9ceb-d60f603460ef",
+    "categoriaId": "420d0f15-9766-56af-88d3-62f0ded198e8",
+    "grupoComparacion": "motobomba-2-pulgadas",
+    "nombre": "Motobomba 2\" 6.5 HP",
+    "marca": "Fortaleza",
+    "descripcion": "Motobomba a gasolina de 2 pulgadas, 6.5 HP, para riego y trasiego de agua.",
+    "imagen": null,
+    "unidades": [
+      {
+        "id": "d6824774-a7e3-5056-b1dc-f8456519cb91",
+        "nombre": "Unidad",
+        "abreviatura": "unidad",
+        "precio": 1560000,
+        "esPrincipal": true,
+        "preciosVolumen": [
+          {
+            "id": "d2e07cf6-a778-5bc7-91ed-4de2558ce4a6",
+            "cantidadMinima": 3,
+            "precio": 1513200
+          }
+        ],
+        "inventario": {
+          "cantidad": 5,
+          "umbralBajo": 5,
+          "actualizadoEn": "2026-11-03T18:00:00-05:00"
+        }
+      }
+    ],
+    "activo": true,
+    "destacado": false,
+    "calificacion": 3.7,
+    "numCalificaciones": 0,
+    "creadoEn": "2026-02-10T10:00:00-05:00",
+    "actualizadoEn": "2026-11-03T18:00:00-05:00"
+  },
+  {
+    "id": "16ea3651-d8eb-5ded-ab0b-c16e77b4d14d",
+    "slug": "fumigadora-de-espalda-20-l-unidad-la-esperanza",
+    "aliadoId": "8cbc6920-08d3-5c14-ae4f-cb4e6359ed29",
+    "categoriaId": "420d0f15-9766-56af-88d3-62f0ded198e8",
+    "grupoComparacion": "fumigadora-espalda-20",
+    "nombre": "Fumigadora de espalda 20 L",
+    "marca": "Agrospray",
+    "descripcion": "Fumigadora manual de palanca, tanque de 20 litros.",
+    "imagen": null,
+    "unidades": [
+      {
+        "id": "eb27ef9e-3953-5e42-9eb7-b6795b0b41f5",
+        "nombre": "Unidad",
+        "abreviatura": "unidad",
+        "precio": 252000,
+        "esPrincipal": true,
+        "preciosVolumen": [
+          {
+            "id": "3e724500-acef-5461-a135-a2e6478aa278",
+            "cantidadMinima": 3,
+            "precio": 244400
+          }
+        ],
+        "inventario": {
+          "cantidad": 14,
+          "umbralBajo": 6,
+          "actualizadoEn": "2026-11-03T09:00:00-05:00"
+        }
+      }
+    ],
+    "activo": true,
+    "destacado": false,
+    "calificacion": 3.5,
+    "numCalificaciones": 0,
+    "creadoEn": "2026-02-10T10:00:00-05:00",
+    "actualizadoEn": "2026-11-03T09:00:00-05:00"
+  },
+  {
+    "id": "9435b8f7-d78a-5bde-8823-38b5f355e434",
+    "slug": "bandeja-de-carton-para-huevo-x30-paquete-x100-san-isidro",
+    "aliadoId": "081109b1-5368-51ed-b33a-c6b1d8ebad4a",
+    "categoriaId": "db6922ea-9455-51d0-b84f-736b0746621d",
+    "grupoComparacion": "bandeja-carton-huevo-30",
+    "nombre": "Bandeja de cartón para huevo x30",
+    "marca": "EmpaquesEco",
+    "descripcion": "Bandeja de cartón reciclado para 30 huevos. Paquete de 100 unidades.",
+    "imagen": null,
+    "unidades": [
+      {
+        "id": "55841d09-681d-51de-adfc-af3eb2285be0",
+        "nombre": "Paquete x100",
+        "abreviatura": "paquete",
+        "precio": 78000,
+        "esPrincipal": true,
+        "preciosVolumen": [
+          {
+            "id": "35243d11-7089-5e58-bdaa-0046f9f8f8c4",
+            "cantidadMinima": 10,
+            "precio": 74900
+          }
+        ],
+        "inventario": {
+          "cantidad": 400,
+          "umbralBajo": 60,
+          "actualizadoEn": "2026-11-04T06:10:00-05:00"
+        }
+      }
+    ],
+    "activo": true,
+    "destacado": false,
+    "calificacion": 4.8,
+    "numCalificaciones": 0,
+    "creadoEn": "2026-02-10T10:00:00-05:00",
+    "actualizadoEn": "2026-11-04T06:10:00-05:00"
+  },
+  {
+    "id": "a2dceac8-a20f-51d1-be34-5176a95960a5",
+    "slug": "bandeja-de-carton-para-huevo-x30-paquete-x100-maquiagro-santander",
+    "aliadoId": "ba7472b8-c809-575e-9ceb-d60f603460ef",
+    "categoriaId": "db6922ea-9455-51d0-b84f-736b0746621d",
+    "grupoComparacion": "bandeja-carton-huevo-30",
+    "nombre": "Bandeja de cartón para huevo x30",
+    "marca": "EmpaquesEco",
+    "descripcion": "Bandeja de cartón reciclado para 30 huevos. Paquete de 100 unidades.",
+    "imagen": null,
+    "unidades": [
+      {
+        "id": "649197fd-8408-5899-8f03-c3c2e83bb86e",
+        "nombre": "Paquete x100",
+        "abreviatura": "paquete",
+        "precio": 81000,
+        "esPrincipal": true,
+        "preciosVolumen": [
+          {
+            "id": "6dff963e-414a-515d-9350-26421e6bb3dc",
+            "cantidadMinima": 10,
+            "precio": 77800
+          }
+        ],
+        "inventario": {
+          "cantidad": 250,
+          "umbralBajo": 50,
+          "actualizadoEn": "2026-11-03T12:00:00-05:00"
+        }
+      }
+    ],
+    "activo": true,
+    "destacado": false,
+    "calificacion": 3.7,
+    "numCalificaciones": 0,
+    "creadoEn": "2026-02-10T10:00:00-05:00",
+    "actualizadoEn": "2026-11-03T12:00:00-05:00"
+  },
+  {
+    "id": "2d3800e2-af95-57ca-9d17-c43e255ff4fd",
+    "slug": "selladora-de-bolsas-30-cm-unidad-maquiagro-santander",
+    "aliadoId": "ba7472b8-c809-575e-9ceb-d60f603460ef",
+    "categoriaId": "db6922ea-9455-51d0-b84f-736b0746621d",
+    "grupoComparacion": "selladora-bolsas-30",
+    "nombre": "Selladora de bolsas 30 cm",
+    "marca": "Selloplus",
+    "descripcion": "Selladora de impulso de 30 cm para empaque de productos agrícolas.",
+    "imagen": null,
+    "unidades": [
+      {
+        "id": "1ef27df4-9a7d-5ead-912f-c42810d4764a",
+        "nombre": "Unidad",
+        "abreviatura": "unidad",
+        "precio": 195000,
+        "esPrincipal": true,
+        "preciosVolumen": [
+          {
+            "id": "7c804e70-266b-5b2d-88b4-b22eb2ab6a63",
+            "cantidadMinima": 3,
+            "precio": 189200
+          }
+        ],
+        "inventario": {
+          "cantidad": 16,
+          "umbralBajo": 5,
+          "actualizadoEn": "2026-11-02T16:20:00-05:00"
+        }
+      }
+    ],
+    "activo": true,
+    "destacado": false,
+    "calificacion": 3.7,
+    "numCalificaciones": 0,
+    "creadoEn": "2026-02-10T10:00:00-05:00",
+    "actualizadoEn": "2026-11-02T16:20:00-05:00"
+  }
+]

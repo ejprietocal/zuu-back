@@ -1,0 +1,36 @@
+[
+  {
+    "id": "24492c01-afaa-5ecf-bc99-4244ea1e7aef",
+    "usuarioId": "267b3068-b28d-5e8e-a74a-7131bd2abebf",
+    "nombre": "Pedido mensual de la finca",
+    "items": [
+      {
+        "productoId": "da63be83-95b1-5106-881f-c0bf63f538c9",
+        "unidadId": "0a32aa6e-400e-5c43-9caa-647425367661",
+        "cantidad": 20
+      },
+      {
+        "productoId": "5041ae4b-1ec6-56a2-aa15-d4de24a0abb9",
+        "unidadId": "ca425d3f-b1ef-5ccd-b735-f467a576e830",
+        "cantidad": 10
+      }
+    ]
+  },
+  {
+    "id": "b00aac0f-cdf6-56df-b9f7-12b579f74df7",
+    "usuarioId": "e4638dab-52c2-5ff3-8c29-1e129680b529",
+    "nombre": "Alimento de cerdos",
+    "items": [
+      {
+        "productoId": "ec229637-8acb-5c19-b906-9320bec686b8",
+        "unidadId": "8540db51-1a09-58c2-9b5d-f8d7efa6acf0",
+        "cantidad": 40
+      },
+      {
+        "productoId": "a5c60e2b-944d-5f6b-9b49-a352f0d5be49",
+        "unidadId": "e259018c-f32b-59d4-8578-d07f47bd8633",
+        "cantidad": 20
+      }
+    ]
+  }
+]

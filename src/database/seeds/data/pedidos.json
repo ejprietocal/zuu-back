@@ -1,0 +1,433 @@
+[
+  {
+    "id": "84d77e2f-80d9-546b-8388-822aefe4f4d4",
+    "codigo": "ZA-2026-0001",
+    "origen": "carrito",
+    "compradorId": "e4638dab-52c2-5ff3-8c29-1e129680b529",
+    "compradorNombre": "Luz Marina Restrepo",
+    "aliadoId": "7f6858eb-5c9a-5ee7-8fab-75057f8ce226",
+    "aliadoNombre": "Alimentos y Granja Cundi",
+    "estado": "entregado",
+    "items": [
+      {
+        "id": "5e6bb2ba-97ba-59c8-9d13-4413487b49cb",
+        "productoId": "ec229637-8acb-5c19-b906-9320bec686b8",
+        "unidadId": "8540db51-1a09-58c2-9b5d-f8d7efa6acf0",
+        "nombreProducto": "Concentrado cerdo levante",
+        "nombreUnidad": "Bulto 40 kg",
+        "cantidad": 60,
+        "precioUnitario": 90700,
+        "subtotal": 5442000
+      },
+      {
+        "id": "3cb0f7a1-8e35-59fc-8589-c122b606048b",
+        "productoId": "a5c60e2b-944d-5f6b-9b49-a352f0d5be49",
+        "unidadId": "e259018c-f32b-59d4-8578-d07f47bd8633",
+        "nombreProducto": "Concentrado cerdo ceba",
+        "nombreUnidad": "Bulto 40 kg",
+        "cantidad": 20,
+        "precioUnitario": 89200,
+        "subtotal": 1784000
+      }
+    ],
+    "subtotal": 7226000,
+    "costoTransporte": 9000,
+    "total": 7235000,
+    "metodoPago": "transferencia",
+    "municipioEntregaId": "a07296c9-4004-53f4-a267-1fcd3ab4b1be",
+    "municipioEntregaNombre": "Fusagasugá",
+    "direccionEntrega": "Finca Los Naranjos, vereda La Aguadita",
+    "comision": {
+      "id": "70cfef32-b9b7-5e40-8713-b55fda3417e1",
+      "porcentaje": 3,
+      "valor": 216780,
+      "netoAliado": 7009220,
+      "estado": "pagada"
+    },
+    "creadoEn": "2026-09-12T08:20:00-05:00",
+    "actualizadoEn": "2026-09-14T15:10:00-05:00"
+  },
+  {
+    "id": "a8e0458b-9cef-5399-a7e0-15aaa0b2a64b",
+    "codigo": "ZA-2026-0002",
+    "origen": "carrito",
+    "compradorId": "267b3068-b28d-5e8e-a74a-7131bd2abebf",
+    "compradorNombre": "Carlos Muñoz",
+    "aliadoId": "081109b1-5368-51ed-b33a-c6b1d8ebad4a",
+    "aliadoNombre": "Avícola San Isidro",
+    "estado": "entregado",
+    "items": [
+      {
+        "id": "10170797-7438-5d45-a922-e3cc31c188e4",
+        "productoId": "5b866876-0ca6-51dd-838b-3af85d5ccdea",
+        "unidadId": "ff16ec47-9e64-5246-93c9-a22e66a31f5b",
+        "nombreProducto": "Pollita ponedora 16 semanas",
+        "nombreUnidad": "Unidad",
+        "cantidad": 100,
+        "precioUnitario": 20000,
+        "subtotal": 2000000
+      }
+    ],
+    "subtotal": 2000000,
+    "costoTransporte": 8000,
+    "total": 2008000,
+    "metodoPago": "transferencia",
+    "municipioEntregaId": "de8f8dcd-be59-59a6-962e-69c3004a791b",
+    "municipioEntregaNombre": "Rionegro",
+    "direccionEntrega": "Finca El Roble, vereda Cimarronas",
+    "comision": {
+      "id": "f9101e9d-0a49-5438-9967-e6518aae71be",
+      "porcentaje": 3,
+      "valor": 60000,
+      "netoAliado": 1940000,
+      "estado": "confirmada"
+    },
+    "creadoEn": "2026-10-08T09:15:00-05:00",
+    "actualizadoEn": "2026-10-11T14:00:00-05:00"
+  },
+  {
+    "id": "a5ffdf2b-f6e9-5d34-b65c-f53b816f15bd",
+    "codigo": "ZA-2026-0003",
+    "origen": "carrito",
+    "compradorId": "64122280-e156-5595-afba-508327f08d5e",
+    "compradorNombre": "Jhon Fredy Ortiz",
+    "aliadoId": "ba7472b8-c809-575e-9ceb-d60f603460ef",
+    "aliadoNombre": "Maquiagro Santander",
+    "estado": "confirmado",
+    "items": [
+      {
+        "id": "2813544f-4179-59ac-819a-0b6be13411b5",
+        "productoId": "6464b883-49ff-520d-aa58-fdbae0a8367f",
+        "unidadId": "e5723c29-18f9-5a6c-8b2f-51b4f9f7fdbd",
+        "nombreProducto": "Guadaña a gasolina 52 cc",
+        "nombreUnidad": "Unidad",
+        "cantidad": 2,
+        "precioUnitario": 1180000,
+        "subtotal": 2360000
+      },
+      {
+        "id": "e8f6af87-6c96-5423-b3d4-00eb4e2e801f",
+        "productoId": "980bb351-5234-571e-b205-bb8dfe90a14a",
+        "unidadId": "d6824774-a7e3-5056-b1dc-f8456519cb91",
+        "nombreProducto": "Motobomba 2\" 6.5 HP",
+        "nombreUnidad": "Unidad",
+        "cantidad": 1,
+        "precioUnitario": 1560000,
+        "subtotal": 1560000
+      }
+    ],
+    "subtotal": 3920000,
+    "costoTransporte": 10000,
+    "total": 3930000,
+    "metodoPago": "transferencia",
+    "municipioEntregaId": "264d07de-9ee0-51cc-bf5c-55c94157f58b",
+    "municipioEntregaNombre": "Bucaramanga",
+    "direccionEntrega": "Avícola El Paraíso, Km 8 vía Girón",
+    "comision": {
+      "id": "5f65f26b-51ee-511d-be11-ce9c6986a243",
+      "porcentaje": 4,
+      "valor": 156800,
+      "netoAliado": 3763200,
+      "estado": "pendiente"
+    },
+    "creadoEn": "2026-10-28T10:40:00-05:00",
+    "actualizadoEn": "2026-10-29T09:00:00-05:00"
+  },
+  {
+    "id": "927921a3-a524-5e02-8ee0-1af5e0373c34",
+    "codigo": "ZA-2026-0004",
+    "origen": "carrito",
+    "compradorId": "267b3068-b28d-5e8e-a74a-7131bd2abebf",
+    "compradorNombre": "Carlos Muñoz",
+    "aliadoId": "afc43be8-2584-5ca2-ac3d-8d9942fd31a4",
+    "aliadoNombre": "Distribuidora Ganadera La Cuchilla",
+    "estado": "aceptado",
+    "items": [
+      {
+        "id": "d5c68de7-eea7-5728-b97a-1bce773b2efd",
+        "productoId": "5041ae4b-1ec6-56a2-aa15-d4de24a0abb9",
+        "unidadId": "ca425d3f-b1ef-5ccd-b735-f467a576e830",
+        "nombreProducto": "Sal mineralizada 8 % fósforo",
+        "nombreUnidad": "Bulto 40 kg",
+        "cantidad": 20,
+        "precioUnitario": 95100,
+        "subtotal": 1902000
+      },
+      {
+        "id": "cc2777e2-d2b2-556a-a829-617d7eea5233",
+        "productoId": "6fb008de-8b37-5f8c-b96c-8875dcc6c1aa",
+        "unidadId": "ec8cc374-af9b-5fff-9943-6e0445a90646",
+        "nombreProducto": "Bloque multinutricional",
+        "nombreUnidad": "Bloque 20 kg",
+        "cantidad": 10,
+        "precioUnitario": 62000,
+        "subtotal": 620000
+      }
+    ],
+    "subtotal": 2522000,
+    "costoTransporte": 40000,
+    "total": 2562000,
+    "metodoPago": "contraentrega",
+    "municipioEntregaId": "de8f8dcd-be59-59a6-962e-69c3004a791b",
+    "municipioEntregaNombre": "Rionegro",
+    "direccionEntrega": "Finca El Roble, vereda Cimarronas",
+    "comision": {
+      "id": "639c7efd-176d-56be-bdb0-d2b458057437",
+      "porcentaje": 2.5,
+      "valor": 63050,
+      "netoAliado": 2458950,
+      "estado": "pendiente"
+    },
+    "creadoEn": "2026-11-01T16:05:00-05:00",
+    "actualizadoEn": "2026-11-02T08:10:00-05:00"
+  },
+  {
+    "id": "9e82707d-74b1-539a-80be-ccf3d78fc7f4",
+    "codigo": "ZA-2026-0005",
+    "origen": "carrito",
+    "compradorId": "e4638dab-52c2-5ff3-8c29-1e129680b529",
+    "compradorNombre": "Luz Marina Restrepo",
+    "aliadoId": "7f6858eb-5c9a-5ee7-8fab-75057f8ce226",
+    "aliadoNombre": "Alimentos y Granja Cundi",
+    "estado": "creado",
+    "items": [
+      {
+        "id": "e78384a3-f6b0-5205-85d5-59d6b5233268",
+        "productoId": "a6f84499-db4f-5a01-abcf-8f358ab25895",
+        "unidadId": "49e1a57f-7506-5001-81fb-c5eab96ff65d",
+        "nombreProducto": "Huevo AA",
+        "nombreUnidad": "Cubeta x30",
+        "cantidad": 40,
+        "precioUnitario": 16900,
+        "subtotal": 676000
+      }
+    ],
+    "subtotal": 676000,
+    "costoTransporte": 9000,
+    "total": 685000,
+    "metodoPago": "transferencia",
+    "municipioEntregaId": "a07296c9-4004-53f4-a267-1fcd3ab4b1be",
+    "municipioEntregaNombre": "Fusagasugá",
+    "direccionEntrega": "Finca Los Naranjos, vereda La Aguadita",
+    "comision": {
+      "id": "161ad7dd-6348-556d-a991-f2cfb6ac81a1",
+      "porcentaje": 3,
+      "valor": 20280,
+      "netoAliado": 655720,
+      "estado": "pendiente"
+    },
+    "creadoEn": "2026-11-03T07:50:00-05:00",
+    "actualizadoEn": "2026-11-03T07:50:00-05:00"
+  },
+  {
+    "id": "5200676c-d5ef-5427-8970-eda228f99b35",
+    "codigo": "ZA-2026-0006",
+    "origen": "cotizacion",
+    "compradorId": "64122280-e156-5595-afba-508327f08d5e",
+    "compradorNombre": "Jhon Fredy Ortiz",
+    "aliadoId": "ff85fd70-8168-5c50-acae-cc482b077389",
+    "aliadoNombre": "Piscícola Río Bravo",
+    "estado": "creado",
+    "items": [
+      {
+        "id": "24f16f4b-787e-5359-b185-530ebff86583",
+        "productoId": "af1fffbf-2075-5aac-b8c4-fa4eec772fea",
+        "unidadId": "44ad31ec-38e9-514b-9977-79cb78e6b282",
+        "nombreProducto": "Alevino de tilapia roja",
+        "nombreUnidad": "Millar",
+        "cantidad": 3,
+        "precioUnitario": 180000,
+        "subtotal": 540000
+      }
+    ],
+    "subtotal": 540000,
+    "costoTransporte": 35000,
+    "total": 575000,
+    "metodoPago": "acuerdo",
+    "municipioEntregaId": "264d07de-9ee0-51cc-bf5c-55c94157f58b",
+    "municipioEntregaNombre": "Bucaramanga",
+    "direccionEntrega": "Finca La Mesa, vereda El Pablón, Girón",
+    "notas": "Necesito entrega la primera semana de diciembre.",
+    "comision": {
+      "id": "17717258-d418-531e-981c-80b3945fafdd",
+      "porcentaje": 3.5,
+      "valor": 18900,
+      "netoAliado": 521100,
+      "estado": "pendiente"
+    },
+    "creadoEn": "2026-11-04T07:30:00-05:00",
+    "actualizadoEn": "2026-11-04T07:30:00-05:00"
+  },
+  {
+    "id": "72f352ae-589c-5a88-baf5-c1298cc34450",
+    "codigo": "ZA-2026-0007",
+    "origen": "carrito",
+    "compradorId": "267b3068-b28d-5e8e-a74a-7131bd2abebf",
+    "compradorNombre": "Carlos Muñoz",
+    "aliadoId": "8cbc6920-08d3-5c14-ae4f-cb4e6359ed29",
+    "aliadoNombre": "Agropecuaria La Esperanza",
+    "estado": "rechazado",
+    "items": [
+      {
+        "id": "4b750cb7-d1b6-5080-8f99-1d4881bc23f4",
+        "productoId": "f28b2cf1-5526-5d05-bfaf-9f1bb21e3b04",
+        "unidadId": "35267a9e-9db9-5a87-881e-c60aa4ebc1a9",
+        "nombreProducto": "Fertilizante compuesto 15-15-15",
+        "nombreUnidad": "Bulto 50 kg",
+        "cantidad": 15,
+        "precioUnitario": 143600,
+        "subtotal": 2154000
+      }
+    ],
+    "subtotal": 2154000,
+    "costoTransporte": 20000,
+    "total": 2174000,
+    "metodoPago": "transferencia",
+    "municipioEntregaId": "de8f8dcd-be59-59a6-962e-69c3004a791b",
+    "municipioEntregaNombre": "Rionegro",
+    "direccionEntrega": "Finca El Roble, vereda Cimarronas",
+    "comision": {
+      "id": "41b145b3-3523-5cad-82d2-b3ddad682216",
+      "porcentaje": 3,
+      "valor": 0,
+      "netoAliado": 0,
+      "estado": "anulada"
+    },
+    "creadoEn": "2026-10-20T12:10:00-05:00",
+    "actualizadoEn": "2026-10-20T15:30:00-05:00"
+  },
+  {
+    "id": "f8dda630-f5f3-5727-920f-f2cfb91274b0",
+    "codigo": "ZA-2026-0008",
+    "origen": "carrito",
+    "compradorId": "e4638dab-52c2-5ff3-8c29-1e129680b529",
+    "compradorNombre": "Luz Marina Restrepo",
+    "aliadoId": "7f6858eb-5c9a-5ee7-8fab-75057f8ce226",
+    "aliadoNombre": "Alimentos y Granja Cundi",
+    "estado": "cancelado",
+    "items": [
+      {
+        "id": "bbebc954-e01c-5bcb-88af-35a3a9c70aed",
+        "productoId": "5a9fe0e5-e0d2-555c-ad80-52d798e7bcdb",
+        "unidadId": "ff282c01-8c5d-5d50-8f0a-e7d9fdcf77cb",
+        "nombreProducto": "Concentrado para peces 32 %",
+        "nombreUnidad": "Bulto 40 kg",
+        "cantidad": 30,
+        "precioUnitario": 134300,
+        "subtotal": 4029000
+      }
+    ],
+    "subtotal": 4029000,
+    "costoTransporte": 9000,
+    "total": 4038000,
+    "metodoPago": "transferencia",
+    "municipioEntregaId": "a07296c9-4004-53f4-a267-1fcd3ab4b1be",
+    "municipioEntregaNombre": "Fusagasugá",
+    "direccionEntrega": "Finca Los Naranjos, vereda La Aguadita",
+    "comision": {
+      "id": "ba75fff6-9bc1-510d-b792-8d8f72205d9f",
+      "porcentaje": 3,
+      "valor": 0,
+      "netoAliado": 0,
+      "estado": "anulada"
+    },
+    "creadoEn": "2026-10-15T09:00:00-05:00",
+    "actualizadoEn": "2026-10-16T08:00:00-05:00"
+  },
+  {
+    "id": "b80a562b-d464-5ae0-8175-09532220f913",
+    "codigo": "ZA-2026-0009",
+    "origen": "carrito",
+    "compradorId": "267b3068-b28d-5e8e-a74a-7131bd2abebf",
+    "compradorNombre": "Carlos Muñoz",
+    "aliadoId": "081109b1-5368-51ed-b33a-c6b1d8ebad4a",
+    "aliadoNombre": "Avícola San Isidro",
+    "estado": "devuelto",
+    "items": [
+      {
+        "id": "08b95d6e-f6ef-5258-b123-9f4e4f141f2f",
+        "productoId": "0cd04663-b143-57ca-b431-17569627bc78",
+        "unidadId": "c32bdf99-bb85-5a4b-956f-b907c740bcba",
+        "nombreProducto": "Huevo AA",
+        "nombreUnidad": "Cubeta x30",
+        "cantidad": 50,
+        "precioUnitario": 15800,
+        "subtotal": 790000
+      },
+      {
+        "id": "2c4e6f3a-093c-51fb-94a7-6cdb4bdc236e",
+        "productoId": "9435b8f7-d78a-5bde-8823-38b5f355e434",
+        "unidadId": "55841d09-681d-51de-adfc-af3eb2285be0",
+        "nombreProducto": "Bandeja de cartón para huevo x30",
+        "nombreUnidad": "Paquete x100",
+        "cantidad": 5,
+        "precioUnitario": 78000,
+        "subtotal": 390000
+      }
+    ],
+    "subtotal": 1180000,
+    "costoTransporte": 8000,
+    "total": 1188000,
+    "metodoPago": "acuerdo",
+    "municipioEntregaId": "de8f8dcd-be59-59a6-962e-69c3004a791b",
+    "municipioEntregaNombre": "Rionegro",
+    "direccionEntrega": "Finca El Roble, vereda Cimarronas",
+    "comision": {
+      "id": "bdaf6cb4-3035-5880-b3b7-a3aa8cde2202",
+      "porcentaje": 3,
+      "valor": 25920,
+      "netoAliado": 838080,
+      "estado": "ajustada"
+    },
+    "creadoEn": "2026-10-02T08:00:00-05:00",
+    "actualizadoEn": "2026-10-06T10:00:00-05:00"
+  },
+  {
+    "id": "47667b6c-5616-5b25-be0e-a18a46a03680",
+    "codigo": "ZA-2026-0010",
+    "origen": "carrito",
+    "compradorId": "64122280-e156-5595-afba-508327f08d5e",
+    "compradorNombre": "Jhon Fredy Ortiz",
+    "aliadoId": "ba7472b8-c809-575e-9ceb-d60f603460ef",
+    "aliadoNombre": "Maquiagro Santander",
+    "estado": "en_reclamacion",
+    "items": [
+      {
+        "id": "c3009e7f-b216-53ec-82bd-e652961397fb",
+        "productoId": "b47bec6f-e0b5-55e7-8091-f45379f69709",
+        "unidadId": "5f0cc063-67a1-5af7-8160-fbb86079ca3f",
+        "nombreProducto": "Fertilizante compuesto 15-15-15",
+        "nombreUnidad": "Bulto 50 kg",
+        "cantidad": 20,
+        "precioUnitario": 140200,
+        "subtotal": 2804000
+      },
+      {
+        "id": "508ff468-948c-5b45-9f34-761b3ad506cf",
+        "productoId": "509ab7ce-852d-5a40-bf40-d0b7bc67fac3",
+        "unidadId": "ac9580d3-b26f-5deb-a5bf-b1f59f342dd0",
+        "nombreProducto": "Urea 46 %",
+        "nombreUnidad": "Bulto 50 kg",
+        "cantidad": 10,
+        "precioUnitario": 131000,
+        "subtotal": 1310000
+      }
+    ],
+    "subtotal": 4114000,
+    "costoTransporte": 10000,
+    "total": 4124000,
+    "metodoPago": "transferencia",
+    "municipioEntregaId": "264d07de-9ee0-51cc-bf5c-55c94157f58b",
+    "municipioEntregaNombre": "Bucaramanga",
+    "direccionEntrega": "Avícola El Paraíso, Km 8 vía Girón",
+    "comision": {
+      "id": "bfd035c6-b897-527e-99b8-401b08886dd4",
+      "porcentaje": 3,
+      "valor": 123420,
+      "netoAliado": 3990580,
+      "estado": "pendiente"
+    },
+    "creadoEn": "2026-10-22T09:30:00-05:00",
+    "actualizadoEn": "2026-10-27T09:10:00-05:00"
+  }
+]

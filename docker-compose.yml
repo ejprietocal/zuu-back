@@ -1,0 +1,29 @@
+# PostgreSQL local para desarrollo de Zu-Agroo.
+# Credenciales ficticias de desarrollo: se leen de .env (ver .env.example); si faltan, se usan los valores por defecto.
+# Puerto de host 5433 a propósito (el 5432 suele estar ocupado por otras instalaciones locales).
+name: zuagroo-backend
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: zuagroo-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER:-zuagroo}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-zuagroo_dev}
+      POSTGRES_DB: ${DB_NAME:-zuagroo}
+      TZ: America/Bogota
+      PGTZ: America/Bogota
+    ports:
+      - '${DB_PORT:-5433}:5432'
+    volumes:
+      - zuagroo_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${DB_USER:-zuagroo} -d ${DB_NAME:-zuagroo}']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  zuagroo_pgdata:
+    name: zuagroo_pgdata

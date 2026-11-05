@@ -1,0 +1,55 @@
+[
+  {
+    "id": "1aed5935-ef82-55db-9549-197270acc055",
+    "pedidoId": "84d77e2f-80d9-546b-8388-822aefe4f4d4",
+    "metodo": "transferencia",
+    "valor": 7235000,
+    "estado": "confirmado",
+    "referencia": "TRF-884217",
+    "fecha": "2026-09-12T11:40:00-05:00"
+  },
+  {
+    "id": "ce2c2a98-903d-531f-be74-f0ab4ae5ff35",
+    "pedidoId": "a8e0458b-9cef-5399-a7e0-15aaa0b2a64b",
+    "metodo": "transferencia",
+    "valor": 2008000,
+    "estado": "confirmado",
+    "referencia": "TRF-884234",
+    "fecha": "2026-10-09T08:30:00-05:00"
+  },
+  {
+    "id": "5bc19794-43c5-5631-b690-ee7987a7ef89",
+    "pedidoId": "a5ffdf2b-f6e9-5d34-b65c-f53b816f15bd",
+    "metodo": "transferencia",
+    "valor": 3930000,
+    "estado": "confirmado",
+    "referencia": "TRF-884251",
+    "fecha": "2026-10-29T09:00:00-05:00"
+  },
+  {
+    "id": "89f5a805-f58d-51f1-b4e5-407c081280f9",
+    "pedidoId": "927921a3-a524-5e02-8ee0-1af5e0373c34",
+    "metodo": "contraentrega",
+    "valor": 2562000,
+    "estado": "pendiente",
+    "fecha": "2026-11-02T08:10:00-05:00"
+  },
+  {
+    "id": "a2eb1085-cccb-5c72-a478-12e2a95bc367",
+    "pedidoId": "b80a562b-d464-5ae0-8175-09532220f913",
+    "metodo": "acuerdo",
+    "valor": 1188000,
+    "estado": "confirmado",
+    "referencia": "ACU-884353",
+    "fecha": "2026-10-03T09:00:00-05:00"
+  },
+  {
+    "id": "dab45d66-4106-5e6e-a066-ec99ba1b6595",
+    "pedidoId": "47667b6c-5616-5b25-be0e-a18a46a03680",
+    "metodo": "transferencia",
+    "valor": 4124000,
+    "estado": "confirmado",
+    "referencia": "TRF-884370",
+    "fecha": "2026-10-23T08:50:00-05:00"
+  }
+]

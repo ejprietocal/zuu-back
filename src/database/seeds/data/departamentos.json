@@ -1,0 +1,17 @@
+[
+  {
+    "id": "4ab273b4-ae5f-56a2-add6-544657ae311a",
+    "nombre": "Antioquia",
+    "codigoDane": "05"
+  },
+  {
+    "id": "bb06d059-d15c-5f26-86bd-f70e076eff18",
+    "nombre": "Cundinamarca",
+    "codigoDane": "25"
+  },
+  {
+    "id": "0db7ec8c-0f28-5079-9bec-a71bc36f8a15",
+    "nombre": "Santander",
+    "codigoDane": "68"
+  }
+]

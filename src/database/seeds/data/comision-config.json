@@ -1,0 +1,33 @@
+[
+  {
+    "id": "da8002c3-428c-59ab-99d1-e117d1ca3f16",
+    "alcance": "global",
+    "porcentaje": 3,
+    "activo": true,
+    "actualizadoEn": "2026-01-15T09:00:00-05:00"
+  },
+  {
+    "id": "6eaf2503-b89b-5584-a03d-93667fcce21a",
+    "alcance": "aliado",
+    "aliadoId": "afc43be8-2584-5ca2-ac3d-8d9942fd31a4",
+    "porcentaje": 2.5,
+    "activo": true,
+    "actualizadoEn": "2026-01-15T09:00:00-05:00"
+  },
+  {
+    "id": "88835be1-d33c-5d85-a837-de83f883073e",
+    "alcance": "categoria",
+    "categoriaId": "420d0f15-9766-56af-88d3-62f0ded198e8",
+    "porcentaje": 4,
+    "activo": true,
+    "actualizadoEn": "2026-01-15T09:00:00-05:00"
+  },
+  {
+    "id": "1f05f983-2eac-5c82-84ea-36f53fd49899",
+    "alcance": "operacion",
+    "tipoOperacion": "cotizacion",
+    "porcentaje": 3.5,
+    "activo": true,
+    "actualizadoEn": "2026-01-15T09:00:00-05:00"
+  }
+]

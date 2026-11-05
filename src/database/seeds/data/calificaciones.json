@@ -1,0 +1,159 @@
+[
+  {
+    "id": "ee9b382a-ac47-570e-9b25-dfb37d87eda8",
+    "aliadoId": "081109b1-5368-51ed-b33a-c6b1d8ebad4a",
+    "productoId": "0cd04663-b143-57ca-b431-17569627bc78",
+    "compradorId": "267b3068-b28d-5e8e-a74a-7131bd2abebf",
+    "compradorNombre": "Carlos Muñoz",
+    "puntaje": 5,
+    "comentario": "Huevo siempre fresco y bien clasificado. Llega puntual a Rionegro.",
+    "creadoEn": "2026-10-12T18:00:00-05:00"
+  },
+  {
+    "id": "bbf0a9e4-8618-5074-9255-efb2d4c08453",
+    "aliadoId": "081109b1-5368-51ed-b33a-c6b1d8ebad4a",
+    "productoId": "5b866876-0ca6-51dd-838b-3af85d5ccdea",
+    "compradorId": "267b3068-b28d-5e8e-a74a-7131bd2abebf",
+    "compradorNombre": "Carlos Muñoz",
+    "puntaje": 5,
+    "comentario": "Las pollitas llegaron sanas y con buen peso. Cumplieron la fecha.",
+    "creadoEn": "2026-10-12T18:30:00-05:00"
+  },
+  {
+    "id": "99af1025-196a-5d84-a31c-1ae9bd53b280",
+    "aliadoId": "081109b1-5368-51ed-b33a-c6b1d8ebad4a",
+    "productoId": "0cd04663-b143-57ca-b431-17569627bc78",
+    "compradorId": "64122280-e156-5595-afba-508327f08d5e",
+    "compradorNombre": "Jhon Fredy Ortiz",
+    "puntaje": 4,
+    "comentario": "Buen producto, aunque el despacho a Bucaramanga demoró un día más.",
+    "creadoEn": "2026-10-05T10:00:00-05:00"
+  },
+  {
+    "id": "6e8671ce-2880-57fa-a0c1-f83c2b6d149d",
+    "aliadoId": "081109b1-5368-51ed-b33a-c6b1d8ebad4a",
+    "productoId": "da63be83-95b1-5106-881f-c0bf63f538c9",
+    "compradorId": "e4638dab-52c2-5ff3-8c29-1e129680b529",
+    "compradorNombre": "Luz Marina Restrepo",
+    "puntaje": 5,
+    "comentario": "Concentrado de buena calidad, mis gallinas mantienen la postura.",
+    "creadoEn": "2026-09-28T09:20:00-05:00"
+  },
+  {
+    "id": "d701d40b-4960-55ed-ad81-bcce43e8e535",
+    "aliadoId": "8cbc6920-08d3-5c14-ae4f-cb4e6359ed29",
+    "compradorId": "267b3068-b28d-5e8e-a74a-7131bd2abebf",
+    "compradorNombre": "Carlos Muñoz",
+    "puntaje": 4,
+    "comentario": "Buen surtido y atención por teléfono. Faltó stock en una ocasión.",
+    "creadoEn": "2026-09-20T12:00:00-05:00"
+  },
+  {
+    "id": "80178524-1185-5c01-8654-0e9176899ad6",
+    "aliadoId": "8cbc6920-08d3-5c14-ae4f-cb4e6359ed29",
+    "productoId": "f28b2cf1-5526-5d05-bfaf-9f1bb21e3b04",
+    "compradorId": "e4638dab-52c2-5ff3-8c29-1e129680b529",
+    "compradorNombre": "Luz Marina Restrepo",
+    "puntaje": 3,
+    "comentario": "El fertilizante llegó bien, pero el transporte fue más caro de lo que esperaba.",
+    "creadoEn": "2026-09-02T15:10:00-05:00"
+  },
+  {
+    "id": "f6b8de1a-426e-5a32-bc71-65c9961c324e",
+    "aliadoId": "afc43be8-2584-5ca2-ac3d-8d9942fd31a4",
+    "productoId": "5041ae4b-1ec6-56a2-aa15-d4de24a0abb9",
+    "compradorId": "267b3068-b28d-5e8e-a74a-7131bd2abebf",
+    "compradorNombre": "Carlos Muñoz",
+    "puntaje": 5,
+    "comentario": "La sal rinde y el precio es el mejor de la zona.",
+    "creadoEn": "2026-10-30T08:45:00-05:00"
+  },
+  {
+    "id": "c7413531-52f7-51fb-bea8-c70aa5ece327",
+    "aliadoId": "afc43be8-2584-5ca2-ac3d-8d9942fd31a4",
+    "productoId": "4a556b2d-c7f9-5a53-8310-f8e9e680d848",
+    "compradorId": "e4638dab-52c2-5ff3-8c29-1e129680b529",
+    "compradorNombre": "Luz Marina Restrepo",
+    "puntaje": 4,
+    "comentario": "Concentrado lechero consistente. Entrega rápida en Santa Rosa.",
+    "creadoEn": "2026-10-01T17:00:00-05:00"
+  },
+  {
+    "id": "10f3aab3-098d-53eb-9591-e79a767e3aae",
+    "aliadoId": "ff85fd70-8168-5c50-acae-cc482b077389",
+    "productoId": "af1fffbf-2075-5aac-b8c4-fa4eec772fea",
+    "compradorId": "64122280-e156-5595-afba-508327f08d5e",
+    "compradorNombre": "Jhon Fredy Ortiz",
+    "puntaje": 5,
+    "comentario": "Alevinos con muy buena supervivencia, llegaron bien oxigenados.",
+    "creadoEn": "2026-08-28T11:00:00-05:00"
+  },
+  {
+    "id": "4a15854d-6f9b-5dd2-9fb9-c3ca6450cec7",
+    "aliadoId": "ff85fd70-8168-5c50-acae-cc482b077389",
+    "compradorId": "267b3068-b28d-5e8e-a74a-7131bd2abebf",
+    "compradorNombre": "Carlos Muñoz",
+    "puntaje": 5,
+    "comentario": "Asesoría técnica excelente al sembrar el estanque.",
+    "creadoEn": "2026-08-30T14:00:00-05:00"
+  },
+  {
+    "id": "4d49ffac-8365-5749-a8cf-3e4fc3854cb3",
+    "aliadoId": "7f6858eb-5c9a-5ee7-8fab-75057f8ce226",
+    "productoId": "ec229637-8acb-5c19-b906-9320bec686b8",
+    "compradorId": "e4638dab-52c2-5ff3-8c29-1e129680b529",
+    "compradorNombre": "Luz Marina Restrepo",
+    "puntaje": 5,
+    "comentario": "Mis cerdos ganan peso parejo con este levante.",
+    "creadoEn": "2026-09-18T16:00:00-05:00"
+  },
+  {
+    "id": "c1087df6-bdc4-5e80-86f4-a76c3a2d7ca9",
+    "aliadoId": "7f6858eb-5c9a-5ee7-8fab-75057f8ce226",
+    "productoId": "a6f84499-db4f-5a01-abcf-8f358ab25895",
+    "compradorId": "e4638dab-52c2-5ff3-8c29-1e129680b529",
+    "compradorNombre": "Luz Marina Restrepo",
+    "puntaje": 4,
+    "comentario": "Huevo bueno y buen precio, el empaque podría ser mejor.",
+    "creadoEn": "2026-10-22T12:00:00-05:00"
+  },
+  {
+    "id": "12daa9aa-f593-59aa-9cff-f54d6078858d",
+    "aliadoId": "7f6858eb-5c9a-5ee7-8fab-75057f8ce226",
+    "productoId": "d12971b4-4d43-55a7-bfd5-cebdab98d969",
+    "compradorId": "64122280-e156-5595-afba-508327f08d5e",
+    "compradorNombre": "Jhon Fredy Ortiz",
+    "puntaje": 4,
+    "comentario": "Lechones sanos. Entrega coordinada sin problema.",
+    "creadoEn": "2026-07-25T09:00:00-05:00"
+  },
+  {
+    "id": "740d3540-2ffe-5baf-895a-d1df6c434173",
+    "aliadoId": "ba7472b8-c809-575e-9ceb-d60f603460ef",
+    "productoId": "6464b883-49ff-520d-aa58-fdbae0a8367f",
+    "compradorId": "64122280-e156-5595-afba-508327f08d5e",
+    "compradorNombre": "Jhon Fredy Ortiz",
+    "puntaje": 5,
+    "comentario": "Guadaña potente y con garantía real. Repuestos disponibles.",
+    "creadoEn": "2026-10-02T10:00:00-05:00"
+  },
+  {
+    "id": "fd5e3850-06c6-5556-951b-4abf81982616",
+    "aliadoId": "ba7472b8-c809-575e-9ceb-d60f603460ef",
+    "productoId": "b47bec6f-e0b5-55e7-8091-f45379f69709",
+    "compradorId": "64122280-e156-5595-afba-508327f08d5e",
+    "compradorNombre": "Jhon Fredy Ortiz",
+    "puntaje": 4,
+    "comentario": "Precio competitivo en el fertilizante.",
+    "creadoEn": "2026-09-12T10:30:00-05:00"
+  },
+  {
+    "id": "ba87ca6d-04cd-5051-b162-bc914ca38761",
+    "aliadoId": "ba7472b8-c809-575e-9ceb-d60f603460ef",
+    "compradorId": "e4638dab-52c2-5ff3-8c29-1e129680b529",
+    "compradorNombre": "Luz Marina Restrepo",
+    "puntaje": 2,
+    "comentario": "Tardaron en responder una reclamación, aunque la resolvieron.",
+    "creadoEn": "2026-10-28T13:00:00-05:00"
+  }
+]

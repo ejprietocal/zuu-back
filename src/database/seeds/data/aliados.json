@@ -1,0 +1,380 @@
+[
+  {
+    "id": "081109b1-5368-51ed-b33a-c6b1d8ebad4a",
+    "slug": "san-isidro",
+    "nombre": "Avícola San Isidro",
+    "logo": "/logos/san-isidro.svg",
+    "verificado": true,
+    "municipioId": "de8f8dcd-be59-59a6-962e-69c3004a791b",
+    "municipioNombre": "Rionegro",
+    "departamentoNombre": "Antioquia",
+    "calificacion": 4.8,
+    "numCalificaciones": 4,
+    "usuarioId": "60170934-84ae-5e17-9eba-a1deab364f03",
+    "descripcion": "Granja avícola del Oriente antioqueño. Huevo AA y A todos los días, pollitas ponedoras y concentrado para postura.",
+    "direccion": "Vereda Chachafruto, km 3 vía Llanogrande",
+    "telefono": "+57 604 555 0101",
+    "email": "contacto@san-isidro.demo.zuagroo.test",
+    "horario": "Lun–Sáb 6:00 a. m. – 5:00 p. m.",
+    "metodosPago": [
+      "transferencia",
+      "contraentrega",
+      "acuerdo"
+    ],
+    "cobertura": [
+      {
+        "municipioId": "869a65af-1b8c-529b-a6cd-d47b73efd805",
+        "costoEnvio": 15000,
+        "diasEntrega": 1
+      },
+      {
+        "municipioId": "de8f8dcd-be59-59a6-962e-69c3004a791b",
+        "costoEnvio": 8000,
+        "diasEntrega": 1
+      },
+      {
+        "municipioId": "de3464a6-5e44-5d2e-8769-bdae0d0c12f3",
+        "costoEnvio": 30000,
+        "diasEntrega": 2
+      },
+      {
+        "municipioId": "264d07de-9ee0-51cc-bf5c-55c94157f58b",
+        "costoEnvio": 85000,
+        "diasEntrega": 3
+      }
+    ],
+    "categoriaIds": [
+      "f74660f4-fd66-5279-9b1a-6724ec054afb",
+      "db6922ea-9455-51d0-b84f-736b0746621d"
+    ],
+    "estado": "aprobado",
+    "visitas": 1840,
+    "lat": 6.1552,
+    "lng": -75.3737,
+    "creadoEn": "2026-01-20T09:00:00-05:00"
+  },
+  {
+    "id": "8cbc6920-08d3-5c14-ae4f-cb4e6359ed29",
+    "slug": "la-esperanza",
+    "nombre": "Agropecuaria La Esperanza",
+    "logo": "/logos/la-esperanza.svg",
+    "verificado": true,
+    "municipioId": "869a65af-1b8c-529b-a6cd-d47b73efd805",
+    "municipioNombre": "Medellín",
+    "departamentoNombre": "Antioquia",
+    "calificacion": 3.5,
+    "numCalificaciones": 2,
+    "usuarioId": "c5daa390-94c6-5ad9-b97d-b722404a07ed",
+    "descripcion": "Almacén agropecuario con todo para la finca: concentrados, sales, fertilizantes y equipos. Despachamos en el día en el Valle de Aburrá.",
+    "direccion": "Carrera 57 # 49-20, Medellín",
+    "telefono": "+57 604 555 0102",
+    "email": "contacto@la-esperanza.demo.zuagroo.test",
+    "horario": "Lun–Vie 7:00 a. m. – 6:00 p. m., Sáb 7:00 a. m. – 1:00 p. m.",
+    "metodosPago": [
+      "transferencia",
+      "contraentrega",
+      "efectivo"
+    ],
+    "cobertura": [
+      {
+        "municipioId": "869a65af-1b8c-529b-a6cd-d47b73efd805",
+        "costoEnvio": 12000,
+        "diasEntrega": 1
+      },
+      {
+        "municipioId": "de8f8dcd-be59-59a6-962e-69c3004a791b",
+        "costoEnvio": 20000,
+        "diasEntrega": 1
+      },
+      {
+        "municipioId": "de3464a6-5e44-5d2e-8769-bdae0d0c12f3",
+        "costoEnvio": 28000,
+        "diasEntrega": 2
+      },
+      {
+        "municipioId": "a07296c9-4004-53f4-a267-1fcd3ab4b1be",
+        "costoEnvio": 90000,
+        "diasEntrega": 3
+      },
+      {
+        "municipioId": "463d9fc1-f19c-5eb8-9c9e-d7ce484e6635",
+        "costoEnvio": 85000,
+        "diasEntrega": 3
+      }
+    ],
+    "categoriaIds": [
+      "8853b3db-5c31-5e43-83f5-5ef851ebf70d",
+      "2203062d-040a-5ecf-943d-d3a32b75acfe",
+      "f3050061-1176-5b5a-b9cd-7a2f8ce48e7a",
+      "420d0f15-9766-56af-88d3-62f0ded198e8",
+      "f74660f4-fd66-5279-9b1a-6724ec054afb"
+    ],
+    "estado": "aprobado",
+    "visitas": 1265,
+    "lat": 6.2442,
+    "lng": -75.5812,
+    "creadoEn": "2026-01-20T09:00:00-05:00"
+  },
+  {
+    "id": "afc43be8-2584-5ca2-ac3d-8d9942fd31a4",
+    "slug": "la-cuchilla",
+    "nombre": "Distribuidora Ganadera La Cuchilla",
+    "logo": "/logos/la-cuchilla.svg",
+    "verificado": true,
+    "municipioId": "de3464a6-5e44-5d2e-8769-bdae0d0c12f3",
+    "municipioNombre": "Santa Rosa de Osos",
+    "departamentoNombre": "Antioquia",
+    "calificacion": 4.5,
+    "numCalificaciones": 2,
+    "usuarioId": "b3db51d8-4e66-5454-8a18-ed343dcb071b",
+    "descripcion": "Nutrición para el hato lechero del Norte de Antioquia: sal mineralizada, concentrado lechero y bloques multinutricionales.",
+    "direccion": "Calle 30 # 28-15, Santa Rosa de Osos",
+    "telefono": "+57 604 555 0103",
+    "email": "contacto@la-cuchilla.demo.zuagroo.test",
+    "horario": "Lun–Sáb 6:30 a. m. – 4:30 p. m.",
+    "metodosPago": [
+      "transferencia",
+      "contraentrega",
+      "acuerdo"
+    ],
+    "cobertura": [
+      {
+        "municipioId": "de3464a6-5e44-5d2e-8769-bdae0d0c12f3",
+        "costoEnvio": 10000,
+        "diasEntrega": 1
+      },
+      {
+        "municipioId": "869a65af-1b8c-529b-a6cd-d47b73efd805",
+        "costoEnvio": 35000,
+        "diasEntrega": 2
+      },
+      {
+        "municipioId": "de8f8dcd-be59-59a6-962e-69c3004a791b",
+        "costoEnvio": 40000,
+        "diasEntrega": 2
+      }
+    ],
+    "categoriaIds": [
+      "8853b3db-5c31-5e43-83f5-5ef851ebf70d"
+    ],
+    "estado": "aprobado",
+    "visitas": 702,
+    "lat": 6.6417,
+    "lng": -75.4592,
+    "creadoEn": "2026-01-20T09:00:00-05:00"
+  },
+  {
+    "id": "ff85fd70-8168-5c50-acae-cc482b077389",
+    "slug": "rio-bravo",
+    "nombre": "Piscícola Río Bravo",
+    "logo": "/logos/rio-bravo.svg",
+    "verificado": true,
+    "municipioId": "21da7ff8-bf3f-5949-a2db-0e48b198ba2b",
+    "municipioNombre": "San Gil",
+    "departamentoNombre": "Santander",
+    "calificacion": 5,
+    "numCalificaciones": 2,
+    "usuarioId": "d68e5864-ad76-594b-b30f-6d4045b5cc62",
+    "descripcion": "Productores de alevinos de tilapia y cachama con certificado sanitario. Concentrado para todas las etapas.",
+    "direccion": "Km 4 vía San Gil – Charalá",
+    "telefono": "+57 607 555 0104",
+    "email": "contacto@rio-bravo.demo.zuagroo.test",
+    "horario": "Lun–Sáb 6:00 a. m. – 4:00 p. m.",
+    "metodosPago": [
+      "transferencia",
+      "acuerdo"
+    ],
+    "cobertura": [
+      {
+        "municipioId": "21da7ff8-bf3f-5949-a2db-0e48b198ba2b",
+        "costoEnvio": 10000,
+        "diasEntrega": 1
+      },
+      {
+        "municipioId": "264d07de-9ee0-51cc-bf5c-55c94157f58b",
+        "costoEnvio": 35000,
+        "diasEntrega": 1
+      },
+      {
+        "municipioId": "869a65af-1b8c-529b-a6cd-d47b73efd805",
+        "costoEnvio": 110000,
+        "diasEntrega": 3
+      },
+      {
+        "municipioId": "cf57d476-b363-5872-a3a3-7f1f2204f5a5",
+        "costoEnvio": 95000,
+        "diasEntrega": 3
+      }
+    ],
+    "categoriaIds": [
+      "b82e193e-2553-5452-beb6-ed5c9922e25d"
+    ],
+    "estado": "aprobado",
+    "visitas": 538,
+    "lat": 6.5558,
+    "lng": -73.1337,
+    "creadoEn": "2026-01-20T09:00:00-05:00"
+  },
+  {
+    "id": "7f6858eb-5c9a-5ee7-8fab-75057f8ce226",
+    "slug": "granja-cundi",
+    "nombre": "Alimentos y Granja Cundi",
+    "logo": "/logos/granja-cundi.svg",
+    "verificado": true,
+    "municipioId": "a07296c9-4004-53f4-a267-1fcd3ab4b1be",
+    "municipioNombre": "Fusagasugá",
+    "departamentoNombre": "Cundinamarca",
+    "calificacion": 4.3,
+    "numCalificaciones": 3,
+    "usuarioId": "6dfe8879-2b27-57d3-bc2e-e09c1b945856",
+    "descripcion": "Porcicultura y alimentos balanceados desde Fusagasugá. También huevo fresco y concentrado para peces.",
+    "direccion": "Km 2 vía Fusagasugá – Silvania",
+    "telefono": "+57 601 555 0105",
+    "email": "contacto@granja-cundi.demo.zuagroo.test",
+    "horario": "Lun–Sáb 6:00 a. m. – 5:00 p. m.",
+    "metodosPago": [
+      "transferencia",
+      "contraentrega",
+      "acuerdo"
+    ],
+    "cobertura": [
+      {
+        "municipioId": "a07296c9-4004-53f4-a267-1fcd3ab4b1be",
+        "costoEnvio": 9000,
+        "diasEntrega": 1
+      },
+      {
+        "municipioId": "463d9fc1-f19c-5eb8-9c9e-d7ce484e6635",
+        "costoEnvio": 22000,
+        "diasEntrega": 1
+      },
+      {
+        "municipioId": "cf57d476-b363-5872-a3a3-7f1f2204f5a5",
+        "costoEnvio": 28000,
+        "diasEntrega": 1
+      },
+      {
+        "municipioId": "869a65af-1b8c-529b-a6cd-d47b73efd805",
+        "costoEnvio": 120000,
+        "diasEntrega": 3
+      },
+      {
+        "municipioId": "de8f8dcd-be59-59a6-962e-69c3004a791b",
+        "costoEnvio": 125000,
+        "diasEntrega": 3
+      }
+    ],
+    "categoriaIds": [
+      "2203062d-040a-5ecf-943d-d3a32b75acfe",
+      "f74660f4-fd66-5279-9b1a-6724ec054afb",
+      "b82e193e-2553-5452-beb6-ed5c9922e25d"
+    ],
+    "estado": "aprobado",
+    "visitas": 981,
+    "lat": 4.3367,
+    "lng": -74.3636,
+    "creadoEn": "2026-01-20T09:00:00-05:00"
+  },
+  {
+    "id": "ba7472b8-c809-575e-9ceb-d60f603460ef",
+    "slug": "maquiagro",
+    "nombre": "Maquiagro Santander",
+    "logo": "/logos/maquiagro.svg",
+    "verificado": true,
+    "municipioId": "264d07de-9ee0-51cc-bf5c-55c94157f58b",
+    "municipioNombre": "Bucaramanga",
+    "departamentoNombre": "Santander",
+    "calificacion": 3.7,
+    "numCalificaciones": 3,
+    "usuarioId": "77d36125-cee8-5245-8a60-92e509f5f021",
+    "descripcion": "Maquinaria y equipos agrícolas con garantía y repuestos. Fertilizantes, semillas y empaques para agroindustria.",
+    "direccion": "Carrera 27 # 45-60, Bucaramanga",
+    "telefono": "+57 607 555 0106",
+    "email": "contacto@maquiagro.demo.zuagroo.test",
+    "horario": "Lun–Vie 7:30 a. m. – 6:00 p. m., Sáb 8:00 a. m. – 1:00 p. m.",
+    "metodosPago": [
+      "transferencia",
+      "efectivo",
+      "acuerdo"
+    ],
+    "cobertura": [
+      {
+        "municipioId": "264d07de-9ee0-51cc-bf5c-55c94157f58b",
+        "costoEnvio": 10000,
+        "diasEntrega": 1
+      },
+      {
+        "municipioId": "21da7ff8-bf3f-5949-a2db-0e48b198ba2b",
+        "costoEnvio": 30000,
+        "diasEntrega": 1
+      },
+      {
+        "municipioId": "869a65af-1b8c-529b-a6cd-d47b73efd805",
+        "costoEnvio": 95000,
+        "diasEntrega": 3
+      },
+      {
+        "municipioId": "cf57d476-b363-5872-a3a3-7f1f2204f5a5",
+        "costoEnvio": 90000,
+        "diasEntrega": 3
+      },
+      {
+        "municipioId": "a07296c9-4004-53f4-a267-1fcd3ab4b1be",
+        "costoEnvio": 95000,
+        "diasEntrega": 3
+      },
+      {
+        "municipioId": "463d9fc1-f19c-5eb8-9c9e-d7ce484e6635",
+        "costoEnvio": 95000,
+        "diasEntrega": 3
+      }
+    ],
+    "categoriaIds": [
+      "420d0f15-9766-56af-88d3-62f0ded198e8",
+      "db6922ea-9455-51d0-b84f-736b0746621d",
+      "f3050061-1176-5b5a-b9cd-7a2f8ce48e7a"
+    ],
+    "estado": "aprobado",
+    "visitas": 1104,
+    "lat": 7.1193,
+    "lng": -73.1227,
+    "creadoEn": "2026-01-20T09:00:00-05:00"
+  },
+  {
+    "id": "c33891c3-bf6c-580c-820b-4d695ebe9e01",
+    "slug": "campo-verde",
+    "nombre": "Veterinaria Campo Verde",
+    "logo": "/logos/campo-verde.svg",
+    "verificado": false,
+    "municipioId": "463d9fc1-f19c-5eb8-9c9e-d7ce484e6635",
+    "municipioNombre": "Facatativá",
+    "departamentoNombre": "Cundinamarca",
+    "calificacion": 0,
+    "numCalificaciones": 0,
+    "usuarioId": "d6f9fb55-d8f6-5de6-ad9d-3259c90089a2",
+    "descripcion": "Solicitud en revisión: insumos veterinarios y nutrición para ganado de la Sabana de Bogotá.",
+    "direccion": "Calle 8 # 5-30, Facatativá",
+    "telefono": "+57 601 555 0107",
+    "email": "contacto@campo-verde.demo.zuagroo.test",
+    "horario": "Lun–Sáb 8:00 a. m. – 5:00 p. m.",
+    "metodosPago": [
+      "transferencia",
+      "efectivo"
+    ],
+    "cobertura": [
+      {
+        "municipioId": "463d9fc1-f19c-5eb8-9c9e-d7ce484e6635",
+        "costoEnvio": 8000,
+        "diasEntrega": 1
+      }
+    ],
+    "categoriaIds": [
+      "8853b3db-5c31-5e43-83f5-5ef851ebf70d"
+    ],
+    "estado": "pendiente",
+    "visitas": 0,
+    "lat": 4.8137,
+    "lng": -74.3541,
+    "creadoEn": "2026-01-20T09:00:00-05:00"
+  }
+]

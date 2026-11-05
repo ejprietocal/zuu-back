@@ -1,0 +1,321 @@
+import { Injectable } from '@nestjs/common';
+import { DatabaseService } from '../../database/database.service.js';
+import { escaparLike, esUuid } from '../../common/utils/texto.js';
+import type { VentanaPagina } from '../../common/utils/paginacion.js';
+import type {
+  InventarioDto,
+  OrdenProducto,
+  PrecioVolumenDto,
+  ProductoConAliadoDto,
+  ProductoUnidadDto,
+} from './dto/producto.dto.js';
+
+export interface FiltroListadoProductos {
+  q?: string;
+  categoria?: string;
+  departamentoId?: string;
+  aliadoId?: string;
+  destacados?: boolean;
+  soloDisponibles?: boolean;
+  /** Municipio de entrega: habilita distancia, costo de envío y los filtros de cobertura/cercanía. */
+  municipioId?: string;
+  soloCobertura?: boolean;
+  distanciaMaxKm?: number;
+  orden?: OrdenProducto;
+}
+
+export interface OpcionesVisibilidad {
+  /** Público: solo productos de tiendas aprobadas. El detalle de la propia tienda puede incluir las pendientes. */
+  soloAprobados: boolean;
+}
+
+export interface ProductoConLogistica {
+  producto: ProductoConAliadoDto;
+  /** Días de entrega al municipio consultado (`null` si el proveedor no llega). */
+  diasEntrega: number | null;
+}
+
+interface FilaProducto {
+  id: string;
+  slug: string;
+  aliadoId: string;
+  categoriaId: string;
+  grupoComparacion: string;
+  nombre: string;
+  marca: string;
+  descripcion: string;
+  imagen: string | null;
+  activo: boolean;
+  destacado: boolean;
+  calificacion: number;
+  numCalificaciones: number;
+  creadoEn: string;
+  actualizadoEn: string;
+  categoriaSlug: string;
+  categoriaNombre: string;
+  aliadoSlug: string;
+  aliadoNombre: string;
+  aliadoLogo: string;
+  aliadoVerificado: boolean;
+  aliadoMunicipioId: string;
+  aliadoMunicipioNombre: string;
+  aliadoDepartamentoNombre: string;
+  aliadoCalificacion: number;
+  aliadoNumCalificaciones: number;
+  // Solo con municipio de entrega:
+  distanciaKm?: number | null;
+  cubreMunicipio?: boolean;
+  costoEnvioEstimado?: number | null;
+  diasEntrega?: number | null;
+}
+
+interface FilaUnidad {
+  id: string;
+  productoId: string;
+  nombre: string;
+  abreviatura: string;
+  precio: number;
+  esPrincipal: boolean;
+  cantidad: number;
+  umbralBajo: number;
+  inventarioActualizadoEn: string;
+}
+
+interface FilaPrecioVolumen extends PrecioVolumenDto {
+  productoUnidadId: string;
+}
+
+const COLUMNAS = `
+  p.id, p.slug, p.aliado_id, p.categoria_id, p.grupo_comparacion, p.nombre, p.marca, p.descripcion, p.imagen,
+  p.activo, p.destacado, p.calificacion, p.num_calificaciones, p.created_at AS creado_en, p.updated_at AS actualizado_en,
+  c.slug AS categoria_slug, c.nombre AS categoria_nombre,
+  a.slug AS aliado_slug, a.nombre AS aliado_nombre, a.logo AS aliado_logo, a.verificado AS aliado_verificado,
+  a.municipio_id AS aliado_municipio_id, am.nombre AS aliado_municipio_nombre, ad.nombre AS aliado_departamento_nombre,
+  a.calificacion AS aliado_calificacion, a.num_calificaciones AS aliado_num_calificaciones`;
+
+const COLUMNAS_LOGISTICA = `,
+  distancia_km(am.lat, am.lng, dest.lat, dest.lng) AS distancia_km,
+  (cob.id IS NOT NULL) AS cubre_municipio,
+  cob.costo_envio AS costo_envio_estimado,
+  cob.dias_entrega AS dias_entrega`;
+
+const DESDE = `
+  FROM productos p
+  JOIN categorias c ON c.id = p.categoria_id
+  JOIN aliados a ON a.id = p.aliado_id
+  JOIN municipios am ON am.id = a.municipio_id
+  JOIN departamentos ad ON ad.id = am.departamento_id`;
+
+/** Existencias totales del producto (suma de todas sus unidades). */
+const STOCK_TOTAL = `COALESCE((SELECT sum(i.cantidad) FROM producto_unidades pu JOIN inventarios i ON i.producto_unidad_id = pu.id WHERE pu.producto_id = p.id), 0)`;
+const PRECIO_DESDE = `(SELECT min(pu.precio) FROM producto_unidades pu WHERE pu.producto_id = p.id)`;
+
+@Injectable()
+export class ProductosRepository {
+  constructor(private readonly db: DatabaseService) {}
+
+  /** Página del catálogo con sus unidades, precios por volumen e inventario. */
+  async listar(
+    filtro: FiltroListadoProductos,
+    ventana: VentanaPagina,
+    opciones: OpcionesVisibilidad,
+  ): Promise<{ productos: ProductoConAliadoDto[]; total: number }> {
+    const consulta = this.armar(filtro, opciones);
+    const [{ total }] = await this.db.filas<{ total: number }>(
+      `SELECT count(*) AS total ${consulta.desde} WHERE ${consulta.donde}`,
+      consulta.parametros,
+    );
+    if (total === 0 || ventana.desplazamiento >= total) return { productos: [], total };
+
+    const filas = await this.db.filas<FilaProducto>(
+      `SELECT ${consulta.columnas} ${consulta.desde} WHERE ${consulta.donde}
+        ORDER BY ${this.ordenSql(filtro)}
+        LIMIT ${ventana.limite} OFFSET ${ventana.desplazamiento}`,
+      consulta.parametros,
+    );
+    const productos = filas.map((f) => this.aProducto(f, !!filtro.municipioId));
+    await this.hidratarUnidades(productos);
+    return { productos, total };
+  }
+
+  /** Por UUID o slug. Solo productos activos. */
+  async buscar(
+    idOSlug: string,
+    municipioId: string | undefined,
+    opciones: OpcionesVisibilidad,
+  ): Promise<ProductoConAliadoDto | undefined> {
+    const consulta = this.armar({ municipioId }, opciones);
+    const columna = esUuid(idOSlug) ? 'p.id' : 'p.slug';
+    const filas = await this.db.filas<FilaProducto>(
+      `SELECT ${consulta.columnas} ${consulta.desde} WHERE ${consulta.donde} AND ${columna} = $${consulta.parametros.length + 1} LIMIT 1`,
+      [...consulta.parametros, idOSlug],
+    );
+    if (!filas.length) return undefined;
+    const producto = this.aProducto(filas[0], !!municipioId);
+    await this.hidratarUnidades([producto]);
+    return producto;
+  }
+
+  /** Todos los productos visibles de un grupo de comparación, con la logística hacia `municipioId`. */
+  async delGrupo(grupo: string, municipioId: string): Promise<ProductoConLogistica[]> {
+    const consulta = this.armar({ municipioId }, { soloAprobados: true });
+    const filas = await this.db.filas<FilaProducto>(
+      `SELECT ${consulta.columnas} ${consulta.desde} WHERE ${consulta.donde} AND p.grupo_comparacion = $${consulta.parametros.length + 1}`,
+      [...consulta.parametros, grupo],
+    );
+    const productos = filas.map((f) => this.aProducto(f, true));
+    await this.hidratarUnidades(productos);
+    return productos.map((producto, i) => ({ producto, diasEntrega: filas[i].diasEntrega ?? null }));
+  }
+
+  // ───────────── construcción de la consulta ─────────────
+
+  private armar(filtro: FiltroListadoProductos, opciones: OpcionesVisibilidad) {
+    const parametros: unknown[] = [];
+    const p = (valor: unknown): string => {
+      parametros.push(valor);
+      return `$${parametros.length}`;
+    };
+    const conMunicipio = !!filtro.municipioId;
+    let desde = DESDE;
+    let columnas = COLUMNAS;
+    let distancia = 'NULL';
+
+    if (conMunicipio) {
+      const m = p(filtro.municipioId);
+      desde += `
+        LEFT JOIN municipios dest ON dest.id = ${m}::uuid
+        LEFT JOIN aliado_cobertura cob ON cob.aliado_id = a.id AND cob.municipio_id = ${m}::uuid`;
+      columnas += COLUMNAS_LOGISTICA;
+      distancia = 'distancia_km(am.lat, am.lng, dest.lat, dest.lng)';
+    }
+
+    const donde: string[] = ['p.activo'];
+    if (opciones.soloAprobados) donde.push(`a.estado = 'aprobado'`);
+    if (filtro.q?.trim()) {
+      donde.push(
+        `unaccent(lower(concat_ws(' ', p.nombre, p.marca, p.descripcion, c.nombre, a.nombre))) LIKE '%' || unaccent(lower(${p(escaparLike(filtro.q.trim()))})) || '%' ESCAPE '\\'`,
+      );
+    }
+    if (filtro.categoria) donde.push(`c.slug = ${p(filtro.categoria)}`);
+    if (filtro.departamentoId) donde.push(`am.departamento_id = ${p(filtro.departamentoId)}::uuid`);
+    if (filtro.aliadoId) donde.push(`p.aliado_id = ${p(filtro.aliadoId)}::uuid`);
+    if (filtro.destacados) donde.push('p.destacado');
+    if (filtro.soloDisponibles) donde.push(`${STOCK_TOTAL} > 0`);
+    if (conMunicipio && filtro.soloCobertura) donde.push('cob.id IS NOT NULL');
+    if (conMunicipio && filtro.distanciaMaxKm) donde.push(`${distancia} <= ${p(filtro.distanciaMaxKm)}`);
+
+    return { parametros, desde, columnas, donde: donde.join(' AND ') };
+  }
+
+  /** Criterio de orden (siempre con desempate por id para que la paginación sea estable). */
+  private ordenSql(filtro: FiltroListadoProductos): string {
+    const relevancia = `p.destacado DESC, (${STOCK_TOTAL} > 0) DESC, p.calificacion DESC, p.nombre ASC`;
+    switch (filtro.orden ?? 'relevancia') {
+      case 'precio_asc':
+        return `${PRECIO_DESDE} ASC, p.nombre ASC, p.id`;
+      case 'precio_desc':
+        return `${PRECIO_DESDE} DESC, p.nombre ASC, p.id`;
+      case 'calificacion':
+        return 'p.calificacion DESC, p.num_calificaciones DESC, p.nombre ASC, p.id';
+      case 'cercania':
+        return filtro.municipioId
+          ? `distancia_km(am.lat, am.lng, dest.lat, dest.lng) ASC NULLS LAST, p.nombre ASC, p.id`
+          : `${relevancia}, p.id`;
+      default:
+        return `${relevancia}, p.id`;
+    }
+  }
+
+  // ───────────── mapeo ─────────────
+
+  private aProducto(f: FilaProducto, conMunicipio: boolean): ProductoConAliadoDto {
+    const producto: ProductoConAliadoDto = {
+      id: f.id,
+      slug: f.slug,
+      aliadoId: f.aliadoId,
+      categoriaId: f.categoriaId,
+      grupoComparacion: f.grupoComparacion,
+      nombre: f.nombre,
+      marca: f.marca,
+      descripcion: f.descripcion,
+      imagen: f.imagen,
+      unidades: [],
+      activo: f.activo,
+      destacado: f.destacado,
+      calificacion: f.calificacion,
+      numCalificaciones: f.numCalificaciones,
+      creadoEn: f.creadoEn,
+      actualizadoEn: f.actualizadoEn,
+      aliado: {
+        id: f.aliadoId,
+        slug: f.aliadoSlug,
+        nombre: f.aliadoNombre,
+        logo: f.aliadoLogo,
+        verificado: f.aliadoVerificado,
+        municipioId: f.aliadoMunicipioId,
+        municipioNombre: f.aliadoMunicipioNombre,
+        departamentoNombre: f.aliadoDepartamentoNombre,
+        calificacion: f.aliadoCalificacion,
+        numCalificaciones: f.aliadoNumCalificaciones,
+      },
+      categoriaSlug: f.categoriaSlug,
+      categoriaNombre: f.categoriaNombre,
+    };
+    if (conMunicipio) {
+      if (f.distanciaKm != null) producto.distanciaKm = f.distanciaKm;
+      producto.cubreMunicipio = !!f.cubreMunicipio;
+      if (f.costoEnvioEstimado != null) producto.costoEnvioEstimado = f.costoEnvioEstimado;
+    }
+    return producto;
+  }
+
+  /** Carga en dos consultas (no una por producto) las unidades, sus precios por volumen y su inventario. */
+  private async hidratarUnidades(productos: ProductoConAliadoDto[]): Promise<void> {
+    if (!productos.length) return;
+    const ids = productos.map((p) => p.id);
+    const [unidades, precios] = await Promise.all([
+      this.db.filas<FilaUnidad>(
+        `SELECT u.id, u.producto_id, u.nombre, u.abreviatura, u.precio, u.es_principal,
+                COALESCE(i.cantidad, 0) AS cantidad, COALESCE(i.umbral_bajo, 0) AS umbral_bajo,
+                COALESCE(i.actualizado_en, u.updated_at) AS inventario_actualizado_en
+           FROM producto_unidades u
+           LEFT JOIN inventarios i ON i.producto_unidad_id = u.id
+          WHERE u.producto_id = ANY($1::uuid[])
+          ORDER BY u.es_principal DESC, u.precio, u.nombre`,
+        [ids],
+      ),
+      this.db.filas<FilaPrecioVolumen>(
+        `SELECT pv.id, pv.producto_unidad_id, pv.cantidad_minima, pv.precio
+           FROM producto_precios_volumen pv
+           JOIN producto_unidades u ON u.id = pv.producto_unidad_id
+          WHERE u.producto_id = ANY($1::uuid[])
+          ORDER BY pv.cantidad_minima`,
+        [ids],
+      ),
+    ]);
+
+    for (const producto of productos) {
+      producto.unidades = unidades
+        .filter((u) => u.productoId === producto.id)
+        .map((u): ProductoUnidadDto => {
+          const inventario: InventarioDto = {
+            cantidad: u.cantidad,
+            umbralBajo: u.umbralBajo,
+            actualizadoEn: u.inventarioActualizadoEn,
+          };
+          return {
+            id: u.id,
+            nombre: u.nombre,
+            abreviatura: u.abreviatura,
+            precio: u.precio,
+            esPrincipal: u.esPrincipal,
+            preciosVolumen: precios
+              .filter((v) => v.productoUnidadId === u.id)
+              .map((v): PrecioVolumenDto => ({ id: v.id, cantidadMinima: v.cantidadMinima, precio: v.precio })),
+            inventario,
+          };
+        });
+    }
+  }
+}

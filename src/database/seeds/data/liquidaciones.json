@@ -1,0 +1,27 @@
+[
+  {
+    "id": "4036b228-4023-5775-bce0-005575b6cb2b",
+    "aliadoId": "7f6858eb-5c9a-5ee7-8fab-75057f8ce226",
+    "aliadoNombre": "Alimentos y Granja Cundi",
+    "periodo": "2026-09",
+    "numPedidos": 1,
+    "totalVentas": 7226000,
+    "totalComisiones": 216780,
+    "netoAliado": 7009220,
+    "estado": "pagada",
+    "pagadaEn": "2026-10-05T10:00:00-05:00",
+    "creadoEn": "2026-09-28T18:00:00-05:00"
+  },
+  {
+    "id": "2efe909b-c12e-58ca-8e9d-1a0700bf6b07",
+    "aliadoId": "081109b1-5368-51ed-b33a-c6b1d8ebad4a",
+    "aliadoNombre": "Avícola San Isidro",
+    "periodo": "2026-10",
+    "numPedidos": 2,
+    "totalVentas": 2864000,
+    "totalComisiones": 85920,
+    "netoAliado": 2778080,
+    "estado": "abierta",
+    "creadoEn": "2026-10-28T18:00:00-05:00"
+  }
+]

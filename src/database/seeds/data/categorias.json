@@ -1,0 +1,51 @@
+[
+  {
+    "id": "f74660f4-fd66-5279-9b1a-6724ec054afb",
+    "slug": "avicultura",
+    "nombre": "Avicultura",
+    "icono": "Egg",
+    "descripcion": "Huevos, concentrado, pollitas y empaques para granjas avícolas."
+  },
+  {
+    "id": "8853b3db-5c31-5e43-83f5-5ef851ebf70d",
+    "slug": "ganaderia",
+    "nombre": "Ganadería",
+    "icono": "Beef",
+    "descripcion": "Sales mineralizadas, concentrados y suplementos para ganado."
+  },
+  {
+    "id": "2203062d-040a-5ecf-943d-d3a32b75acfe",
+    "slug": "porcicultura",
+    "nombre": "Porcicultura",
+    "icono": "PiggyBank",
+    "descripcion": "Concentrado y lechones para producción porcina."
+  },
+  {
+    "id": "b82e193e-2553-5452-beb6-ed5c9922e25d",
+    "slug": "piscicultura",
+    "nombre": "Piscicultura",
+    "icono": "Fish",
+    "descripcion": "Alevinos y concentrado para estanques."
+  },
+  {
+    "id": "f3050061-1176-5b5a-b9cd-7a2f8ce48e7a",
+    "slug": "agricultura",
+    "nombre": "Agricultura",
+    "icono": "Wheat",
+    "descripcion": "Fertilizantes, semillas y enmiendas para el cultivo."
+  },
+  {
+    "id": "420d0f15-9766-56af-88d3-62f0ded198e8",
+    "slug": "maquinaria",
+    "nombre": "Maquinaria",
+    "icono": "Tractor",
+    "descripcion": "Guadañas, fumigadoras, motobombas y equipos de finca."
+  },
+  {
+    "id": "db6922ea-9455-51d0-b84f-736b0746621d",
+    "slug": "agroindustria",
+    "nombre": "Agroindustria",
+    "icono": "Factory",
+    "descripcion": "Empaques, selladoras y equipos de transformación."
+  }
+]

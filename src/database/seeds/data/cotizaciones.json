@@ -1,0 +1,30 @@
+[
+  {
+    "id": "d38ae863-c0e2-55c0-b12b-3d3a8477d6c2",
+    "codigo": "CT-2026-0006",
+    "compradorId": "64122280-e156-5595-afba-508327f08d5e",
+    "aliadoId": "ff85fd70-8168-5c50-acae-cc482b077389",
+    "aliadoNombre": "Piscícola Río Bravo",
+    "items": [
+      {
+        "productoId": "af1fffbf-2075-5aac-b8c4-fa4eec772fea",
+        "unidadId": "44ad31ec-38e9-514b-9977-79cb78e6b282",
+        "nombreProducto": "Alevino de tilapia roja",
+        "nombreUnidad": "Millar",
+        "cantidad": 3,
+        "precioUnitario": 180000,
+        "subtotal": 540000
+      }
+    ],
+    "municipioEntregaId": "264d07de-9ee0-51cc-bf5c-55c94157f58b",
+    "municipioEntregaNombre": "Bucaramanga",
+    "subtotal": 540000,
+    "transporteEstimado": 35000,
+    "totalEstimado": 575000,
+    "estado": "enviada",
+    "pedidoId": "5200676c-d5ef-5427-8970-eda228f99b35",
+    "notas": "Necesito entrega la primera semana de diciembre.",
+    "creadoEn": "2026-11-04T07:30:00-05:00",
+    "vigenteHasta": "2026-11-11T23:59:00-05:00"
+  }
+]
