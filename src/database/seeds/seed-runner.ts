@@ -226,8 +226,8 @@ interface Lista {
   items: { productoId: string; unidadId: string; cantidad: number }[];
 }
 
-async function leer<T>(nombre: string): Promise<T[]> {
-  return JSON.parse(await readFile(join(DIRECTORIO_DATOS, `${nombre}.json`), 'utf8')) as T[];
+async function leer<T>(nombre: string, directorio: string): Promise<T[]> {
+  return JSON.parse(await readFile(join(directorio, `${nombre}.json`), 'utf8')) as T[];
 }
 
 // ───────── upsert multi-fila ─────────
@@ -264,7 +264,14 @@ async function upsert(
   return filas.length;
 }
 
-async function hashDe(tx: Consulta, usuarios: Usuario[], rondas: number): Promise<Map<string, string>> {
+async function hashDe(
+  tx: Consulta,
+  usuarios: Usuario[],
+  rondas: number,
+  hashFijo?: string,
+): Promise<Map<string, string>> {
+  // Con un hash fijo (generador del SQL de demostración) todos comparten el mismo: el resultado es reproducible.
+  if (hashFijo) return new Map(usuarios.map((u) => [u.id, hashFijo]));
   const existentes = await tx.filas<{ id: string; passwordHash: string }>(
     'SELECT id, password_hash FROM usuarios WHERE id = ANY($1::uuid[])',
     [usuarios.map((u) => u.id)],
@@ -286,7 +293,16 @@ export interface ResumenSiembra {
   [tabla: string]: number;
 }
 
-export async function sembrar(pool: Pool, rondasBcrypt = 10): Promise<ResumenSiembra> {
+/** Opciones para sembrar otro conjunto de JSON (p. ej. el juego de datos de demostración grande). */
+export interface OpcionesSiembra {
+  /** Carpeta con los `*.json`; por omisión, `seeds/data`. */
+  directorio?: string;
+  /** Hash bcrypt que se usa para TODOS los usuarios (evita recalcularlo y hace el resultado reproducible). */
+  hashFijo?: string;
+}
+
+export async function sembrar(pool: Pool, rondasBcrypt = 10, opciones: OpcionesSiembra = {}): Promise<ResumenSiembra> {
+  const directorio = opciones.directorio ?? DIRECTORIO_DATOS;
   const [
     departamentos,
     municipios,
@@ -305,22 +321,22 @@ export async function sembrar(pool: Pool, rondasBcrypt = 10): Promise<ResumenSie
     favoritos,
     listas,
   ] = await Promise.all([
-    leer<Departamento>('departamentos'),
-    leer<Municipio>('municipios'),
-    leer<Categoria>('categorias'),
-    leer<Usuario>('usuarios'),
-    leer<Aliado>('aliados'),
-    leer<Producto>('productos'),
-    leer<ComisionConfig>('comision-config'),
-    leer<Pedido>('pedidos'),
-    leer<PedidoEvento>('pedido-eventos'),
-    leer<Pago>('pagos'),
-    leer<Liquidacion>('liquidaciones'),
-    leer<Comision>('comisiones'),
-    leer<Calificacion>('calificaciones'),
-    leer<Cotizacion>('cotizaciones'),
-    leer<Favorito>('favoritos'),
-    leer<Lista>('listas-recurrentes'),
+    leer<Departamento>('departamentos', directorio),
+    leer<Municipio>('municipios', directorio),
+    leer<Categoria>('categorias', directorio),
+    leer<Usuario>('usuarios', directorio),
+    leer<Aliado>('aliados', directorio),
+    leer<Producto>('productos', directorio),
+    leer<ComisionConfig>('comision-config', directorio),
+    leer<Pedido>('pedidos', directorio),
+    leer<PedidoEvento>('pedido-eventos', directorio),
+    leer<Pago>('pagos', directorio),
+    leer<Liquidacion>('liquidaciones', directorio),
+    leer<Comision>('comisiones', directorio),
+    leer<Calificacion>('calificaciones', directorio),
+    leer<Cotizacion>('cotizaciones', directorio),
+    leer<Favorito>('favoritos', directorio),
+    leer<Lista>('listas-recurrentes', directorio),
   ]);
 
   const cliente = await pool.connect();
@@ -362,7 +378,7 @@ export async function sembrar(pool: Pool, rondasBcrypt = 10): Promise<ResumenSie
     );
 
     // Usuarios y roles (los roles los crea la migración).
-    const hashes = await hashDe(tx, usuarios, rondasBcrypt);
+    const hashes = await hashDe(tx, usuarios, rondasBcrypt, opciones.hashFijo);
     hecho(
       'usuarios',
       await upsert(

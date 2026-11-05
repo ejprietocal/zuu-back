@@ -1,40 +1,25 @@
 /**
- * Pruebas e2e: la app Nest completa (guardas, pipes, filtro de errores, Swagger) contra el PostgreSQL local ya
- * migrado y sembrado. Solo hacen lecturas y peticiones que se rechazan antes de escribir, así que se pueden repetir
- * sin ensuciar los datos de demostración. Si la base no responde, se omiten (con aviso) en lugar de fallar.
+ * Pruebas e2e: la app Nest completa (guardas, pipes, filtro de errores, Swagger) contra una BASE DESECHABLE con el
+ * juego de datos pequeño (ver `helpers/base-desechable.ts`): así no dependen del estado de la base de desarrollo (que
+ * puede tener la migración de datos de demostración o cambios de otras pruebas). Solo hacen lecturas y peticiones que se
+ * rechazan antes de escribir. Si el servidor PostgreSQL no responde, se omiten (con aviso) en lugar de fallar.
  *
- *   docker compose up -d && npm run migration:run && npm run seed && npm run test:e2e
+ *   docker compose up -d && npm run test:e2e
  */
 import type { INestApplication } from '@nestjs/common';
-import { Test } from '@nestjs/testing';
 import request from 'supertest';
-import { AppModule } from '../src/app.module.js';
-import { configurarApp, configurarSwagger } from '../src/app.setup.js';
-import { cargarEntornoDeArchivo } from '../src/config/entorno.js';
-import { crearPool } from '../src/database/pool.js';
+import { API, levantarApp } from './helpers/app-e2e.js';
+import { crearBaseDesechable } from './helpers/base-desechable.js';
 
-async function baseDisponible(): Promise<boolean> {
-  const pool = crearPool(cargarEntornoDeArchivo());
-  try {
-    const { rows } = await pool.query<{ n: number }>('SELECT count(*)::int AS n FROM pedidos');
-    return rows[0].n > 0;
-  } catch {
-    return false;
-  } finally {
-    await pool.end().catch(() => undefined);
-  }
-}
-
-const hayBase = await baseDisponible();
-if (!hayBase) {
+const base = await crearBaseDesechable('app');
+if (!base) {
   // oxlint-disable-next-line no-console
-  console.warn('\n[e2e] PostgreSQL no responde o no está sembrado: se omiten las pruebas e2e.\n');
+  console.warn('\n[e2e] No se pudo crear la base desechable: se omiten las pruebas e2e de la API.\n');
 }
 
-const API = '/api/v1';
 const CLAVE = 'demo1234';
 
-describe.skipIf(!hayBase)('API Zu-Agroo (e2e)', () => {
+describe.skipIf(!base)('API Zu-Agroo (e2e)', () => {
   let app: INestApplication;
   let http: ReturnType<typeof request>;
   const tokens: Record<string, string> = {};
@@ -49,11 +34,7 @@ describe.skipIf(!hayBase)('API Zu-Agroo (e2e)', () => {
   const conToken = (quien: string) => ({ Authorization: `Bearer ${tokens[quien]}` });
 
   beforeAll(async () => {
-    const modulo = await Test.createTestingModule({ imports: [AppModule] }).compile();
-    app = modulo.createNestApplication();
-    configurarApp(app);
-    configurarSwagger(app);
-    await app.init();
+    app = await levantarApp(base!.nombre);
     http = request(app.getHttpServer());
 
     tokens.admin = await login('admin@demo.zuagroo.test');
@@ -65,6 +46,7 @@ describe.skipIf(!hayBase)('API Zu-Agroo (e2e)', () => {
 
   afterAll(async () => {
     await app?.close();
+    await base?.destruir();
   });
 
   describe('infraestructura', () => {
@@ -422,14 +404,10 @@ describe.skipIf(!hayBase)('API Zu-Agroo (e2e)', () => {
     });
 
     it('los eventos de pedido son inmutables también a nivel de base de datos', async () => {
-      const pool = crearPool(cargarEntornoDeArchivo());
-      try {
-        await expect(pool.query(`UPDATE pedido_eventos SET nota = 'x'`)).rejects.toMatchObject({ code: '23000' });
-        await expect(pool.query('DELETE FROM pedido_eventos')).rejects.toThrow(/solo inserción/);
-        await expect(pool.query('TRUNCATE pedido_eventos')).rejects.toThrow(/solo inserción/);
-      } finally {
-        await pool.end();
-      }
+      const pool = base!.pool;
+      await expect(pool.query(`UPDATE pedido_eventos SET nota = 'x'`)).rejects.toMatchObject({ code: '23000' });
+      await expect(pool.query('DELETE FROM pedido_eventos')).rejects.toThrow(/solo inserción/);
+      await expect(pool.query('TRUNCATE pedido_eventos')).rejects.toThrow(/solo inserción/);
     });
   });
 
@@ -465,14 +443,7 @@ describe.skipIf(!hayBase)('API Zu-Agroo (e2e)', () => {
   });
 
   describe('esqueleto del contrato (501)', () => {
-    it('los endpoints pendientes responden 501 «Pendiente de implementar en la Etapa 1»', async () => {
-      const esperado = { codigo: 'NO_IMPLEMENTADO', mensaje: 'Pendiente de implementar en la Etapa 1.' };
-      expect((await http.get(`${API}/admin/usuarios`).set(conToken('admin')).expect(501)).body).toEqual(esperado);
-      expect((await http.get(`${API}/favoritos`).set(conToken('comprador')).expect(501)).body).toEqual(esperado);
-      expect((await http.get(`${API}/cotizaciones`).set(conToken('comprador')).expect(501)).body).toEqual(esperado);
-      expect((await http.get(`${API}/mi-tienda/resumen`).set(conToken('vendedor')).expect(501)).body).toEqual(esperado);
-    });
-
+    // `/admin/*` y `/mi-tienda/*` ya no son esqueleto: su lógica se prueba en test/admin.e2e-spec.ts y test/mi-tienda.e2e-spec.ts.
     it('los permisos ya se aplican en el esqueleto', async () => {
       await http.get(`${API}/admin/usuarios`).set(conToken('comprador')).expect(403);
       await http.get(`${API}/mi-tienda/resumen`).set(conToken('comprador')).expect(403);

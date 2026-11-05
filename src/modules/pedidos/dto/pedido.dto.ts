@@ -5,7 +5,6 @@ import {
   IsArray,
   IsIn,
   IsInt,
-  IsNotEmpty,
   IsOptional,
   IsString,
   IsUUID,
@@ -96,6 +95,15 @@ export class PagoDto {
 }
 
 export class FiltroPedidosDto extends PaginacionDto {
+  /** Los listados de pedidos aceptan hasta 500 por página (el tablero del vendedor pide todos de una vez). */
+  @ApiPropertyOptional({ description: 'Elementos por página (máximo 500).', minimum: 1, maximum: 500, example: 10 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt({ message: 'Debe ser un número entero' })
+  @Min(1, { message: 'Debe ser 1 o mayor' })
+  @Max(500, { message: 'Máximo 500 por página' })
+  override perPage?: number = undefined;
+
   @ApiPropertyOptional({
     description: 'Uno o varios estados separados por coma.',
     example: 'creado,aceptado',
@@ -116,6 +124,15 @@ export class FiltroPedidosDto extends PaginacionDto {
   estado?: EstadoPedido[];
 
   @ApiPropertyOptional({ description: 'Solo administrador: UUID de la tienda.', format: 'uuid' })
+  @IsOptional()
+  @IsUUID('all', { message: 'Debe ser un identificador válido' })
+  aliadoId?: string;
+
+  @ApiPropertyOptional({
+    description: 'Alias antiguo de `aliadoId` (se conserva por compatibilidad).',
+    format: 'uuid',
+    deprecated: true,
+  })
   @IsOptional()
   @IsUUID('all', { message: 'Debe ser un identificador válido' })
   aliado?: string;
@@ -187,9 +204,11 @@ export class NuevoPedidoDto {
   @IsUUID('all', { message: 'Debe ser un identificador válido' })
   municipioEntregaId: string;
 
-  @ApiProperty({ example: 'Finca El Roble, vereda Cimarronas' })
+  @ApiProperty({
+    example: 'Finca El Roble, vereda Cimarronas',
+    description: 'Obligatoria en pedidos de carrito (si llega vacía: `DIRECCION_REQUERIDA`).',
+  })
   @IsString({ message: 'Debe ser texto' })
-  @IsNotEmpty({ message: 'Indica la finca o dirección de entrega' })
   @MaxLength(250, { message: 'Máximo 250 caracteres' })
   direccionEntrega: string;
 

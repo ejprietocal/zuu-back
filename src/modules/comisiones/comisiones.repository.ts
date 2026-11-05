@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import type { Consulta } from '../../database/consulta.js';
 import { DatabaseService } from '../../database/database.service.js';
 import type { VentanaPagina } from '../../common/utils/paginacion.js';
 import { sinNulos } from '../../common/utils/texto.js';
@@ -11,6 +12,10 @@ export interface FiltroListadoComisiones {
   estado?: string;
   periodo?: string;
 }
+
+const COLUMNAS_LIQUIDACION = `l.id, l.aliado_id, a.nombre AS aliado_nombre, l.periodo, l.num_pedidos, l.total_ventas, l.total_comisiones,
+       l.neto_aliado, l.estado, l.pagada_en, l.created_at AS creado_en`;
+const DESDE_LIQUIDACION = 'FROM liquidaciones l JOIN aliados a ON a.id = l.aliado_id';
 
 @Injectable()
 export class ComisionesRepository {
@@ -50,16 +55,45 @@ export class ComisionesRepository {
     return { comisiones: filas.map((f) => sinNulos(f) as ComisionDto), total };
   }
 
-  async listarLiquidaciones(filtro: { aliadoId?: string; estado?: string }): Promise<LiquidacionDto[]> {
+  async listarLiquidaciones(filtro: {
+    aliadoId?: string;
+    estado?: string;
+    periodo?: string;
+  }): Promise<LiquidacionDto[]> {
     const filas = await this.db.filas<LiquidacionDto & { pagadaEn: string | null }>(
-      `SELECT l.id, l.aliado_id, a.nombre AS aliado_nombre, l.periodo, l.num_pedidos, l.total_ventas, l.total_comisiones, l.neto_aliado,
-              l.estado, l.pagada_en, l.created_at AS creado_en
-         FROM liquidaciones l JOIN aliados a ON a.id = l.aliado_id
+      `SELECT ${COLUMNAS_LIQUIDACION}
+         ${DESDE_LIQUIDACION}
         WHERE ($1::uuid IS NULL OR l.aliado_id = $1::uuid) AND ($2::text IS NULL OR l.estado = $2::text)
+          AND ($3::text IS NULL OR l.periodo = $3::text)
         ORDER BY l.periodo DESC, a.nombre, l.created_at DESC`,
-      [filtro.aliadoId ?? null, filtro.estado ?? null],
+      [filtro.aliadoId ?? null, filtro.estado ?? null, filtro.periodo ?? null],
     );
     return filas.map((f) => sinNulos(f) as LiquidacionDto);
+  }
+
+  async liquidacion(id: string, ejecutor: Consulta = this.db): Promise<LiquidacionDto | undefined> {
+    const fila = await ejecutor.fila<LiquidacionDto & { pagadaEn: string | null }>(
+      `SELECT ${COLUMNAS_LIQUIDACION} ${DESDE_LIQUIDACION} WHERE l.id = $1::uuid`,
+      [id],
+    );
+    return fila && (sinNulos(fila) as LiquidacionDto);
+  }
+
+  /** Lee el estado de la liquidación bloqueando su fila hasta el final de la transacción. */
+  bloquearLiquidacion(tx: Consulta, id: string): Promise<{ id: string; estado: string } | undefined> {
+    return tx.fila<{ id: string; estado: string }>(
+      'SELECT id, estado FROM liquidaciones WHERE id = $1::uuid FOR UPDATE',
+      [id],
+    );
+  }
+
+  /** Marca la liquidación como pagada y pasa a «pagada» las comisiones que incluye (salvo las anuladas). */
+  async marcarPagada(tx: Consulta, id: string): Promise<void> {
+    await tx.ejecutar(`UPDATE liquidaciones SET estado = 'pagada', pagada_en = now() WHERE id = $1::uuid`, [id]);
+    await tx.ejecutar(
+      `UPDATE comisiones SET estado = 'pagada' WHERE liquidacion_id = $1::uuid AND estado <> 'anulada'`,
+      [id],
+    );
   }
 
   /** Reglas de `comision_config` (el dominio decide cuál aplica con `resolverPorcentaje`). */

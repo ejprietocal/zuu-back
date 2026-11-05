@@ -11,13 +11,12 @@ import {
   ApiParam,
   ApiTags,
   ApiUnauthorizedResponse,
+  ApiUnprocessableEntityResponse,
 } from '@nestjs/swagger';
-import { ApiPendiente } from '../../common/decorators/api-pendiente.decorator.js';
 import { ApiRespuestaPaginada } from '../../common/decorators/api-paginado.decorator.js';
 import { Roles } from '../../common/decorators/roles.decorator.js';
 import { UsuarioActual } from '../../common/decorators/usuario-actual.decorator.js';
 import { ErrorApiDto } from '../../common/dto/error-api.dto.js';
-import { PendienteEtapa1Exception } from '../../common/exceptions/api-error.js';
 import type { UsuarioAutenticado } from '../../common/types/usuario-autenticado.js';
 import type { Pagina } from '../../common/utils/paginacion.js';
 import {
@@ -43,21 +42,37 @@ export class PedidosController {
 
   @Post()
   @Roles('comprador')
-  @ApiPendiente(
-    'Crear un pedido',
-    'El comprador envía el carrito de UN proveedor; se crea en estado «Creado» con su comisión pendiente.',
-  )
-  @ApiCreatedResponse({ type: PedidoDto, description: 'Contrato objetivo (hoy responde 501).' })
-  @ApiBadRequestResponse({ description: 'VALIDACION_FALLIDA, SIN_STOCK, SIN_COBERTURA…', type: ErrorApiDto })
-  crear(@Body() _nuevo: NuevoPedidoDto): never {
-    throw new PendienteEtapa1Exception();
+  @ApiOperation({
+    summary: 'Crear un pedido',
+    description:
+      'El comprador envía el carrito de UN proveedor (un carrito con varias tiendas se parte en un pedido por tienda). ' +
+      'Valida que la tienda esté aprobada, que los productos y unidades sean suyos, el stock (`SIN_STOCK`), que entregue en el ' +
+      'municipio (`SIN_COBERTURA`) y la dirección de entrega (`DIRECCION_REQUERIDA`). Calcula el precio con descuento por volumen, ' +
+      'suma el transporte de la tienda hasta el municipio y congela la comisión de Zu-Agroo (aliado → categoría → operación → global) ' +
+      'en estado `pendiente`. Nace en estado «Creado» con su evento inicial y un código consecutivo `ZA-AAAA-NNNN`; ' +
+      'todo ocurre en una sola transacción.',
+  })
+  @ApiCreatedResponse({ type: PedidoDto })
+  @ApiBadRequestResponse({
+    description: 'VALIDACION_FALLIDA, PEDIDO_VACIO, DIRECCION_REQUERIDA o CANTIDAD_INVALIDA',
+    type: ErrorApiDto,
+  })
+  @ApiNotFoundResponse({
+    description: 'ALIADO_NO_ENCONTRADO, PRODUCTO_NO_ENCONTRADO o MUNICIPIO_NO_ENCONTRADO',
+    type: ErrorApiDto,
+  })
+  @ApiConflictResponse({ description: 'SIN_STOCK', type: ErrorApiDto })
+  @ApiUnprocessableEntityResponse({ description: 'SIN_COBERTURA', type: ErrorApiDto })
+  crear(@UsuarioActual() usuario: UsuarioAutenticado, @Body() nuevo: NuevoPedidoDto): Promise<PedidoDto> {
+    return this.pedidos.crear(usuario, nuevo);
   }
 
   @Get()
   @ApiOperation({
     summary: 'Listar pedidos',
     description:
-      'El alcance depende del rol: el comprador ve los suyos, el vendedor los de su tienda y el administrador todos. Más recientes primero.',
+      'El alcance depende del rol: el comprador ve los suyos, el vendedor los de su tienda y el administrador todos. Más recientes primero. ' +
+      '`estado` acepta una lista separada por comas (`creado,aceptado`); `aliadoId` solo lo respeta el administrador; `perPage` llega hasta 500.',
   })
   @ApiRespuestaPaginada(PedidoDto)
   listar(@UsuarioActual() usuario: UsuarioAutenticado, @Query() filtro: FiltroPedidosDto): Promise<Pagina<PedidoDto>> {

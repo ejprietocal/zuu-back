@@ -1,15 +1,6 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import {
-  ArrayNotEmpty,
-  IsArray,
-  IsNotEmpty,
-  IsOptional,
-  IsString,
-  IsUUID,
-  MaxLength,
-  ValidateNested,
-} from 'class-validator';
+import { ArrayMaxSize, ArrayNotEmpty, IsArray, IsString, MaxLength, ValidateNested } from 'class-validator';
 import { NuevoPedidoItemDto } from '../../pedidos/dto/pedido.dto.js';
 
 export class ListaRecurrenteDto {
@@ -23,21 +14,20 @@ export class FavoritoAlternadoDto {
   favorito: boolean;
 }
 
+/** Cuerpo de `POST /listas-recurrentes` (crea) y de `PUT /listas-recurrentes/:id` (reemplaza nombre y renglones). */
 export class GuardarListaDto {
-  @ApiPropertyOptional({ format: 'uuid', description: 'Si se envía, actualiza esa lista; si no, crea una nueva.' })
-  @IsOptional()
-  @IsUUID('all', { message: 'Debe ser un identificador válido' })
-  id?: string;
-
-  @ApiProperty({ example: 'Pedido mensual de la finca' })
+  @ApiProperty({
+    example: 'Pedido mensual de la finca',
+    description: 'Obligatorio, sin contar espacios (si llega vacío: `NOMBRE_REQUERIDO`).',
+  })
   @IsString({ message: 'Debe ser texto' })
-  @IsNotEmpty({ message: 'Ponle un nombre a la lista' })
   @MaxLength(100, { message: 'Máximo 100 caracteres' })
   nombre: string;
 
-  @ApiProperty({ type: [NuevoPedidoItemDto] })
+  @ApiProperty({ type: [NuevoPedidoItemDto], description: 'Producto, unidad y cantidad de cada renglón.' })
   @IsArray({ message: 'Debe ser una lista' })
   @ArrayNotEmpty({ message: 'Agrega al menos un producto' })
+  @ArrayMaxSize(100, { message: 'Máximo 100 productos por lista' })
   @ValidateNested({ each: true })
   @Type(() => NuevoPedidoItemDto)
   items: NuevoPedidoItemDto[];

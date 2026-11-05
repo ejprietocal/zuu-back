@@ -29,7 +29,8 @@ export class ComisionesController {
   @ApiOperation({
     summary: 'Listar comisiones',
     description:
-      'El vendedor ve las de su tienda; el administrador, todas (o las de `?aliado=`). Más recientes primero.',
+      'El vendedor ve las de su tienda; el administrador, todas (o las de `?aliadoId=`). Más recientes primero. ' +
+      'Se pagina de a 10 por defecto, hasta 500 por página.',
   })
   @ApiRespuestaPaginada(ComisionDto)
   listar(
@@ -42,7 +43,9 @@ export class ComisionesController {
   @Get('liquidaciones')
   @ApiOperation({
     summary: 'Listar liquidaciones',
-    description: 'Resumen mensual por tienda. Periodos recientes primero.',
+    description:
+      'Resumen mensual por tienda, sin paginar. Periodos recientes primero. El vendedor ve las de su tienda; ' +
+      'el administrador, todas (o las de `?aliadoId=`), y puede filtrar por `estado` y `periodo`.',
   })
   @ApiOkResponse({ type: [LiquidacionDto] })
   liquidaciones(

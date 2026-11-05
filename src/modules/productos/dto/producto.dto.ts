@@ -1,6 +1,18 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
-import { IsIn, IsInt, IsNumber, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
+import { Transform, Type } from 'class-transformer';
+import {
+  ArrayMaxSize,
+  IsArray,
+  IsIn,
+  IsInt,
+  IsNumber,
+  IsOptional,
+  IsString,
+  IsUUID,
+  Max,
+  MaxLength,
+  Min,
+} from 'class-validator';
 import { BooleanoQuery } from '../../../common/decorators/booleano-query.decorator.js';
 import { PaginacionDto } from '../../../common/dto/paginacion.dto.js';
 import { AliadoResumenDto } from '../../aliados/dto/aliado-resumen.dto.js';
@@ -129,6 +141,26 @@ export class FiltroProductosDto extends PaginacionDto {
   @IsUUID('all', { message: 'Debe ser un identificador válido' })
   aliado?: string;
 
+  @ApiPropertyOptional({
+    description:
+      'Solo estos productos: UUID separados por coma (favoritos, listas recurrentes). Máximo 100. ' +
+      'Una lista vacía (`ids=`) no devuelve ninguno.',
+    example: 'c1d2e3f4-0000-4000-8000-000000000001,c1d2e3f4-0000-4000-8000-000000000002',
+  })
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string'
+      ? value
+          .split(',')
+          .map((id) => id.trim())
+          .filter(Boolean)
+      : value,
+  )
+  @IsArray({ message: 'Debe ser una lista de identificadores' })
+  @ArrayMaxSize(100, { message: 'Máximo 100 identificadores' })
+  @IsUUID('all', { each: true, message: 'Cada elemento debe ser un identificador válido' })
+  ids?: string[];
+
   @ApiPropertyOptional({ description: 'Solo productos destacados.' })
   @BooleanoQuery()
   destacados?: boolean;
@@ -166,6 +198,16 @@ export class MunicipioOpcionalDto {
   @IsOptional()
   @IsUUID('all', { message: 'Debe ser un identificador válido' })
   municipio?: string;
+}
+
+export class RelacionadosDto {
+  @ApiPropertyOptional({ description: 'Cuántos productos devolver.', minimum: 1, maximum: 20, default: 4 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt({ message: 'Debe ser un número entero' })
+  @Min(1, { message: 'Debe ser 1 o mayor' })
+  @Max(20, { message: 'Máximo 20' })
+  limite?: number;
 }
 
 export class CompararProductoDto {

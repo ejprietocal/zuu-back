@@ -5,15 +5,9 @@ import type { EstadoComision, EstadoPedido, MetodoPago } from '../../common/type
 import type { Rol } from '../../common/types/rol.js';
 import type { VentanaPagina } from '../../common/utils/paginacion.js';
 import { escaparLike, esUuid, sinNulos } from '../../common/utils/texto.js';
+import type { AlcancePedidos } from './domain/alcance.js';
 import type { EfectoComision } from './domain/pedido-estados.js';
 import type { PagoDto, PedidoDto, PedidoEventoDto, PedidoItemDto } from './dto/pedido.dto.js';
-
-/** A qué pedidos tiene acceso quien consulta. */
-export type AlcancePedidos =
-  | { tipo: 'todos' }
-  | { tipo: 'tienda'; aliadoId: string }
-  | { tipo: 'comprador'; usuarioId: string }
-  | { tipo: 'ninguno' };
 
 export interface FiltroListadoPedidos {
   estados?: EstadoPedido[];

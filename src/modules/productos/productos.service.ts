@@ -28,6 +28,7 @@ export class ProductosService {
         categoria: filtro.categoria,
         departamentoId: filtro.departamento,
         aliadoId: filtro.aliado,
+        ids: filtro.ids,
         destacados: filtro.destacados,
         soloDisponibles: filtro.soloDisponibles,
         municipioId: filtro.municipio,
@@ -50,6 +51,13 @@ export class ProductosService {
     const producto = await this.repo.buscar(idOSlug, municipioId, PUBLICO);
     if (!producto) throw Errores.productoNoEncontrado();
     return producto;
+  }
+
+  /** Otros productos de la misma categoría (de distinto grupo de comparación), destacados primero. */
+  async relacionados(idOSlug: string, limite = 4): Promise<ProductoConAliadoDto[]> {
+    const base = await this.repo.buscar(idOSlug, undefined, PUBLICO);
+    if (!base) throw Errores.productoNoEncontrado();
+    return this.repo.relacionados(base, limite);
   }
 
   /** Compara el producto con sus equivalentes de otros proveedores, por costo total hasta el municipio de entrega. */

@@ -11,6 +11,8 @@ export interface Entorno {
   DB_USER: string;
   DB_PASSWORD: string;
   DB_NAME: string;
+  /** Saltos de proxy inverso confiables (Traefik de Easypanel = 1) para leer la IP real del cliente. 0 = sin proxy. */
+  TRUST_PROXY: number;
   JWT_ACCESS_SECRET: string;
   JWT_REFRESH_SECRET: string;
   /** Segundos de vigencia del token de acceso. */
@@ -23,6 +25,33 @@ export interface Entorno {
 }
 
 type Crudo = Record<string, unknown>;
+
+/** Partes de una URL de conexión `postgres://usuario:clave@host:puerto/base` (la que entrega Easypanel). */
+export interface PartesDatabaseUrl {
+  host: string;
+  port: number;
+  user: string;
+  password: string;
+  name: string;
+}
+
+/** Interpreta `DATABASE_URL`; devuelve `undefined` si no hay o es inválida (el error se reporta aparte). */
+export function parsearDatabaseUrl(valor: unknown): PartesDatabaseUrl | undefined {
+  if (typeof valor !== 'string' || valor.trim() === '') return undefined;
+  try {
+    const url = new URL(valor.trim());
+    if (!['postgres:', 'postgresql:'].includes(url.protocol)) return undefined;
+    return {
+      host: url.hostname,
+      port: url.port ? Number(url.port) : 5432,
+      user: decodeURIComponent(url.username),
+      password: decodeURIComponent(url.password),
+      name: decodeURIComponent(url.pathname.replace(/^\//, '')),
+    };
+  } catch {
+    return undefined;
+  }
+}
 
 const SECRETOS_DE_EJEMPLO = ['cambia-este-secreto', 'dev-zuagroo'];
 
@@ -66,6 +95,13 @@ export function validarEntorno(env: Crudo): Entorno {
     return valor;
   };
 
+  // `DATABASE_URL` (Easypanel) aporta los valores que no vengan en DB_HOST/DB_PORT/DB_USER/DB_PASSWORD/DB_NAME.
+  const url = parsearDatabaseUrl(env['DATABASE_URL']);
+  const urlCruda = env['DATABASE_URL'];
+  if (typeof urlCruda === 'string' && urlCruda.trim() !== '' && !url) {
+    problemas.push('DATABASE_URL no es válida (formato: postgres://usuario:clave@host:5432/base).');
+  }
+
   const entorno: Entorno = {
     NODE_ENV: modo as Entorno['NODE_ENV'],
     PORT: entero('PORT', 3000, 1),
@@ -73,11 +109,12 @@ export function validarEntorno(env: Crudo): Entorno {
       .split(',')
       .map((o) => o.trim())
       .filter(Boolean),
-    DB_HOST: texto('DB_HOST', 'localhost'),
-    DB_PORT: entero('DB_PORT', 5433, 1),
-    DB_USER: texto('DB_USER'),
-    DB_PASSWORD: texto('DB_PASSWORD'),
-    DB_NAME: texto('DB_NAME'),
+    DB_HOST: texto('DB_HOST', url?.host ?? 'localhost'),
+    DB_PORT: entero('DB_PORT', url?.port ?? 5433, 1),
+    DB_USER: texto('DB_USER', url?.user),
+    DB_PASSWORD: texto('DB_PASSWORD', url?.password),
+    DB_NAME: texto('DB_NAME', url?.name),
+    TRUST_PROXY: entero('TRUST_PROXY', produccion ? 1 : 0, 0),
     JWT_ACCESS_SECRET: secreto('JWT_ACCESS_SECRET'),
     JWT_REFRESH_SECRET: secreto('JWT_REFRESH_SECRET'),
     JWT_ACCESS_TTL: entero('JWT_ACCESS_TTL', 900, 60),

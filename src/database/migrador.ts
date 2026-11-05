@@ -24,8 +24,28 @@ interface Migracion {
 
 const huellaDe = (sql: string): string => createHash('sha256').update(sql).digest('hex').slice(0, 16);
 
-export async function leerMigraciones(directorio = DIRECTORIO): Promise<Migracion[]> {
-  const archivos = (await readdir(directorio)).filter((f) => f.endsWith('.up.sql')).sort();
+/** `true` si el archivo es la migración de datos de demostración (`NNNN_datos_demo.up.sql`). */
+export const esMigracionDeDatosDemo = (archivo: string): boolean => /_datos_demo\./.test(archivo);
+
+/**
+ * Por defecto se aplican TODAS las migraciones, incluida la de datos de demostración. Con `INCLUIR_DATOS_DEMO=false`
+ * se omite (un entorno real sin datos ficticios, o las pruebas que dependen del juego de datos pequeño).
+ */
+const excluirPorEntorno = (archivo: string): boolean =>
+  process.env['INCLUIR_DATOS_DEMO'] === 'false' && esMigracionDeDatosDemo(archivo);
+
+/** Opciones para migrar otra carpeta o saltarse algunas migraciones (p. ej. el generador del SQL de datos de demostración). */
+export interface OpcionesMigracion {
+  directorio?: string;
+  /** Recibe el nombre del archivo `.up.sql`; si devuelve `true`, esa migración se ignora. */
+  excluir?: (archivo: string) => boolean;
+}
+
+export async function leerMigraciones(
+  directorio = DIRECTORIO,
+  excluir: (archivo: string) => boolean = excluirPorEntorno,
+): Promise<Migracion[]> {
+  const archivos = (await readdir(directorio)).filter((f) => f.endsWith('.up.sql') && !excluir?.(f)).sort();
   const migraciones: Migracion[] = [];
   for (const archivo of archivos) {
     const base = archivo.replace('.up.sql', '');
@@ -69,12 +89,16 @@ async function enTransaccion(cliente: PoolClient, fn: () => Promise<void>): Prom
 
 export type OrdenMigracion = 'up' | 'down' | 'status';
 
-export async function ejecutarMigraciones(pool: Pool, orden: OrdenMigracion): Promise<void> {
+export async function ejecutarMigraciones(
+  pool: Pool,
+  orden: OrdenMigracion,
+  opciones: OpcionesMigracion = {},
+): Promise<void> {
   const cliente = await pool.connect();
   try {
     await cliente.query('SELECT pg_advisory_lock($1)', [CLAVE_BLOQUEO]);
     await asegurarTabla(cliente);
-    const migraciones = await leerMigraciones();
+    const migraciones = await leerMigraciones(opciones.directorio, opciones.excluir);
     const hechas = await aplicadas(cliente);
 
     for (const [version, datos] of hechas) {

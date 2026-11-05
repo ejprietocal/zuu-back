@@ -58,6 +58,32 @@ export class RegistroDto {
   finca?: string;
 }
 
+/** Datos editables del perfil (`CambioPerfil` del front). Lo que no se envía no cambia. */
+export class ActualizarPerfilDto {
+  @ApiPropertyOptional({ example: 'Carlos Muñoz', description: 'Mínimo 3 letras (si no: `NOMBRE_INVALIDO`).' })
+  @IsOptional()
+  @IsString({ message: 'Debe ser texto' })
+  @MaxLength(120, { message: 'Máximo 120 caracteres' })
+  nombre?: string;
+
+  @ApiPropertyOptional({ example: '+57 300 555 0100' })
+  @IsOptional()
+  @IsString({ message: 'Debe ser texto' })
+  @MaxLength(30, { message: 'Máximo 30 caracteres' })
+  telefono?: string;
+
+  @ApiPropertyOptional({ example: 'Finca El Roble', description: 'Vacío = quitar la finca.' })
+  @IsOptional()
+  @IsString({ message: 'Debe ser texto' })
+  @MaxLength(120, { message: 'Máximo 120 caracteres' })
+  finca?: string;
+
+  @ApiPropertyOptional({ format: 'uuid', description: 'Debe existir (si no: `MUNICIPIO_INVALIDO`).' })
+  @IsOptional()
+  @IsUUID('all', { message: 'Debe ser un identificador válido' })
+  municipioId?: string;
+}
+
 export class RefreshDto {
   @ApiProperty({ description: 'Token de refresco recibido en el login.' })
   @IsString({ message: 'Debe ser texto' })

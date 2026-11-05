@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-pruebas-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Pruebas unitarias
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+  # Pruebas de integración contra un PostgreSQL real (migraciones + datos + endpoints)
+  e2e:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: zuagroo
+          POSTGRES_PASSWORD: zuagroo_ci
+          POSTGRES_DB: zuagroo
+        ports: ['5433:5432']
+        options: >-
+          --health-cmd "pg_isready -U zuagroo -d zuagroo"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      NODE_ENV: test
+      INCLUIR_DATOS_DEMO: 'false'   # las e2e usan el juego de datos pequeño (npm run seed)
+      DB_HOST: localhost
+      DB_PORT: '5433'
+      DB_USER: zuagroo
+      DB_PASSWORD: zuagroo_ci
+      DB_NAME: zuagroo
+      JWT_ACCESS_SECRET: ci-secreto-de-acceso-0123456789abcdef0123
+      JWT_REFRESH_SECRET: ci-secreto-de-refresco-0123456789abcdef01
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Migrar y sembrar
+        run: npm run migration:run && npm run seed
+      - name: Pruebas e2e
+        run: npm run test:e2e

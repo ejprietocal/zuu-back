@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Post } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Patch, Post } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiBearerAuth,
@@ -17,7 +17,15 @@ import { ErrorApiDto } from '../../common/dto/error-api.dto.js';
 import type { UsuarioAutenticado } from '../../common/types/usuario-autenticado.js';
 import { UsuarioDto } from '../usuarios/dto/usuario.dto.js';
 import { AuthService } from './auth.service.js';
-import { LoginDto, MensajeDto, RecuperarClaveDto, RefreshDto, RegistroDto, SesionDto } from './dto/auth.dto.js';
+import {
+  ActualizarPerfilDto,
+  LoginDto,
+  MensajeDto,
+  RecuperarClaveDto,
+  RefreshDto,
+  RegistroDto,
+  SesionDto,
+} from './dto/auth.dto.js';
 
 /**
  * Límite estricto contra fuerza bruta: intentos por minuto y por IP en las rutas que reciben credenciales.
@@ -78,6 +86,24 @@ export class AuthController {
   @ApiUnauthorizedResponse({ description: 'NO_AUTENTICADO o SESION_EXPIRADA', type: ErrorApiDto })
   me(@UsuarioActual() usuario: UsuarioAutenticado): Promise<UsuarioDto> {
     return this.auth.me(usuario.id);
+  }
+
+  @ApiBearerAuth()
+  @Patch('me')
+  @ApiOperation({
+    summary: 'Actualizar mi perfil',
+    description:
+      'Edita nombre (mínimo 3 letras), teléfono, finca y municipio del usuario de la sesión. Lo que no se envía no cambia; ' +
+      '`finca` vacía la quita. Devuelve el usuario actualizado.',
+  })
+  @ApiOkResponse({ type: UsuarioDto })
+  @ApiBadRequestResponse({ description: 'VALIDACION_FALLIDA, NOMBRE_INVALIDO o MUNICIPIO_INVALIDO', type: ErrorApiDto })
+  @ApiUnauthorizedResponse({ description: 'NO_AUTENTICADO o SESION_EXPIRADA', type: ErrorApiDto })
+  actualizarPerfil(
+    @UsuarioActual() usuario: UsuarioAutenticado,
+    @Body() dto: ActualizarPerfilDto,
+  ): Promise<UsuarioDto> {
+    return this.auth.actualizarPerfil(usuario.id, dto);
   }
 
   @Publica()

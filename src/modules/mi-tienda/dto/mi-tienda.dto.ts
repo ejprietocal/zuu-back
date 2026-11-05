@@ -1,67 +1,108 @@
-import { ApiProperty, ApiPropertyOptional, PartialType } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
   ArrayMaxSize,
-  ArrayNotEmpty,
   IsArray,
   IsBoolean,
+  IsDefined,
   IsIn,
-  IsInt,
-  IsNotEmpty,
   IsNumber,
   IsOptional,
   IsString,
   IsUUID,
-  Matches,
   MaxLength,
-  Min,
   ValidateNested,
 } from 'class-validator';
+import { BooleanoQuery } from '../../../common/decorators/booleano-query.decorator.js';
+import { PaginacionDto } from '../../../common/dto/paginacion.dto.js';
 import { METODOS_PAGO, type MetodoPago } from '../../../common/types/dominio.js';
+import { PERIODOS_PANEL, type PeriodoPanel } from '../domain/periodos.js';
 
-export class PrecioVolumenEntradaDto {
-  @ApiProperty({ minimum: 2, example: 10, description: 'Desde esta cantidad aplica el precio.' })
-  @IsInt({ message: 'Debe ser un número entero' })
-  @Min(2, { message: 'Debe ser 2 o mayor' })
-  cantidadMinima: number;
+/*
+ * DTO de entrada de «mi tienda». Siguen los modelos `ProductoPayload`, `CambioInventario` y `PerfilTiendaPayload` del
+ * front. Aquí solo se garantiza la FORMA (tipos y largos máximos); las reglas de negocio (enteros en pesos, tramos de
+ * precio, cobertura…) las valida `domain/` con los mismos mensajes del formulario y responden con `detalles` por campo.
+ */
 
-  @ApiProperty({ minimum: 0, example: 16200, description: 'Precio unitario en COP.' })
-  @IsNumber({ maxDecimalPlaces: 2 }, { message: 'Debe ser un número' })
-  @Min(0, { message: 'No puede ser negativo' })
-  precio: number;
+export class PeriodoPanelDto {
+  @ApiPropertyOptional({
+    enum: PERIODOS_PANEL,
+    default: '30d',
+    description: 'Últimos 7 días, 30 días o el mes en curso.',
+  })
+  @IsOptional()
+  @IsIn(PERIODOS_PANEL, { message: 'Usa 7d, 30d o mes' })
+  periodo?: PeriodoPanel;
 }
 
-export class InventarioEntradaDto {
-  @ApiProperty({ minimum: 0, example: 480 })
-  @IsInt({ message: 'Debe ser un número entero' })
-  @Min(0, { message: 'No puede ser negativo' })
-  cantidad: number;
+export class FiltroMisProductosDto extends PaginacionDto {
+  @ApiPropertyOptional({ description: 'Busca en nombre, marca y descripción (tolera tildes).' })
+  @IsOptional()
+  @IsString({ message: 'Debe ser texto' })
+  @MaxLength(100, { message: 'Máximo 100 caracteres' })
+  q?: string;
 
-  @ApiProperty({ minimum: 0, example: 60, description: 'Con esta cantidad o menos se avisa «bajo inventario».' })
-  @IsInt({ message: 'Debe ser un número entero' })
-  @Min(0, { message: 'No puede ser negativo' })
-  umbralBajo: number;
+  @ApiPropertyOptional({ description: 'Categoría: UUID o slug.', example: 'avicultura' })
+  @IsOptional()
+  @IsString({ message: 'Debe ser texto' })
+  @MaxLength(100, { message: 'Máximo 100 caracteres' })
+  categoria?: string;
+
+  @ApiPropertyOptional({ format: 'uuid', description: 'Alias de `categoria` cuando se envía el UUID.' })
+  @IsOptional()
+  @IsUUID('all', { message: 'Debe ser un identificador válido' })
+  categoriaId?: string;
+
+  @ApiPropertyOptional({ description: 'Solo productos activos (`true`) o solo inactivos (`false`).' })
+  @BooleanoQuery()
+  activo?: boolean;
+
+  @ApiPropertyOptional({ enum: ['disponible', 'bajo', 'agotado'] })
+  @IsOptional()
+  @IsIn(['disponible', 'bajo', 'agotado'], { message: 'Usa disponible, bajo o agotado' })
+  disponibilidad?: 'disponible' | 'bajo' | 'agotado';
+}
+
+export class PrecioVolumenEntradaDto {
+  @ApiProperty({ example: 10, description: 'Desde cuántas unidades aplica el precio (entero, 2 o más).' })
+  @IsNumber({}, { message: 'Debe ser un número' })
+  cantidadMinima: number;
+
+  @ApiProperty({
+    example: 16200,
+    description: 'Precio unitario del tramo en COP (entero, menor que el del tramo anterior).',
+  })
+  @IsNumber({}, { message: 'Debe ser un número' })
+  precio: number;
 }
 
 export class UnidadEntradaDto {
+  @ApiPropertyOptional({
+    format: 'uuid',
+    description: 'Solo al editar una unidad que ya existe. Sin `id` se crea una unidad nueva.',
+  })
+  @IsOptional()
+  @IsUUID('all', { message: 'Debe ser un identificador válido' })
+  id?: string;
+
   @ApiProperty({ example: 'Cubeta x30' })
   @IsString({ message: 'Debe ser texto' })
-  @IsNotEmpty({ message: 'Obligatorio' })
   @MaxLength(60, { message: 'Máximo 60 caracteres' })
   nombre: string;
 
-  @ApiProperty({ example: 'cubeta', description: 'Forma corta y comparable entre proveedores.' })
+  @ApiProperty({
+    example: 'cubeta',
+    description: 'Una palabra en minúsculas, sin tildes; comparable entre proveedores.',
+  })
   @IsString({ message: 'Debe ser texto' })
-  @IsNotEmpty({ message: 'Obligatorio' })
   @MaxLength(40, { message: 'Máximo 40 caracteres' })
   abreviatura: string;
 
-  @ApiProperty({ minimum: 0, example: 16500, description: 'Precio base en COP.' })
-  @IsNumber({ maxDecimalPlaces: 2 }, { message: 'Debe ser un número' })
-  @Min(0, { message: 'No puede ser negativo' })
+  @ApiProperty({ example: 16500, description: 'Precio base en pesos enteros (COP), mayor a cero.' })
+  @IsNumber({}, { message: 'Debe ser un número' })
   precio: number;
 
-  @ApiProperty({ example: true })
+  @ApiProperty({ example: true, description: 'Exactamente una unidad del producto es la principal.' })
   @IsBoolean({ message: 'Debe ser verdadero o falso' })
   esPrincipal: boolean;
 
@@ -72,131 +113,151 @@ export class UnidadEntradaDto {
   @Type(() => PrecioVolumenEntradaDto)
   preciosVolumen: PrecioVolumenEntradaDto[];
 
-  @ApiProperty({ type: InventarioEntradaDto })
-  @ValidateNested()
-  @Type(() => InventarioEntradaDto)
-  inventario: InventarioEntradaDto;
+  @ApiProperty({ example: 480, description: 'Inventario disponible (inicial al crear).' })
+  @IsNumber({}, { message: 'Debe ser un número' })
+  cantidad: number;
+
+  @ApiProperty({ example: 60, description: 'Con esta cantidad o menos se avisa «bajo inventario».' })
+  @IsNumber({}, { message: 'Debe ser un número' })
+  umbralBajo: number;
 }
 
-export class CrearProductoDto {
-  @ApiProperty({ example: 'Huevo AA' })
+/** Cuerpo de `POST /mi-tienda/productos` y `PUT /mi-tienda/productos/:id` (`ProductoPayload` del front). */
+export class ProductoEntradaDto {
+  @ApiProperty({ example: 'Huevo AA Premium', minLength: 3 })
   @IsString({ message: 'Debe ser texto' })
-  @IsNotEmpty({ message: 'Obligatorio' })
   @MaxLength(120, { message: 'Máximo 120 caracteres' })
   nombre: string;
 
-  @ApiPropertyOptional({ example: 'San Isidro' })
+  @ApiProperty({ format: 'uuid' })
+  @IsString({ message: 'Debe ser texto' })
+  categoriaId: string;
+
+  @ApiPropertyOptional({ example: 'San Isidro', default: '' })
   @IsOptional()
   @IsString({ message: 'Debe ser texto' })
   @MaxLength(80, { message: 'Máximo 80 caracteres' })
-  marca?: string;
+  marca: string = '';
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ default: '' })
   @IsOptional()
   @IsString({ message: 'Debe ser texto' })
   @MaxLength(1000, { message: 'Máximo 1000 caracteres' })
-  descripcion?: string;
-
-  @ApiProperty({ format: 'uuid' })
-  @IsUUID('all', { message: 'Debe ser un identificador válido' })
-  categoriaId: string;
-
-  @ApiProperty({
-    example: 'huevo-aa-cubeta',
-    description: 'Productos equivalentes entre proveedores comparten grupo (comparador).',
-  })
-  @IsString({ message: 'Debe ser texto' })
-  @Matches(/^[a-z0-9-]+$/, { message: 'Usa minúsculas, números y guiones' })
-  @MaxLength(80, { message: 'Máximo 80 caracteres' })
-  grupoComparacion: string;
+  descripcion: string = '';
 
   @ApiPropertyOptional({
-    nullable: true,
-    description: 'URL de la imagen; sin imagen se muestra la ilustración de la categoría.',
+    example: 'huevo-aa-cubeta',
+    default: '',
+    description:
+      'Productos equivalentes entre proveedores comparten grupo. Vacío = el sistema lo sugiere (nombre + unidad principal).',
   })
   @IsOptional()
   @IsString({ message: 'Debe ser texto' })
-  @MaxLength(500, { message: 'Máximo 500 caracteres' })
-  imagen?: string | null;
+  @MaxLength(80, { message: 'Máximo 80 caracteres' })
+  grupoComparacion: string = '';
 
-  @ApiPropertyOptional({ default: false })
-  @IsOptional()
+  @ApiProperty({ example: true, description: 'Visible en el marketplace.' })
   @IsBoolean({ message: 'Debe ser verdadero o falso' })
-  destacado?: boolean;
+  activo: boolean;
 
-  @ApiProperty({
-    type: [UnidadEntradaDto],
-    description: 'Al menos una unidad; exactamente una marcada como principal.',
-  })
+  @ApiProperty({ type: [UnidadEntradaDto], description: 'Al menos una; exactamente una marcada como principal.' })
   @IsArray({ message: 'Debe ser una lista' })
-  @ArrayNotEmpty({ message: 'Agrega al menos una unidad' })
   @ArrayMaxSize(10, { message: 'Máximo 10 unidades' })
   @ValidateNested({ each: true })
   @Type(() => UnidadEntradaDto)
   unidades: UnidadEntradaDto[];
 }
 
-export class ActualizarProductoDto extends PartialType(CrearProductoDto) {
-  @ApiPropertyOptional({ description: 'Activar o desactivar el producto en el catálogo.' })
-  @IsOptional()
+export class CambioActivoDto {
+  @ApiProperty({ description: 'Muestra (`true`) u oculta (`false`) el producto en el marketplace.' })
   @IsBoolean({ message: 'Debe ser verdadero o falso' })
-  activo?: boolean;
+  activo: boolean;
 }
 
-export class ActualizarInventarioDto extends InventarioEntradaDto {}
+export class CambioInventarioDto {
+  @ApiProperty({ example: 120, minimum: 0, description: 'Cantidad disponible (entero, desde 0).' })
+  @IsDefined({ message: 'Obligatorio' })
+  @IsNumber({}, { message: 'Debe ser un número' })
+  cantidad: number;
 
-export class ActualizarPerfilTiendaDto {
-  @ApiPropertyOptional({ example: 'Avícola San Isidro' })
+  @ApiPropertyOptional({
+    example: 20,
+    minimum: 0,
+    description: 'Con esta cantidad o menos se avisa «bajo inventario». Si se omite, no cambia.',
+  })
   @IsOptional()
+  @IsNumber({}, { message: 'Debe ser un número' })
+  umbralBajo?: number;
+}
+
+export class CoberturaEntradaDto {
+  @ApiProperty({ format: 'uuid' })
   @IsString({ message: 'Debe ser texto' })
-  @IsNotEmpty({ message: 'No puede quedar vacío' })
-  @MaxLength(120, { message: 'Máximo 120 caracteres' })
-  nombre?: string;
+  municipioId: string;
 
-  @ApiPropertyOptional()
-  @IsOptional()
+  @ApiProperty({
+    example: 25000,
+    description: 'Costo de envío por pedido hasta ese municipio, en pesos enteros (desde 0).',
+  })
+  @IsNumber({}, { message: 'Debe ser un número' })
+  costoEnvio: number;
+
+  @ApiProperty({ example: 2, minimum: 1, maximum: 30 })
+  @IsNumber({}, { message: 'Debe ser un número' })
+  diasEntrega: number;
+}
+
+/** Cuerpo de `PUT /mi-tienda/perfil` (`PerfilTiendaPayload` del front). */
+export class PerfilEntradaDto {
+  @ApiProperty({ example: 'Avícola San Isidro', minLength: 3 })
+  @IsString({ message: 'Debe ser texto' })
+  @MaxLength(120, { message: 'Máximo 120 caracteres' })
+  nombre: string;
+
+  @ApiProperty({
+    example: '/logos/san-isidro.svg',
+    description:
+      'Ruta del sitio, URL `http(s)` o `data:` URL de una imagen PNG/JPG/WebP/SVG pequeña (máx. 80 000 caracteres, ≈ 60 KB).',
+  })
+  @IsString({ message: 'Debe ser texto' })
+  @MaxLength(100_000, { message: 'El logo es demasiado pesado' })
+  logo: string;
+
+  @ApiProperty({ minLength: 10 })
   @IsString({ message: 'Debe ser texto' })
   @MaxLength(1000, { message: 'Máximo 1000 caracteres' })
-  descripcion?: string;
+  descripcion: string;
 
-  @ApiPropertyOptional()
-  @IsOptional()
+  @ApiProperty({ example: 'Vereda La Playa, km 3 vía Rionegro' })
   @IsString({ message: 'Debe ser texto' })
   @MaxLength(250, { message: 'Máximo 250 caracteres' })
-  direccion?: string;
+  direccion: string;
 
-  @ApiPropertyOptional()
-  @IsOptional()
+  @ApiProperty({ example: '+57 604 555 0101' })
   @IsString({ message: 'Debe ser texto' })
   @MaxLength(30, { message: 'Máximo 30 caracteres' })
-  telefono?: string;
+  telefono: string;
 
-  @ApiPropertyOptional({ example: 'Lun–Sáb 6:00 a. m. – 5:00 p. m.' })
-  @IsOptional()
+  @ApiProperty({ example: 'Lun–Sáb 6:00 a. m. – 5:00 p. m.' })
   @IsString({ message: 'Debe ser texto' })
   @MaxLength(120, { message: 'Máximo 120 caracteres' })
-  horario?: string;
+  horario: string;
 
-  @ApiPropertyOptional({ enum: METODOS_PAGO, isArray: true })
-  @IsOptional()
+  @ApiProperty({ enum: METODOS_PAGO, isArray: true })
   @IsArray({ message: 'Debe ser una lista' })
-  @ArrayNotEmpty({ message: 'Elige al menos un método de pago' })
   @IsIn(METODOS_PAGO, { each: true, message: 'Método de pago no permitido' })
-  metodosPago?: MetodoPago[];
-}
+  metodosPago: MetodoPago[];
 
-export class ResumenTiendaDto {
-  /** Ventas del periodo en COP. */
-  ventasPeriodo: number;
-  pedidosRecibidos: number;
-  productosAgotados: number;
-  productosBajoInventario: number;
-  comisionesPendientes: number;
-  visitas: number;
-}
+  @ApiProperty({ type: [String], format: 'uuid' })
+  @IsArray({ message: 'Debe ser una lista' })
+  @ArrayMaxSize(20, { message: 'Máximo 20 categorías' })
+  @IsString({ each: true, message: 'Debe ser texto' })
+  categoriaIds: string[];
 
-export class IdProductoParamDto {
-  @ApiProperty({ format: 'uuid' })
-  @IsUUID('all', { message: 'Debe ser un identificador válido' })
-  id: string;
+  @ApiProperty({ type: [CoberturaEntradaDto] })
+  @IsArray({ message: 'Debe ser una lista' })
+  @ArrayMaxSize(100, { message: 'Máximo 100 municipios' })
+  @ValidateNested({ each: true })
+  @Type(() => CoberturaEntradaDto)
+  cobertura: CoberturaEntradaDto[];
 }

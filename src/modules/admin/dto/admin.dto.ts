@@ -1,34 +1,26 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
-import {
-  ArrayMaxSize,
-  IsArray,
-  IsBoolean,
-  IsIn,
-  IsNumber,
-  IsOptional,
-  IsString,
-  IsUUID,
-  Matches,
-  Max,
-  MaxLength,
-  Min,
-  ValidateNested,
-} from 'class-validator';
+import { ApiPropertyOptional } from '@nestjs/swagger';
+import { IsBoolean, IsIn, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
 import { BooleanoQuery } from '../../../common/decorators/booleano-query.decorator.js';
+import { PorPaginaMax } from '../../../common/decorators/por-pagina-max.decorator.js';
 import { PaginacionDto } from '../../../common/dto/paginacion.dto.js';
-import {
-  ALCANCES_COMISION,
-  ORIGENES_PEDIDO,
-  type AlcanceComision,
-  type OrigenPedido,
-} from '../../../common/types/dominio.js';
+import { ESTADOS_ALIADO, ESTADOS_PEDIDO, type EstadoAliado, type EstadoPedido } from '../../../common/types/dominio.js';
 import { ROLES, type Rol } from '../../../common/types/rol.js';
 
-export const TIPOS_REPORTE = ['ventas', 'comisiones', 'usuarios', 'aliados'] as const;
-export type TipoReporte = (typeof TIPOS_REPORTE)[number];
+/** Quién hizo el cambio en la bitácora: un rol de usuario o el propio sistema. */
+export const ACTORES_OPERACION = [...ROLES, 'sistema'] as const;
+export type ActorOperacion = (typeof ACTORES_OPERACION)[number];
 
 export class FiltroUsuariosAdminDto extends PaginacionDto {
+  /** La pantalla de usuarios carga todos de una vez y filtra en el navegador. */
+  @PorPaginaMax(500)
+  override perPage?: number = undefined;
+
+  @ApiPropertyOptional({ description: 'Busca en nombre, correo, teléfono, finca, tienda y municipio (tolera tildes).' })
+  @IsOptional()
+  @IsString({ message: 'Debe ser texto' })
+  @MaxLength(100, { message: 'Máximo 100 caracteres' })
+  q?: string;
+
   @ApiPropertyOptional({ enum: ROLES })
   @IsOptional()
   @IsIn(ROLES, { message: 'Rol no permitido' })
@@ -37,82 +29,102 @@ export class FiltroUsuariosAdminDto extends PaginacionDto {
   @ApiPropertyOptional({ description: 'Solo activos (`true`) o solo desactivados (`false`).' })
   @BooleanoQuery()
   activo?: boolean;
+}
 
-  @ApiPropertyOptional({ description: 'Busca en nombre y correo.' })
+/** Cuerpo de `PATCH /admin/usuarios/:id`. Al menos uno de los dos campos. */
+export class CambioUsuarioDto {
+  @ApiPropertyOptional({ description: 'Activa o desactiva al usuario (no puede entrar si está desactivado).' })
+  @IsOptional()
+  @IsBoolean({ message: 'Debe ser verdadero o falso' })
+  activo?: boolean;
+
+  @ApiPropertyOptional({
+    enum: ROLES,
+    description:
+      'Nuevo rol (reemplaza al actual: cada usuario tiene uno). Pasar a `vendedor` exige que ya tenga tienda.',
+  })
+  @IsOptional()
+  @IsString({ message: 'Debe ser texto' })
+  rol?: string;
+}
+
+export class FiltroAdminAliadosDto extends PaginacionDto {
+  @ApiPropertyOptional({ enum: ESTADOS_ALIADO })
+  @IsOptional()
+  @IsIn(ESTADOS_ALIADO, { message: 'Estado no permitido' })
+  estado?: EstadoAliado;
+
+  @ApiPropertyOptional({ description: 'Busca en nombre, dueño, municipio, departamento y correo (tolera tildes).' })
   @IsOptional()
   @IsString({ message: 'Debe ser texto' })
   @MaxLength(100, { message: 'Máximo 100 caracteres' })
   q?: string;
 }
 
-export class AprobarAliadoDto {
-  @ApiPropertyOptional({ enum: ['aprobado', 'suspendido'], default: 'aprobado' })
-  @IsOptional()
-  @IsIn(['aprobado', 'suspendido'], { message: 'Debe ser aprobado o suspendido' })
-  estado?: 'aprobado' | 'suspendido';
-
-  @ApiPropertyOptional({ description: 'Motivo (queda en el historial).', maxLength: 500 })
+export class SuspenderAliadoDto {
+  @ApiPropertyOptional({
+    minLength: 5,
+    maxLength: 500,
+    description: 'Motivo de la suspensión (obligatorio, mínimo 5 caracteres). Queda registrado.',
+  })
   @IsOptional()
   @IsString({ message: 'Debe ser texto' })
   @MaxLength(500, { message: 'Máximo 500 caracteres' })
-  nota?: string;
+  motivo?: string;
 }
 
-export class ReglaComisionDto {
-  @ApiProperty({
-    enum: ALCANCES_COMISION,
-    description: 'Se aplica la regla activa más específica: aliado → categoría → operación → global.',
-  })
-  @IsIn(ALCANCES_COMISION, { message: 'Alcance no permitido' })
-  alcance: AlcanceComision;
+export class FiltroOperacionesDto extends PaginacionDto {
+  /** La exportación a CSV pide toda la bitácora filtrada en una sola consulta. */
+  @PorPaginaMax(10_000)
+  override perPage?: number = undefined;
 
-  @ApiPropertyOptional({ format: 'uuid', description: 'Obligatorio si `alcance` = aliado.' })
+  @ApiPropertyOptional({ enum: ESTADOS_PEDIDO, description: 'Estado al que pasó el pedido en el evento.' })
+  @IsOptional()
+  @IsIn(ESTADOS_PEDIDO, { message: 'Estado no permitido' })
+  estado?: EstadoPedido;
+
+  @ApiPropertyOptional({ format: 'uuid', description: 'UUID de la tienda dueña del pedido.' })
   @IsOptional()
   @IsUUID('all', { message: 'Debe ser un identificador válido' })
   aliadoId?: string;
 
-  @ApiPropertyOptional({ format: 'uuid', description: 'Obligatorio si `alcance` = categoria.' })
+  @ApiPropertyOptional({ enum: ACTORES_OPERACION, description: 'Quién hizo el cambio: un rol o `sistema`.' })
   @IsOptional()
-  @IsUUID('all', { message: 'Debe ser un identificador válido' })
-  categoriaId?: string;
+  @IsIn(ACTORES_OPERACION, { message: 'Actor no permitido' })
+  actorRol?: ActorOperacion;
 
-  @ApiPropertyOptional({ enum: ORIGENES_PEDIDO, description: 'Obligatorio si `alcance` = operacion.' })
+  @ApiPropertyOptional({ example: '2026-10-01', description: 'Día `YYYY-MM-DD` (hora de Colombia), inclusivo.' })
   @IsOptional()
-  @IsIn(ORIGENES_PEDIDO, { message: 'Tipo de operación no permitido' })
-  tipoOperacion?: OrigenPedido;
+  @IsString({ message: 'Debe ser texto' })
+  @MaxLength(10, { message: 'Usa el formato AAAA-MM-DD' })
+  desde?: string;
 
-  @ApiProperty({ minimum: 0, maximum: 100, example: 3, description: '`3` = 3 %.' })
-  @IsNumber({ maxDecimalPlaces: 2 }, { message: 'Debe ser un número' })
-  @Min(0, { message: 'No puede ser negativo' })
-  @Max(100, { message: 'No puede superar 100' })
-  porcentaje: number;
+  @ApiPropertyOptional({ example: '2026-10-31', description: 'Día `YYYY-MM-DD` (hora de Colombia), inclusivo.' })
+  @IsOptional()
+  @IsString({ message: 'Debe ser texto' })
+  @MaxLength(10, { message: 'Usa el formato AAAA-MM-DD' })
+  hasta?: string;
 
-  @ApiProperty({ example: true })
-  @IsBoolean({ message: 'Debe ser verdadero o falso' })
-  activo: boolean;
-}
-
-export class ActualizarComisionConfigDto {
-  @ApiProperty({
-    type: [ReglaComisionDto],
-    description: 'Conjunto completo de reglas: reemplaza la configuración vigente.',
-  })
-  @IsArray({ message: 'Debe ser una lista' })
-  @ArrayMaxSize(200, { message: 'Máximo 200 reglas' })
-  @ValidateNested({ each: true })
-  @Type(() => ReglaComisionDto)
-  reglas: ReglaComisionDto[];
-}
-
-export class ReporteParamDto {
-  @ApiProperty({ enum: TIPOS_REPORTE, example: 'ventas' })
-  @IsIn(TIPOS_REPORTE, { message: 'Reporte no disponible' })
-  tipo: TipoReporte;
+  @ApiPropertyOptional({ description: 'Código del pedido (búsqueda parcial).', example: 'ZA-2026-0002' })
+  @IsOptional()
+  @IsString({ message: 'Debe ser texto' })
+  @MaxLength(60, { message: 'Máximo 60 caracteres' })
+  q?: string;
 }
 
 export class FiltroReporteDto {
-  @ApiPropertyOptional({ description: 'Mes del reporte, `YYYY-MM`.', example: '2026-10' })
+  @ApiPropertyOptional({
+    example: '2026-09',
+    description: 'Mes inicial `YYYY-MM` (inclusivo). Sin valor = desde el principio.',
+  })
   @IsOptional()
-  @Matches(/^\d{4}-(0[1-9]|1[0-2])$/, { message: 'Usa el formato AAAA-MM' })
-  periodo?: string;
+  @IsString({ message: 'Debe ser texto' })
+  @MaxLength(7, { message: 'Usa el formato AAAA-MM' })
+  desde?: string;
+
+  @ApiPropertyOptional({ example: '2026-10', description: 'Mes final `YYYY-MM` (inclusivo). Sin valor = hasta hoy.' })
+  @IsOptional()
+  @IsString({ message: 'Debe ser texto' })
+  @MaxLength(7, { message: 'Usa el formato AAAA-MM' })
+  hasta?: string;
 }

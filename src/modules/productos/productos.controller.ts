@@ -17,6 +17,7 @@ import {
   FiltroProductosDto,
   MunicipioOpcionalDto,
   ProductoConAliadoDto,
+  RelacionadosDto,
 } from './dto/producto.dto.js';
 import { ProductosService } from './productos.service.js';
 
@@ -31,7 +32,8 @@ export class ProductosController {
     summary: 'Buscar productos',
     description:
       'Catálogo público (productos activos de tiendas aprobadas) con filtros, orden y paginación. ' +
-      'Con `municipio` cada producto incluye distancia, si el proveedor entrega allí y el costo de envío estimado.',
+      'Con `municipio` cada producto incluye distancia, si el proveedor entrega allí y el costo de envío estimado. ' +
+      'Con `ids` (UUID separados por coma) devuelve solo esos productos.',
   })
   @ApiRespuestaPaginada(ProductoConAliadoDto)
   @ApiBadRequestResponse({ description: 'VALIDACION_FALLIDA', type: ErrorApiDto })
@@ -42,13 +44,29 @@ export class ProductosController {
   @Get(':idOSlug')
   @ApiOperation({
     summary: 'Detalle de un producto',
-    description: 'Acepta UUID o slug. Incluye unidades, precios por volumen e inventario.',
+    description:
+      'Acepta UUID o slug. Incluye unidades, precios por volumen e inventario. Con `municipio` añade `distanciaKm`, ' +
+      '`cubreMunicipio` y `costoEnvioEstimado`.',
   })
   @ApiParam({ name: 'idOSlug', description: 'UUID o slug del producto.', example: 'huevo-aa-cubeta-x30-san-isidro' })
   @ApiOkResponse({ type: ProductoConAliadoDto })
   @ApiNotFoundResponse({ description: 'PRODUCTO_NO_ENCONTRADO', type: ErrorApiDto })
   obtener(@Param('idOSlug') idOSlug: string, @Query() consulta: MunicipioOpcionalDto): Promise<ProductoConAliadoDto> {
     return this.productos.obtener(idOSlug, consulta.municipio);
+  }
+
+  @Get(':idOSlug/relacionados')
+  @ApiOperation({
+    summary: 'Productos relacionados',
+    description:
+      'Otros productos de la misma categoría y de distinto grupo de comparación (no repite el mismo producto de otro proveedor), ' +
+      'los destacados primero y luego los mejor calificados. `limite` por defecto 4 (máximo 20).',
+  })
+  @ApiParam({ name: 'idOSlug', description: 'UUID o slug del producto.', example: 'huevo-aa-cubeta-x30-san-isidro' })
+  @ApiOkResponse({ type: [ProductoConAliadoDto] })
+  @ApiNotFoundResponse({ description: 'PRODUCTO_NO_ENCONTRADO', type: ErrorApiDto })
+  relacionados(@Param('idOSlug') idOSlug: string, @Query() consulta: RelacionadosDto): Promise<ProductoConAliadoDto[]> {
+    return this.productos.relacionados(idOSlug, consulta.limite);
   }
 
   @Get(':idOSlug/comparar')

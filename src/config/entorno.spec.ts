@@ -1,4 +1,4 @@
-import { validarEntorno } from './entorno.js';
+import { parsearDatabaseUrl, validarEntorno } from './entorno.js';
 
 const base = {
   DB_USER: 'zuagroo',
@@ -46,5 +46,32 @@ describe('validarEntorno', () => {
       /valor de ejemplo/,
     );
     expect(() => validarEntorno({ ...base, NODE_ENV: 'production' })).not.toThrow();
+  });
+
+  describe('DATABASE_URL (Easypanel)', () => {
+    const sinBd = { JWT_ACCESS_SECRET: base.JWT_ACCESS_SECRET, JWT_REFRESH_SECRET: base.JWT_REFRESH_SECRET };
+
+    it('aporta host, puerto, usuario, clave y base cuando faltan las variables DB_*', () => {
+      const e = validarEntorno({ ...sinBd, DATABASE_URL: 'postgres://zuu:p%40ss@proyecto_db:5432/zuagroo' });
+      expect(e).toMatchObject({ DB_HOST: 'proyecto_db', DB_PORT: 5432, DB_USER: 'zuu', DB_PASSWORD: 'p@ss', DB_NAME: 'zuagroo' });
+    });
+
+    it('las variables DB_* tienen prioridad sobre la URL', () => {
+      const e = validarEntorno({ ...sinBd, DATABASE_URL: 'postgres://a:b@h1:5432/d1', DB_HOST: 'otro', DB_NAME: 'otra' });
+      expect(e).toMatchObject({ DB_HOST: 'otro', DB_NAME: 'otra', DB_USER: 'a', DB_PASSWORD: 'b' });
+    });
+
+    it('usa el puerto 5432 si la URL no lo indica y rechaza URLs mal formadas', () => {
+      expect(parsearDatabaseUrl('postgresql://u:p@host/base')?.port).toBe(5432);
+      expect(parsearDatabaseUrl('mysql://u:p@host/base')).toBeUndefined();
+      expect(parsearDatabaseUrl('no es una url')).toBeUndefined();
+      expect(() => validarEntorno({ ...sinBd, DATABASE_URL: 'mysql://u:p@host/base' })).toThrowError(/DATABASE_URL no es válida/);
+    });
+  });
+
+  it('confía en un salto de proxy por defecto solo en producción', () => {
+    expect(validarEntorno(base).TRUST_PROXY).toBe(0);
+    expect(validarEntorno({ ...base, NODE_ENV: 'production' }).TRUST_PROXY).toBe(1);
+    expect(validarEntorno({ ...base, TRUST_PROXY: '2' }).TRUST_PROXY).toBe(2);
   });
 });

@@ -1,21 +1,25 @@
 import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Put } from '@nestjs/common';
 import {
+  ApiBadRequestResponse,
   ApiBearerAuth,
   ApiCreatedResponse,
   ApiForbiddenResponse,
   ApiNoContentResponse,
+  ApiNotFoundResponse,
   ApiOkResponse,
+  ApiOperation,
   ApiParam,
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { ApiPendiente } from '../../common/decorators/api-pendiente.decorator.js';
 import { Roles } from '../../common/decorators/roles.decorator.js';
+import { UsuarioActual } from '../../common/decorators/usuario-actual.decorator.js';
 import { ErrorApiDto } from '../../common/dto/error-api.dto.js';
-import { PendienteEtapa1Exception } from '../../common/exceptions/api-error.js';
+import type { UsuarioAutenticado } from '../../common/types/usuario-autenticado.js';
 import { FavoritoAlternadoDto, GuardarListaDto, ListaRecurrenteDto } from './dto/favoritos.dto.js';
+import { FavoritosService } from './favoritos.service.js';
 
-/** Esqueleto del contrato de favoritos y listas recurrentes del comprador. */
+/** Favoritos y listas recurrentes del comprador de la sesión. */
 @ApiTags('Favoritos y listas')
 @ApiBearerAuth()
 @ApiUnauthorizedResponse({ description: 'NO_AUTENTICADO', type: ErrorApiDto })
@@ -23,41 +27,81 @@ import { FavoritoAlternadoDto, GuardarListaDto, ListaRecurrenteDto } from './dto
 @Roles('comprador')
 @Controller()
 export class FavoritosController {
+  constructor(private readonly favoritos: FavoritosService) {}
+
   @Get('favoritos')
-  @ApiPendiente('Mis productos favoritos', 'Devuelve los UUID de los productos marcados como favoritos.')
-  @ApiOkResponse({ type: [String], description: 'Contrato objetivo (hoy responde 501).' })
-  favoritos(): never {
-    throw new PendienteEtapa1Exception();
+  @ApiOperation({
+    summary: 'Mis productos favoritos',
+    description: 'UUID de los productos marcados como favoritos (usa `GET /productos?ids=…` para traer sus datos).',
+  })
+  @ApiOkResponse({ type: [String] })
+  listarFavoritos(@UsuarioActual() usuario: UsuarioAutenticado): Promise<string[]> {
+    return this.favoritos.favoritos(usuario);
   }
 
   @Put('favoritos/:productoId')
-  @ApiPendiente('Alternar un favorito', 'Agrega o quita el producto de favoritos.')
+  @ApiOperation({
+    summary: 'Alternar un favorito',
+    description: 'Agrega el producto a favoritos o lo quita si ya estaba. Responde cómo quedó.',
+  })
   @ApiParam({ name: 'productoId', format: 'uuid' })
-  @ApiOkResponse({ type: FavoritoAlternadoDto, description: 'Contrato objetivo (hoy responde 501).' })
-  alternar(@Param('productoId', ParseUUIDPipe) _productoId: string): never {
-    throw new PendienteEtapa1Exception();
+  @ApiOkResponse({ type: FavoritoAlternadoDto })
+  @ApiNotFoundResponse({ description: 'PRODUCTO_NO_ENCONTRADO', type: ErrorApiDto })
+  alternar(
+    @UsuarioActual() usuario: UsuarioAutenticado,
+    @Param('productoId', ParseUUIDPipe) productoId: string,
+  ): Promise<FavoritoAlternadoDto> {
+    return this.favoritos.alternar(usuario, productoId);
   }
 
   @Get('listas-recurrentes')
-  @ApiPendiente('Mis listas recurrentes')
-  @ApiOkResponse({ type: [ListaRecurrenteDto], description: 'Contrato objetivo (hoy responde 501).' })
-  listas(): never {
-    throw new PendienteEtapa1Exception();
+  @ApiOperation({ summary: 'Mis listas recurrentes', description: 'Las más antiguas primero, con sus renglones.' })
+  @ApiOkResponse({ type: [ListaRecurrenteDto] })
+  listas(@UsuarioActual() usuario: UsuarioAutenticado): Promise<ListaRecurrenteDto[]> {
+    return this.favoritos.listas(usuario);
   }
 
   @Post('listas-recurrentes')
-  @ApiPendiente('Guardar una lista recurrente', 'Crea la lista o, si se envía `id`, la actualiza.')
-  @ApiCreatedResponse({ type: ListaRecurrenteDto, description: 'Contrato objetivo (hoy responde 501).' })
-  guardarLista(@Body() _lista: GuardarListaDto): never {
-    throw new PendienteEtapa1Exception();
+  @ApiOperation({
+    summary: 'Crear una lista recurrente',
+    description: 'Siempre crea una lista nueva; para modificar una existente usa `PUT /listas-recurrentes/{id}`.',
+  })
+  @ApiCreatedResponse({ type: ListaRecurrenteDto })
+  @ApiBadRequestResponse({ description: 'VALIDACION_FALLIDA o NOMBRE_REQUERIDO', type: ErrorApiDto })
+  @ApiNotFoundResponse({ description: 'PRODUCTO_NO_ENCONTRADO (un renglón no existe)', type: ErrorApiDto })
+  crearLista(
+    @UsuarioActual() usuario: UsuarioAutenticado,
+    @Body() lista: GuardarListaDto,
+  ): Promise<ListaRecurrenteDto> {
+    return this.favoritos.crearLista(usuario, lista);
+  }
+
+  @Put('listas-recurrentes/:id')
+  @ApiOperation({
+    summary: 'Actualizar una lista recurrente',
+    description: 'Reemplaza el nombre y todos los renglones de una lista propia.',
+  })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiOkResponse({ type: ListaRecurrenteDto })
+  @ApiBadRequestResponse({ description: 'VALIDACION_FALLIDA o NOMBRE_REQUERIDO', type: ErrorApiDto })
+  @ApiNotFoundResponse({ description: 'LISTA_NO_ENCONTRADA o PRODUCTO_NO_ENCONTRADO', type: ErrorApiDto })
+  actualizarLista(
+    @UsuarioActual() usuario: UsuarioAutenticado,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() lista: GuardarListaDto,
+  ): Promise<ListaRecurrenteDto> {
+    return this.favoritos.actualizarLista(usuario, id, lista);
   }
 
   @Delete('listas-recurrentes/:id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiPendiente('Eliminar una lista recurrente')
+  @ApiOperation({
+    summary: 'Eliminar una lista recurrente',
+    description: 'Idempotente: si la lista no existe (o no es tuya) responde 204 igual y no toca nada.',
+  })
   @ApiParam({ name: 'id', format: 'uuid' })
-  @ApiNoContentResponse({ description: 'Contrato objetivo (hoy responde 501).' })
-  eliminarLista(@Param('id', ParseUUIDPipe) _id: string): never {
-    throw new PendienteEtapa1Exception();
+  @ApiNoContentResponse({ description: 'Lista eliminada.' })
+  eliminarLista(@UsuarioActual() usuario: UsuarioAutenticado, @Param('id', ParseUUIDPipe) id: string): Promise<void> {
+    return this.favoritos.eliminarLista(usuario, id);
   }
 }

@@ -10,6 +10,9 @@ async function bootstrap(): Promise<void> {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
   const config = app.get<ConfigService<Entorno, true>>(ConfigService);
 
+  const proxy = config.get('TRUST_PROXY', { infer: true });
+  if (proxy > 0) app.set('trust proxy', proxy);
+
   configurarApp(app);
   configurarSwagger(app);
   app.enableShutdownHooks();

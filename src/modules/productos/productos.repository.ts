@@ -15,6 +15,8 @@ export interface FiltroListadoProductos {
   categoria?: string;
   departamentoId?: string;
   aliadoId?: string;
+  /** Solo estos productos (favoritos, listas). Una lista vacía no deja pasar ninguno. */
+  ids?: string[];
   destacados?: boolean;
   soloDisponibles?: boolean;
   /** Municipio de entrega: habilita distancia, costo de envío y los filtros de cobertura/cercanía. */
@@ -168,6 +170,28 @@ export class ProductosRepository {
     return productos.map((producto, i) => ({ producto, diasEntrega: filas[i].diasEntrega ?? null }));
   }
 
+  /**
+   * Hasta `limite` productos visibles de la misma categoría que `base` y de OTRO grupo de comparación (no son el mismo
+   * producto de otro proveedor), los destacados primero y luego los mejor calificados.
+   */
+  async relacionados(
+    base: Pick<ProductoConAliadoDto, 'id' | 'categoriaId' | 'grupoComparacion'>,
+    limite: number,
+  ): Promise<ProductoConAliadoDto[]> {
+    const consulta = this.armar({}, { soloAprobados: true });
+    const n = consulta.parametros.length;
+    const filas = await this.db.filas<FilaProducto>(
+      `SELECT ${consulta.columnas} ${consulta.desde}
+        WHERE ${consulta.donde} AND p.categoria_id = $${n + 1}::uuid AND p.grupo_comparacion <> $${n + 2} AND p.id <> $${n + 3}::uuid
+        ORDER BY p.destacado DESC, p.calificacion DESC, p.num_calificaciones DESC, p.nombre, p.id
+        LIMIT $${n + 4}::int`,
+      [...consulta.parametros, base.categoriaId, base.grupoComparacion, base.id, limite],
+    );
+    const productos = filas.map((f) => this.aProducto(f, false));
+    await this.hidratarUnidades(productos);
+    return productos;
+  }
+
   // ───────────── construcción de la consulta ─────────────
 
   private armar(filtro: FiltroListadoProductos, opciones: OpcionesVisibilidad) {
@@ -200,6 +224,7 @@ export class ProductosRepository {
     if (filtro.categoria) donde.push(`c.slug = ${p(filtro.categoria)}`);
     if (filtro.departamentoId) donde.push(`am.departamento_id = ${p(filtro.departamentoId)}::uuid`);
     if (filtro.aliadoId) donde.push(`p.aliado_id = ${p(filtro.aliadoId)}::uuid`);
+    if (filtro.ids) donde.push(`p.id = ANY(${p(filtro.ids)}::uuid[])`);
     if (filtro.destacados) donde.push('p.destacado');
     if (filtro.soloDisponibles) donde.push(`${STOCK_TOTAL} > 0`);
     if (conMunicipio && filtro.soloCobertura) donde.push('cob.id IS NOT NULL');
