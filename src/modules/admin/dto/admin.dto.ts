@@ -3,7 +3,14 @@ import { IsBoolean, IsIn, IsOptional, IsString, IsUUID, MaxLength } from 'class-
 import { BooleanoQuery } from '../../../common/decorators/booleano-query.decorator.js';
 import { PorPaginaMax } from '../../../common/decorators/por-pagina-max.decorator.js';
 import { PaginacionDto } from '../../../common/dto/paginacion.dto.js';
-import { ESTADOS_ALIADO, ESTADOS_PEDIDO, type EstadoAliado, type EstadoPedido } from '../../../common/types/dominio.js';
+import {
+  ESTADOS_ALIADO,
+  ESTADOS_FICHA,
+  ESTADOS_PEDIDO,
+  type EstadoAliado,
+  type EstadoFichaProfesional,
+  type EstadoPedido,
+} from '../../../common/types/dominio.js';
 import { ROLES, type Rol } from '../../../common/types/rol.js';
 
 /** Quién hizo el cambio en la bitácora: un rol de usuario o el propio sistema. */
@@ -127,4 +134,49 @@ export class FiltroReporteDto {
   @IsString({ message: 'Debe ser texto' })
   @MaxLength(7, { message: 'Usa el formato AAAA-MM' })
   hasta?: string;
+}
+
+export class FiltroAdminProfesionalesDto extends PaginacionDto {
+  /** La pantalla carga todas las fichas de una vez y las separa en pestañas en el navegador. */
+  @PorPaginaMax(500)
+  override perPage?: number = undefined;
+
+  @ApiPropertyOptional({ enum: ESTADOS_FICHA, description: 'Estado derivado de la ficha.' })
+  @IsOptional()
+  @IsIn(ESTADOS_FICHA, { message: 'Estado no permitido' })
+  estado?: EstadoFichaProfesional;
+
+  @ApiPropertyOptional({ description: 'Solo verificadas (`true`) o solo sin verificar (`false`).' })
+  @BooleanoQuery()
+  verificado?: boolean;
+
+  @ApiPropertyOptional({ description: 'Solo activas (`true`) o solo desactivadas (`false`) por el administrador.' })
+  @BooleanoQuery()
+  activo?: boolean;
+
+  @ApiPropertyOptional({
+    description: 'Busca en nombre, correo, teléfono, título, municipio, departamento y especialidad (tolera tildes).',
+  })
+  @IsOptional()
+  @IsString({ message: 'Debe ser texto' })
+  @MaxLength(100, { message: 'Máximo 100 caracteres' })
+  q?: string;
+}
+
+/** Cuerpo de `PATCH /admin/profesionales/:id`. Al menos uno de los dos campos. */
+export class CambioProfesionalAdminDto {
+  @ApiPropertyOptional({
+    description:
+      '`true` verifica la ficha (exige ficha completa: `FICHA_INCOMPLETA`) y fija `verificadoEn`; `false` quita la verificación.',
+  })
+  @IsOptional()
+  @IsBoolean({ message: 'Debe ser verdadero o falso' })
+  verificado?: boolean;
+
+  @ApiPropertyOptional({
+    description: '`false` desactiva la ficha (sale del directorio, no se borra nada); `true` la reactiva.',
+  })
+  @IsOptional()
+  @IsBoolean({ message: 'Debe ser verdadero o falso' })
+  activo?: boolean;
 }

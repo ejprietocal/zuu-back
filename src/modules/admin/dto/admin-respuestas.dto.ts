@@ -1,7 +1,16 @@
-import type { EstadoComision, EstadoPedido } from '../../../common/types/dominio.js';
+import type {
+  Especialidad,
+  EstadoComision,
+  EstadoFichaProfesional,
+  EstadoPedido,
+} from '../../../common/types/dominio.js';
 import type { Rol } from '../../../common/types/rol.js';
 import { AliadoDto } from '../../aliados/dto/aliado.dto.js';
 import { PedidoEventoDto } from '../../pedidos/dto/pedido.dto.js';
+import {
+  DisponibilidadProfesionalDto,
+  ServicioProfesionalDto,
+} from '../../profesionales/dto/profesionales-respuestas.dto.js';
 import { UsuarioDto } from '../../usuarios/dto/usuario.dto.js';
 
 /*
@@ -91,6 +100,8 @@ export class CantidadValorDto {
 
 export class ResumenAdminAtencionDto {
   aliadosPorAprobar: number;
+  /** Fichas de profesionales «en revisión»: completas, activas, sin verificar, de usuarios activos con el rol vigente. */
+  profesionalesPorVerificar: number;
   reclamacionesAbiertas: number;
   comisionesPorLiquidar: CantidadValorDto;
   liquidacionesPorPagar: number;
@@ -179,4 +190,48 @@ export class OperacionEventoDto extends PedidoEventoDto {
   pedidoCodigo: string;
   aliadoNombre: string;
   total: number;
+}
+
+// ───────────── profesionales ─────────────
+
+/** Ficha de profesional vista por el administrador: la ficha completa más el estado de moderación. */
+export class ProfesionalAdminDto {
+  id: string;
+  usuarioId: string;
+  nombre: string;
+  titulo: string;
+  /** `null` mientras la ficha está incompleta. */
+  especialidad: Especialidad | null;
+  enfoques: string[];
+  descripcion: string;
+  experienciaAnios: number;
+  municipioId: string;
+  municipioNombre: string;
+  departamentoNombre: string;
+  municipiosAtencion: string[];
+  municipiosAtencionIds: string[];
+  calificacion: number;
+  numCalificaciones: number;
+  tarifaConsulta: number;
+  /** `''` si aún no lo escribió. */
+  telefono: string;
+  /** Correo de la cuenta. */
+  email: string;
+  verificado: boolean;
+  servicios: ServicioProfesionalDto[];
+  disponibilidad: DisponibilidadProfesionalDto;
+  estadoFicha: EstadoFichaProfesional;
+  /** El profesional guardó la ficha completa al menos una vez (condición para poder verificarla). */
+  fichaCompleta: boolean;
+  /** Interruptor del administrador (independiente de `verificado`). */
+  activo: boolean;
+  /** La cuenta (`usuarios.activo`) está activa. */
+  usuarioActivo: boolean;
+  /** `true` si hoy aparece en `GET /profesionales`. */
+  visibleEnDirectorio: boolean;
+  verificadoEn: string | null;
+  /** Contactos de los últimos 30 días corridos. */
+  contactosMes: number;
+  creadoEn: string;
+  actualizadoEn: string;
 }

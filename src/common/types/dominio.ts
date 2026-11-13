@@ -35,3 +35,32 @@ export type EstadoCotizacion = (typeof ESTADOS_COTIZACION)[number];
 
 export const ALCANCES_COMISION = ['global', 'aliado', 'categoria', 'operacion'] as const;
 export type AlcanceComision = (typeof ALCANCES_COMISION)[number];
+
+// ───────────── Profesionales del agro (Entrega 2A) ─────────────
+
+export const ESPECIALIDADES = [
+  'zootecnia',
+  'veterinaria',
+  'agronomia',
+  'piscicultura',
+  'ingenieria_agricola',
+  'administracion_agropecuaria',
+] as const;
+export type Especialidad = (typeof ESPECIALIDADES)[number];
+
+/** Modalidad de atención del PERFIL (no confundir con `servicios.modalidad` de la BD: presencial | virtual). */
+export const MODALIDADES_ATENCION = ['visita', 'virtual'] as const;
+export type ModalidadAtencion = (typeof MODALIDADES_ATENCION)[number];
+
+export const UNIDADES_SERVICIO = ['consulta', 'visita', 'hora', 'proyecto', 'mes'] as const;
+export type UnidadServicio = (typeof UNIDADES_SERVICIO)[number];
+
+/** En orden canónico: la API siempre entrega los días en este orden. */
+export const DIAS_SEMANA = ['lun', 'mar', 'mie', 'jue', 'vie', 'sab', 'dom'] as const;
+export type DiaSemana = (typeof DIAS_SEMANA)[number];
+
+export const CANALES_CONTACTO = ['telefono', 'correo', 'whatsapp'] as const;
+export type CanalContacto = (typeof CANALES_CONTACTO)[number];
+
+export const ESTADOS_FICHA = ['incompleta', 'en_revision', 'publicada', 'desactivada'] as const;
+export type EstadoFichaProfesional = (typeof ESTADOS_FICHA)[number];

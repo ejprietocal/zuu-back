@@ -115,6 +115,18 @@ export class ReportesAdminRepository {
     return conteo;
   }
 
+  /** Fichas «en revisión» que el administrador puede resolver: completas, activas, sin verificar, de usuarios activos con el rol vigente. */
+  async profesionalesPorVerificar(): Promise<number> {
+    const fila = await this.db.fila<{ n: number }>(
+      `SELECT count(*) AS n
+         FROM profesionales p JOIN usuarios u ON u.id = p.usuario_id AND u.activo
+        WHERE p.activo AND NOT p.verificado AND p.ficha_completa
+          AND EXISTS (SELECT 1 FROM usuarios_roles ur JOIN roles r ON r.id = ur.rol_id
+                       WHERE ur.usuario_id = u.id AND r.codigo = 'profesional')`,
+    );
+    return fila?.n ?? 0;
+  }
+
   async liquidacionesPorPagar(): Promise<number> {
     const fila = await this.db.fila<{ n: number }>(`SELECT count(*) AS n FROM liquidaciones WHERE estado <> 'pagada'`);
     return fila?.n ?? 0;

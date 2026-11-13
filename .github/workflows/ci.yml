@@ -20,6 +20,9 @@ jobs:
       - name: Instalar dependencias
         run: npm ci
 
+      - name: Tipos (incluye specs y pruebas e2e)
+        run: npm run typecheck
+
       - name: Lint
         run: npm run lint
 
@@ -28,6 +31,10 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      - name: Las migraciones viajan en dist (la imagen Docker las necesita)
+        shell: bash
+        run: diff <(ls src/database/migrations) <(ls dist/database/migrations)
 
   # Pruebas de integración contra un PostgreSQL real (migraciones + datos + endpoints)
   e2e:
@@ -45,7 +52,7 @@ jobs:
           --health-interval 5s --health-timeout 5s --health-retries 10
     env:
       NODE_ENV: test
-      INCLUIR_DATOS_DEMO: 'false'   # las e2e usan el juego de datos pequeño (npm run seed)
+      INCLUIR_DATOS_DEMO: 'false'   # las e2e usan el juego de datos pequeño (npm run seed); migraciones-profesionales fuerza lo suyo
       DB_HOST: localhost
       DB_PORT: '5433'
       DB_USER: zuagroo
@@ -62,5 +69,11 @@ jobs:
       - run: npm ci
       - name: Migrar y sembrar
         run: npm run migration:run && npm run seed
-      - name: Pruebas e2e
-        run: npm run test:e2e
+      - name: Pruebas e2e (ninguna puede quedar omitida)
+        shell: bash
+        run: |
+          npm run test:e2e 2>&1 | tee e2e.log
+          if grep -Eq "se omiten|[0-9]+ skipped" e2e.log; then
+            echo "::error::Hay pruebas e2e omitidas (¿no se pudo crear la base desechable?)."
+            exit 1
+          fi

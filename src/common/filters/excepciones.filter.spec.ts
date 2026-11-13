@@ -71,6 +71,10 @@ describe('FiltroExcepciones', () => {
     expect(ejecutar(Object.assign(new Error('invalid input syntax for type uuid'), { code: '22P02' }))).toMatchObject({
       status: 400,
     });
+    // Un byte NUL en un texto es dato mal formado del cliente (400), no un fallo del servidor.
+    expect(
+      ejecutar(Object.assign(new Error('invalid byte sequence for encoding "UTF8": 0x00'), { code: '22021' })),
+    ).toMatchObject({ status: 400, cuerpo: { codigo: 'PARAMETRO_INVALIDO' } });
     // El trigger de pedido_eventos usa integrity_constraint_violation (23000).
     expect(ejecutar(Object.assign(new Error('pedido_eventos es de solo inserción'), { code: '23000' }))).toMatchObject({
       status: 409,

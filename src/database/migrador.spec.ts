@@ -1,5 +1,7 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { leerMigraciones } from './migrador.js';
+import { esMigracionDeDatosDemo, leerMigraciones } from './migrador.js';
 
 describe('migraciones SQL', () => {
   it('cada migración tiene su par up/down y están numeradas en orden', async () => {
@@ -55,5 +57,100 @@ describe('migraciones SQL', () => {
     const [inicial] = await leerMigraciones(join(import.meta.dirname, 'migrations'));
     expect(inicial.up).toMatch(/BEFORE UPDATE OR DELETE ON pedido_eventos/);
     expect(inicial.up).toMatch(/BEFORE TRUNCATE ON pedido_eventos/);
+  });
+});
+
+describe('migraciones de la Entrega 2A (profesionales)', () => {
+  const directorio = join(import.meta.dirname, 'migrations');
+  const leer = (archivo: string): string => readFileSync(join(directorio, archivo), 'utf8');
+  /** Tablas que crea un script (`CREATE TABLE nombre (`). */
+  const tablasDe = (sql: string): string[] => [...sql.matchAll(/^CREATE TABLE (\w+) \(/gm)].map((m) => m[1]);
+  /** El bloque entre los marcadores `-- >>> NOMBRE` y `-- <<< NOMBRE`. */
+  const bloque = (sql: string, nombre: string): string => {
+    const m = new RegExp(`-- >>> ${nombre}[^\\n]*\\n([\\s\\S]*?)-- <<< ${nombre}`).exec(sql);
+    expect(m, `bloque ${nombre}`).not.toBeNull();
+    return m![1];
+  };
+
+  it('0001, 0002 y 0100 están congeladas (sha256 del .up.sql): no regeneres la 0100 con db:sql-demo', () => {
+    // Si falla: restaura el archivo con `git checkout -- <archivo>`. Para cambiar datos de demostración agrega una
+    // migración nueva `NNNN_*_datos_demo` (las bases ya desplegadas no vuelven a aplicar una migración editada).
+    const sha = (archivo: string): string =>
+      createHash('sha256')
+        .update(readFileSync(join(directorio, archivo)))
+        .digest('hex');
+    expect(sha('0001_inicial.up.sql')).toBe('ee01ef26511ee4906e0c3d9c367556a4fa7bf717dcbb699a7cfe8e9fc922d8a7');
+    expect(sha('0002_aliados_auditoria.up.sql')).toBe(
+      'd73c72f744e19c1e04866b9bf9edf01043cf9807154eaea94f17a192cfe1a7c6',
+    );
+    expect(sha('0100_datos_demo.up.sql')).toBe('8995022dbe6a23db6902dc61f092e9b264b5d6bb3b1e379e77392ca81d206f4e');
+  });
+
+  it('la 0100.down vacía TODAS las tablas de negocio de las migraciones de esquema (si no, TRUNCATE falla por las FK)', async () => {
+    const migraciones = await leerMigraciones(directorio, () => false);
+    const esquema = migraciones.filter((m) => !esMigracionDeDatosDemo(`${m.version}_${m.nombre}.up.sql`));
+    const referencia = ['roles', 'permisos', 'roles_permisos'];
+    const tablas = esquema.flatMap((m) => tablasDe(m.up)).filter((t) => !referencia.includes(t));
+    const truncadas = [...leer('0100_datos_demo.down.sql').matchAll(/public\.(\w+)/g)].map((m) => m[1]);
+    expect(tablas).toEqual(expect.arrayContaining(['profesional_municipios', 'profesional_contactos']));
+    expect(tablas.filter((t) => !truncadas.includes(t))).toEqual([]);
+  });
+
+  it('el relleno de fichas heredadas es idéntico en la 0003 y en la 0101', () => {
+    const en0003 = bloque(leer('0003_profesionales_ficha.up.sql'), 'RELLENO_DE_FICHAS_HEREDADAS');
+    const en0101 = bloque(leer('0101_profesionales_datos_demo.up.sql'), 'RELLENO_DE_FICHAS_HEREDADAS');
+    expect(en0003.trim().length).toBeGreaterThan(500);
+    expect(en0101).toBe(en0003);
+  });
+
+  it('la 0101 es una migración de datos de demostración (el migrador la omite con INCLUIR_DATOS_DEMO=false) y la 0003 no', () => {
+    expect(esMigracionDeDatosDemo('0101_profesionales_datos_demo.up.sql')).toBe(true);
+    expect(esMigracionDeDatosDemo('0003_profesionales_ficha.up.sql')).toBe(false);
+  });
+
+  it('la 0003 corre antes que la 0100 congelada y la 0101 después', async () => {
+    const v = (await leerMigraciones(directorio, () => false)).map((m) => m.version);
+    expect(v.indexOf('0003')).toBeGreaterThan(v.indexOf('0002'));
+    expect(v.indexOf('0003')).toBeLessThan(v.indexOf('0100'));
+    expect(v.indexOf('0101')).toBeGreaterThan(v.indexOf('0100'));
+  });
+
+  it('toda columna NOT NULL que agrega la 0003 tiene DEFAULT (la 0100 inserta sin ellas en una base nueva)', () => {
+    const up = leer('0003_profesionales_ficha.up.sql');
+    const agregadas = [...up.matchAll(/^\s*ADD COLUMN (\w+)\s+([^\n]*?),?\s*$/gm)].map((m) => ({
+      nombre: m[1],
+      definicion: m[2],
+    }));
+    expect(agregadas.length).toBeGreaterThan(15);
+    for (const c of agregadas.filter((x) => /NOT NULL/.test(x.definicion)))
+      expect(c.definicion, c.nombre).toMatch(/DEFAULT/);
+  });
+
+  it('toda tabla con updated_at creada por una migración de esquema posterior a la 0001 tiene su trigger *_set_updated_at', async () => {
+    // El bloque DO de la 0001 solo recorrió las tablas que existían entonces: las nuevas deben crear el suyo.
+    const migraciones = await leerMigraciones(directorio, () => false);
+    const posteriores = migraciones.filter(
+      (m) => m.version !== '0001' && !esMigracionDeDatosDemo(`${m.version}_${m.nombre}.up.sql`),
+    );
+    expect(posteriores.map((m) => m.version)).toContain('0003');
+    for (const m of posteriores) {
+      for (const tabla of tablasDe(m.up)) {
+        const cuerpo = new RegExp(`CREATE TABLE ${tabla} \\(([\\s\\S]*?)\\n\\);`).exec(m.up)?.[1] ?? '';
+        if (/\bupdated_at\b/.test(cuerpo))
+          expect(m.up, `${m.version} ${tabla}`).toMatch(new RegExp(`${tabla}_set_updated_at`));
+      }
+    }
+  });
+
+  it('las reversiones de la 0003 quitan lo que ella crea', () => {
+    const down = leer('0003_profesionales_ficha.down.sql');
+    for (const tabla of ['profesional_contactos', 'profesional_municipios']) {
+      expect(down).toMatch(new RegExp(`DROP TABLE IF EXISTS ${tabla};`));
+    }
+    expect(down).toMatch(/DROP TRIGGER IF EXISTS profesionales_invariantes/);
+    expect(down).toMatch(/DROP FUNCTION IF EXISTS profesionales_invariantes\(\)/);
+    for (const columna of ['especialidad_codigo', 'ficha_completa', 'verificado_en']) {
+      expect(down).toMatch(new RegExp(`DROP COLUMN IF EXISTS ${columna}`));
+    }
   });
 });

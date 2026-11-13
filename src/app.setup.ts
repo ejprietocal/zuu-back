@@ -71,7 +71,14 @@ export function configurarSwagger(app: INestApplication): void {
     .addTag('Cotizaciones', 'Solicitud de cotizaciones (crea también el pedido) y consulta.')
     .addTag('Favoritos y listas', 'Productos favoritos y listas de compra recurrentes del comprador.')
     .addTag('Mi tienda (vendedor)', 'Panel del aliado: resumen, productos, inventario y perfil de su tienda.')
-    .addTag('Admin', 'Panel general, usuarios, tiendas, bitácora, comisiones, liquidaciones y reportes.')
+    .addTag(
+      'Profesionales',
+      'Directorio público de profesionales del agro, ficha propia del profesional y registro de contactos.',
+    )
+    .addTag(
+      'Admin',
+      'Panel general, usuarios, fichas de profesionales, tiendas, bitácora, comisiones, liquidaciones y reportes.',
+    )
     .addTag('Salud', 'Estado del servicio.')
     .build();
 

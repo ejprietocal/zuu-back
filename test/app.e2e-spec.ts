@@ -66,7 +66,16 @@ describe.skipIf(!base)('API Zu-Agroo (e2e)', () => {
       await http.get('/api/docs').expect(200).expect('Content-Type', /html/);
       const res = await http.get('/api/docs-json').expect(200);
       expect(Object.keys(res.body.paths)).toEqual(
-        expect.arrayContaining([`${API}/auth/login`, `${API}/productos`, `${API}/pedidos/{id}/estado`]),
+        expect.arrayContaining([
+          `${API}/auth/login`,
+          `${API}/productos`,
+          `${API}/pedidos/{id}/estado`,
+          `${API}/profesionales`,
+          `${API}/profesionales/mi-perfil`,
+          `${API}/profesionales/{id}/contactos`,
+          `${API}/admin/profesionales`,
+          `${API}/admin/profesionales/{id}`,
+        ]),
       );
     });
 

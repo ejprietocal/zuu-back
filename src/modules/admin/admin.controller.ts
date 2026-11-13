@@ -22,8 +22,10 @@ import { LiquidacionDto, ReglaComisionDto, ReglaComisionEntradaDto } from '../co
 import { ReglasComisionService } from '../comisiones/reglas-comision.service.js';
 import { AliadosAdminService } from './aliados-admin.service.js';
 import {
+  CambioProfesionalAdminDto,
   CambioUsuarioDto,
   FiltroAdminAliadosDto,
+  FiltroAdminProfesionalesDto,
   FiltroOperacionesDto,
   FiltroReporteDto,
   FiltroUsuariosAdminDto,
@@ -32,12 +34,14 @@ import {
 import {
   AliadoAdminDto,
   OperacionEventoDto,
+  ProfesionalAdminDto,
   ReporteComisionesDto,
   ReporteVentasDto,
   ResumenAdminDto,
   UsuarioAdminDto,
 } from './dto/admin-respuestas.dto.js';
 import { OperacionesAdminService } from './operaciones-admin.service.js';
+import { ProfesionalesAdminService } from './profesionales-admin.service.js';
 import { ReportesAdminService } from './reportes-admin.service.js';
 import { UsuariosAdminService } from './usuarios-admin.service.js';
 
@@ -56,6 +60,7 @@ export class AdminController {
     private readonly reportes: ReportesAdminService,
     private readonly usuarios: UsuariosAdminService,
     private readonly aliados: AliadosAdminService,
+    private readonly profesionales: ProfesionalesAdminService,
     private readonly operaciones: OperacionesAdminService,
     private readonly comisiones: ComisionesService,
     private readonly reglas: ReglasComisionService,
@@ -155,6 +160,46 @@ export class AdminController {
   @ApiConflictResponse({ description: 'TRANSICION_INVALIDA: la tienda no está suspendida', type: ErrorApiDto })
   reactivarAliado(@Param('id') id: string): Promise<AliadoAdminDto> {
     return this.aliados.reactivar(id);
+  }
+
+  // ───────────── profesionales ─────────────
+
+  @Get('profesionales')
+  @ApiOperation({
+    summary: 'Listar fichas de profesionales',
+    description:
+      'Fichas cuyo usuario tiene hoy el rol `profesional`, con la ficha completa y su estado de moderación. ' +
+      'Orden: en revisión, incompletas, publicadas y desactivadas; dentro de cada grupo, la más reciente primero. Paginado (50 por defecto).',
+  })
+  @ApiRespuestaPaginada(ProfesionalAdminDto)
+  listarProfesionales(@Query() filtro: FiltroAdminProfesionalesDto): Promise<Pagina<ProfesionalAdminDto>> {
+    return this.profesionales.listar(filtro);
+  }
+
+  @Patch('profesionales/:id')
+  @ApiOperation({
+    summary: 'Verificar, desactivar o reactivar una ficha',
+    description:
+      '`verificado: true` publica la ficha en el directorio (exige ficha completa) y fija `verificadoEn`; `false` quita la ' +
+      'verificación. `activo: false` la desactiva sin borrar nada. Son independientes; al menos uno es obligatorio y un valor ' +
+      'igual al actual es válido (idempotente).',
+  })
+  @ApiParam({ name: 'id', format: 'uuid', description: 'UUID de la ficha (`id` del profesional, no `usuarioId`).' })
+  @ApiOkResponse({ type: ProfesionalAdminDto })
+  @ApiBadRequestResponse({ description: 'SIN_CAMBIOS o VALIDACION_FALLIDA', type: ErrorApiDto })
+  @ApiNotFoundResponse({
+    description: 'PROFESIONAL_NO_ENCONTRADO (no existe o su usuario ya no tiene el rol)',
+    type: ErrorApiDto,
+  })
+  @ApiConflictResponse({
+    description: 'FICHA_INCOMPLETA: se intentó verificar una ficha a la que le faltan datos',
+    type: ErrorApiDto,
+  })
+  actualizarProfesional(
+    @Param('id') id: string,
+    @Body() cambio: CambioProfesionalAdminDto,
+  ): Promise<ProfesionalAdminDto> {
+    return this.profesionales.actualizar(id, cambio);
   }
 
   // ───────────── operaciones ─────────────

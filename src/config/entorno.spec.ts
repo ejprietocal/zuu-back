@@ -53,11 +53,22 @@ describe('validarEntorno', () => {
 
     it('aporta host, puerto, usuario, clave y base cuando faltan las variables DB_*', () => {
       const e = validarEntorno({ ...sinBd, DATABASE_URL: 'postgres://zuu:p%40ss@proyecto_db:5432/zuagroo' });
-      expect(e).toMatchObject({ DB_HOST: 'proyecto_db', DB_PORT: 5432, DB_USER: 'zuu', DB_PASSWORD: 'p@ss', DB_NAME: 'zuagroo' });
+      expect(e).toMatchObject({
+        DB_HOST: 'proyecto_db',
+        DB_PORT: 5432,
+        DB_USER: 'zuu',
+        DB_PASSWORD: 'p@ss',
+        DB_NAME: 'zuagroo',
+      });
     });
 
     it('las variables DB_* tienen prioridad sobre la URL', () => {
-      const e = validarEntorno({ ...sinBd, DATABASE_URL: 'postgres://a:b@h1:5432/d1', DB_HOST: 'otro', DB_NAME: 'otra' });
+      const e = validarEntorno({
+        ...sinBd,
+        DATABASE_URL: 'postgres://a:b@h1:5432/d1',
+        DB_HOST: 'otro',
+        DB_NAME: 'otra',
+      });
       expect(e).toMatchObject({ DB_HOST: 'otro', DB_NAME: 'otra', DB_USER: 'a', DB_PASSWORD: 'b' });
     });
 
@@ -65,8 +76,26 @@ describe('validarEntorno', () => {
       expect(parsearDatabaseUrl('postgresql://u:p@host/base')?.port).toBe(5432);
       expect(parsearDatabaseUrl('mysql://u:p@host/base')).toBeUndefined();
       expect(parsearDatabaseUrl('no es una url')).toBeUndefined();
-      expect(() => validarEntorno({ ...sinBd, DATABASE_URL: 'mysql://u:p@host/base' })).toThrowError(/DATABASE_URL no es válida/);
+      expect(() => validarEntorno({ ...sinBd, DATABASE_URL: 'mysql://u:p@host/base' })).toThrowError(
+        /DATABASE_URL no es válida/,
+      );
     });
+  });
+
+  it('THROTTLE_CONTACTOS_LIMIT vale 30 por defecto y acepta un entero ≥ 1', () => {
+    expect(validarEntorno(base).THROTTLE_CONTACTOS_LIMIT).toBe(30);
+    expect(validarEntorno({ ...base, THROTTLE_CONTACTOS_LIMIT: '' }).THROTTLE_CONTACTOS_LIMIT).toBe(30);
+    expect(validarEntorno({ ...base, THROTTLE_CONTACTOS_LIMIT: '10000' }).THROTTLE_CONTACTOS_LIMIT).toBe(10000);
+    expect(validarEntorno({ ...base, THROTTLE_CONTACTOS_LIMIT: '1' }).THROTTLE_CONTACTOS_LIMIT).toBe(1);
+  });
+
+  it('rechaza THROTTLE_CONTACTOS_LIMIT=0 o no numérica y lo dice en español', () => {
+    expect(() => validarEntorno({ ...base, THROTTLE_CONTACTOS_LIMIT: '0' })).toThrowError(
+      /THROTTLE_CONTACTOS_LIMIT debe ser un entero mayor o igual a 1/,
+    );
+    expect(() => validarEntorno({ ...base, THROTTLE_CONTACTOS_LIMIT: 'abc' })).toThrowError(
+      /THROTTLE_CONTACTOS_LIMIT debe ser un entero mayor o igual a 1/,
+    );
   });
 
   it('confía en un salto de proxy por defecto solo en producción', () => {

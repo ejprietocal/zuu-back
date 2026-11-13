@@ -22,6 +22,8 @@ export interface Entorno {
   BCRYPT_ROUNDS: number;
   THROTTLE_LOGIN_LIMIT: number;
   THROTTLE_GENERAL_LIMIT: number;
+  /** Registros de contacto con profesionales (`POST /profesionales/:id/contactos`) por minuto y por IP. */
+  THROTTLE_CONTACTOS_LIMIT: number;
 }
 
 type Crudo = Record<string, unknown>;
@@ -122,6 +124,7 @@ export function validarEntorno(env: Crudo): Entorno {
     BCRYPT_ROUNDS: entero('BCRYPT_ROUNDS', 10, 4),
     THROTTLE_LOGIN_LIMIT: entero('THROTTLE_LOGIN_LIMIT', 10, 1),
     THROTTLE_GENERAL_LIMIT: entero('THROTTLE_GENERAL_LIMIT', 120, 1),
+    THROTTLE_CONTACTOS_LIMIT: entero('THROTTLE_CONTACTOS_LIMIT', 30, 1),
   };
 
   if (entorno.JWT_ACCESS_SECRET && entorno.JWT_ACCESS_SECRET === entorno.JWT_REFRESH_SECRET) {

@@ -115,6 +115,8 @@ describe.skipIf(!base)('Administración (e2e, base desechable)', () => {
       ['get', '/admin/resumen'],
       ['get', '/admin/usuarios'],
       ['patch', '/admin/usuarios/algo'],
+      ['get', '/admin/profesionales'],
+      ['patch', '/admin/profesionales/algo'],
       ['get', '/admin/aliados'],
       ['patch', '/admin/aliados/algo/aprobar'],
       ['patch', '/admin/aliados/algo/suspender'],
@@ -172,6 +174,7 @@ describe.skipIf(!base)('Administración (e2e, base desechable)', () => {
       ventasPorCategoria: Fila[];
       atencion: {
         aliadosPorAprobar: number;
+        profesionalesPorVerificar: number;
         reclamacionesAbiertas: number;
         comisionesPorLiquidar: { cantidad: number; valor: number };
         liquidacionesPorPagar: number;
@@ -290,6 +293,7 @@ describe.skipIf(!base)('Administración (e2e, base desechable)', () => {
     it('lo que requiere atención', () => {
       expect(r.atencion).toEqual({
         aliadosPorAprobar: 1,
+        profesionalesPorVerificar: 0,
         reclamacionesAbiertas: 1,
         comisionesPorLiquidar: { cantidad: 2, valor: 60_000 + 25_920 },
         liquidacionesPorPagar: 1,
@@ -422,6 +426,13 @@ describe.skipIf(!base)('Administración (e2e, base desechable)', () => {
       const profesional = await cambiar(jhon, { rol: 'profesional' }).expect(200);
       expect(profesional.body.roles).toEqual(['profesional']);
       expect(await cuenta(`SELECT count(*) AS n FROM usuarios_roles WHERE usuario_id = $1`, [jhon])).toBe(1);
+      // al asignar el rol nace su ficha vacía y sin verificar (queda huérfana al devolverlo a comprador, con los datos)
+      expect(
+        await cuenta(
+          `SELECT count(*) AS n FROM profesionales WHERE usuario_id = $1 AND NOT ficha_completa AND NOT verificado`,
+          [jhon],
+        ),
+      ).toBe(1);
       expect((await usuarios('?rol=comprador')).meta.total).toBe(2);
       const vuelta = await cambiar(jhon, { rol: 'comprador' }).expect(200);
       expect(vuelta.body.roles).toEqual(['comprador']);

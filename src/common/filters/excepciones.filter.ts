@@ -42,6 +42,11 @@ const POR_SQLSTATE: Record<string, Traduccion> = {
     status: 400,
     cuerpo: { codigo: 'PARAMETRO_INVALIDO', mensaje: 'Uno de los parámetros tiene un formato no válido.' },
   },
+  // Un byte NUL (U+0000) en un texto: PostgreSQL no lo admite. Es dato del cliente mal formado, no un fallo del servidor.
+  '22021': {
+    status: 400,
+    cuerpo: { codigo: 'PARAMETRO_INVALIDO', mensaje: 'Uno de los textos contiene caracteres no permitidos.' },
+  },
   '23505': { status: 409, cuerpo: { codigo: 'REGISTRO_DUPLICADO', mensaje: 'Ya existe un registro con esos datos.' } },
   '23503': {
     status: 409,

@@ -8,7 +8,9 @@
 --
 -- pedido_eventos es de solo-inserción (triggers que rechazan UPDATE/DELETE/TRUNCATE): se desactivan sus triggers
 -- de usuario durante el vaciado y se reactivan al terminar, todo dentro de la transacción del migrador.
--- Archivo generado por «npm run db:sql-demo».
+-- Archivo generado por «npm run db:sql-demo». Ajuste a mano en la Entrega 2A: la lista del TRUNCATE incluye
+-- profesional_contactos y profesional_municipios (tablas de la 0003 con FK a tablas de esta lista; sin ellas, TRUNCATE falla).
+-- Si se regenera, construirDown() las incluye solo (lista dinámica de tablas de negocio).
 -- =============================================================================
 
 ALTER TABLE public.pedido_eventos DISABLE TRIGGER USER;
@@ -38,6 +40,8 @@ TRUNCATE TABLE
   public.producto_precios_volumen,
   public.producto_unidades,
   public.productos,
+  public.profesional_contactos,
+  public.profesional_municipios,
   public.profesionales,
   public.registros_diarios_postura,
   public.servicios,

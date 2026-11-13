@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { DatabaseService } from '../../database/database.service.js';
 import { armarPagina, resolverPagina, type Pagina } from '../../common/utils/paginacion.js';
 import { esUuid } from '../../common/utils/texto.js';
+import { ProfesionalesRepository } from '../profesionales/profesionales.repository.js';
 import { ErroresAdmin } from './admin.errores.js';
 import { cambiaElRol, esRol, problemaDelCambio } from './domain/usuarios.js';
 import type { CambioUsuarioDto, FiltroUsuariosAdminDto } from './dto/admin.dto.js';
@@ -12,6 +13,7 @@ import { UsuariosAdminRepository } from './usuarios-admin.repository.js';
 export class UsuariosAdminService {
   constructor(
     private readonly repo: UsuariosAdminRepository,
+    private readonly fichas: ProfesionalesRepository,
     private readonly db: DatabaseService,
   ) {}
 
@@ -53,6 +55,14 @@ export class UsuariosAdminService {
       if (cambio.rol !== undefined && esRol(cambio.rol) && cambiaElRol(objetivo, cambio)) {
         await this.repo.reemplazarRol(tx, id, cambio.rol);
       }
+
+      // Ficha de profesional (Entrega 2A): quien queda con el rol `profesional` tiene ficha (vacía si es nueva; si ya la
+      // tenía no se toca) y quien lo pierde conserva la ficha pero sin verificación (E1 además exige el rol vigente).
+      const eraProfesional = objetivo.roles.includes('profesional');
+      const seraProfesional =
+        cambio.rol !== undefined && esRol(cambio.rol) ? cambio.rol === 'profesional' : eraProfesional;
+      if (seraProfesional) await this.fichas.asegurarFicha(tx, id);
+      else if (eraProfesional) await this.fichas.quitarVerificacion(tx, id);
     });
     const usuario = await this.repo.buscar(id);
     if (!usuario) throw ErroresAdmin.usuarioNoEncontrado();
