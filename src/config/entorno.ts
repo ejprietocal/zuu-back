@@ -24,6 +24,10 @@ export interface Entorno {
   THROTTLE_GENERAL_LIMIT: number;
   /** Registros de contacto con profesionales (`POST /profesionales/:id/contactos`) por minuto y por IP. */
   THROTTLE_CONTACTOS_LIMIT: number;
+  /** Solicitudes de visitantes a un establecimiento de Experiencias (`POST /experiencias/establecimientos/:slug/solicitudes`) por minuto y por IP. */
+  THROTTLE_SOLICITUDES_LIMIT: number;
+  /** Eventos de interés (vista, WhatsApp, teléfono) de Experiencias (`POST /experiencias/establecimientos/:slug/eventos`) por minuto y por IP. */
+  THROTTLE_EVENTOS_LIMIT: number;
 }
 
 type Crudo = Record<string, unknown>;
@@ -125,6 +129,8 @@ export function validarEntorno(env: Crudo): Entorno {
     THROTTLE_LOGIN_LIMIT: entero('THROTTLE_LOGIN_LIMIT', 10, 1),
     THROTTLE_GENERAL_LIMIT: entero('THROTTLE_GENERAL_LIMIT', 120, 1),
     THROTTLE_CONTACTOS_LIMIT: entero('THROTTLE_CONTACTOS_LIMIT', 30, 1),
+    THROTTLE_SOLICITUDES_LIMIT: entero('THROTTLE_SOLICITUDES_LIMIT', 5, 1),
+    THROTTLE_EVENTOS_LIMIT: entero('THROTTLE_EVENTOS_LIMIT', 60, 1),
   };
 
   if (entorno.JWT_ACCESS_SECRET && entorno.JWT_ACCESS_SECRET === entorno.JWT_REFRESH_SECRET) {

@@ -231,7 +231,7 @@ export function completarPedidosPorEstado(filas: readonly ConteoEstadoPedido[]):
   );
 }
 
-/** Siempre devuelve los cinco roles, en el orden de `ROLES`. */
+/** Siempre devuelve todos los roles (los cinco originales y `anfitrion`), en el orden de `ROLES`. */
 export function completarRoles(filas: readonly ConteoRol[]): ConteoRol[] {
   return ROLES.map((rol) => filas.find((f) => f.rol === rol) ?? { rol, total: 0, activos: 0 });
 }

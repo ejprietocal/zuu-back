@@ -175,6 +175,7 @@ describe.skipIf(!base)('Administración (e2e, base desechable)', () => {
       atencion: {
         aliadosPorAprobar: number;
         profesionalesPorVerificar: number;
+        establecimientosPorAprobar: number;
         reclamacionesAbiertas: number;
         comisionesPorLiquidar: { cantidad: number; valor: number };
         liquidacionesPorPagar: number;
@@ -286,6 +287,7 @@ describe.skipIf(!base)('Administración (e2e, base desechable)', () => {
         { rol: 'admin', total: 1, activos: 1 },
         { rol: 'transportador', total: 1, activos: 1 },
         { rol: 'profesional', total: 1, activos: 1 },
+        { rol: 'anfitrion', total: 0, activos: 0 },
       ]);
       expect(r.aliados).toEqual({ aprobados: 6, pendientes: 1, suspendidos: 0, total: 7 });
     });
@@ -294,6 +296,7 @@ describe.skipIf(!base)('Administración (e2e, base desechable)', () => {
       expect(r.atencion).toEqual({
         aliadosPorAprobar: 1,
         profesionalesPorVerificar: 0,
+        establecimientosPorAprobar: 0,
         reclamacionesAbiertas: 1,
         comisionesPorLiquidar: { cantidad: 2, valor: 60_000 + 25_920 },
         liquidacionesPorPagar: 1,

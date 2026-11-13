@@ -154,3 +154,43 @@ describe('migraciones de la Entrega 2A (profesionales)', () => {
     }
   });
 });
+
+describe('migraciones de Experiencias (0004 esquema y 0102 datos de demostración)', () => {
+  const directorio = join(import.meta.dirname, 'migrations');
+  const leer = (archivo: string): string => readFileSync(join(directorio, archivo), 'utf8');
+
+  it('la 0102 es una migración de datos de demostración (el migrador la omite con INCLUIR_DATOS_DEMO=false) y la 0004 no', () => {
+    expect(esMigracionDeDatosDemo('0102_experiencias_datos_demo.up.sql')).toBe(true);
+    expect(esMigracionDeDatosDemo('0004_experiencias.up.sql')).toBe(false);
+  });
+
+  it('la 0004 corre antes que la 0100 congelada y la 0102 después de la 0100 y la 0101', async () => {
+    const v = (await leerMigraciones(directorio, () => false)).map((m) => m.version);
+    expect(v.indexOf('0004')).toBeGreaterThan(v.indexOf('0003'));
+    expect(v.indexOf('0004')).toBeLessThan(v.indexOf('0100'));
+    expect(v.indexOf('0102')).toBeGreaterThan(v.indexOf('0101'));
+  });
+
+  it('la 0004 solo crea tablas nuevas y agrega el rol anfitrion: no toca columnas de tablas existentes', () => {
+    const up = leer('0004_experiencias.up.sql');
+    const creadas = [...up.matchAll(/^CREATE TABLE (\w+) \(/gm)].map((m) => m[1]);
+    expect(creadas).toEqual(['establecimientos', 'experiencias', 'experiencia_solicitudes', 'establecimiento_eventos']);
+    expect(up).not.toMatch(/ALTER TABLE (usuarios|aliados|municipios|profesionales|productos)\b/);
+    expect(up).toMatch(/'anfitrion'/);
+  });
+
+  it('las reversiones quitan lo que la 0004 crea y la 0102 solo borra por id', () => {
+    const down = leer('0004_experiencias.down.sql');
+    for (const tabla of ['establecimiento_eventos', 'experiencia_solicitudes', 'experiencias', 'establecimientos'])
+      expect(down).toMatch(new RegExp(`DROP TABLE IF EXISTS ${tabla};`));
+    expect(down).toMatch(/DELETE FROM roles WHERE codigo = 'anfitrion'/);
+    expect(down).toMatch(/roles_codigo_check/);
+    expect(leer('0102_experiencias_datos_demo.down.sql')).not.toMatch(/TRUNCATE/i);
+  });
+
+  it('el rol anfitrion existe en el CHECK de roles y en la lista de roles del código', async () => {
+    const { ROLES } = await import('../common/types/rol.js');
+    expect(ROLES).toContain('anfitrion');
+    expect(leer('0004_experiencias.up.sql')).toMatch(/CHECK \(codigo IN \([^)]*'anfitrion'\)\)/);
+  });
+});

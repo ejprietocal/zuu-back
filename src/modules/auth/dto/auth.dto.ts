@@ -38,18 +38,19 @@ export class RegistroDto {
   password: string;
 
   @ApiProperty({
-    enum: ['comprador', 'vendedor'],
-    description: 'Un vendedor crea además su tienda, pendiente de aprobación.',
+    enum: ['comprador', 'vendedor', 'anfitrion'],
+    description:
+      'Un vendedor crea además su tienda y un anfitrión de experiencias su establecimiento, ambos pendientes de aprobación.',
   })
-  @IsIn(['comprador', 'vendedor'], { message: 'Debe ser comprador o vendedor' })
-  rol: 'comprador' | 'vendedor';
+  @IsIn(['comprador', 'vendedor', 'anfitrion'], { message: 'Debe ser comprador, vendedor o anfitrion' })
+  rol: 'comprador' | 'vendedor' | 'anfitrion';
 
   @ApiProperty({ description: 'Municipio de la finca o de la tienda.', format: 'uuid' })
   @IsUUID('all', { message: 'Debe ser un identificador válido' })
   municipioId: string;
 
   @ApiPropertyOptional({
-    description: 'Comprador: nombre de la finca. Vendedor: nombre de la tienda.',
+    description: 'Comprador: nombre de la finca. Vendedor: nombre de la tienda. Anfitrión: nombre del establecimiento.',
     example: 'Finca El Roble',
   })
   @IsOptional()

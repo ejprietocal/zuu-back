@@ -56,7 +56,7 @@ export class AuthController {
   @ApiOperation({
     summary: 'Registrarse',
     description:
-      'Crea una cuenta de comprador o de vendedor. El vendedor recibe además una tienda en estado `pendiente` hasta que un administrador la apruebe.',
+      'Crea una cuenta de comprador, de vendedor o de anfitrión de experiencias. El vendedor recibe además una tienda y el anfitrión un establecimiento, ambos en estado `pendiente` hasta que un administrador los apruebe.',
   })
   @ApiCreatedResponse({ type: SesionDto })
   @ApiBadRequestResponse({ description: 'VALIDACION_FALLIDA o CLAVE_DEBIL', type: ErrorApiDto })

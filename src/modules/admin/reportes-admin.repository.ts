@@ -115,6 +115,16 @@ export class ReportesAdminRepository {
     return conteo;
   }
 
+  /** Experiencias: establecimientos en estado `pendiente` que el administrador puede resolver (si tienen dueño, debe estar activo). */
+  async establecimientosPorAprobar(): Promise<number> {
+    const fila = await this.db.fila<{ n: number }>(
+      `SELECT count(*) AS n
+         FROM establecimientos est LEFT JOIN usuarios u ON u.id = est.usuario_id
+        WHERE est.estado = 'pendiente' AND (est.usuario_id IS NULL OR u.activo)`,
+    );
+    return fila?.n ?? 0;
+  }
+
   /** Fichas «en revisión» que el administrador puede resolver: completas, activas, sin verificar, de usuarios activos con el rol vigente. */
   async profesionalesPorVerificar(): Promise<number> {
     const fila = await this.db.fila<{ n: number }>(

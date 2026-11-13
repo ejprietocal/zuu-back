@@ -7,6 +7,7 @@ import { DatabaseService } from '../../database/database.service.js';
 import { Errores } from '../../common/exceptions/api-error.js';
 import { AliadosRepository } from '../aliados/aliados.repository.js';
 import type { RegistroDto } from '../auth/dto/auth.dto.js';
+import { ExperienciasRepository } from '../experiencias/experiencias.repository.js';
 import type { UsuarioDto } from './dto/usuario.dto.js';
 import { UsuariosRepository } from './usuarios.repository.js';
 
@@ -21,6 +22,7 @@ export class UsuariosService implements OnModuleInit {
   constructor(
     private readonly repo: UsuariosRepository,
     private readonly aliados: AliadosRepository,
+    private readonly establecimientos: ExperienciasRepository,
     private readonly db: DatabaseService,
     config: ConfigService<Entorno, true>,
   ) {
@@ -45,7 +47,10 @@ export class UsuariosService implements OnModuleInit {
     return encontrado.usuario;
   }
 
-  /** Crea el usuario con su rol; si es vendedor, también su tienda en estado «pendiente» (todo en una transacción). */
+  /**
+   * Crea el usuario con su rol; si es vendedor, también su tienda en estado «pendiente», y si es anfitrión su establecimiento
+   * de Experiencias en estado «pendiente» (todo en una transacción).
+   */
   async registrar(dto: RegistroDto): Promise<UsuarioDto> {
     if (dto.password.length < MIN_CLAVE) throw Errores.claveDebil();
     const passwordHash = await bcrypt.hash(dto.password, this.rondas);
@@ -69,6 +74,15 @@ export class UsuariosService implements OnModuleInit {
             email,
             telefono,
             municipioId: dto.municipioId,
+          });
+        }
+        if (dto.rol === 'anfitrion') {
+          await this.establecimientos.crearBase(tx, {
+            usuarioId: id,
+            nombre: (finca ?? `Establecimiento de ${nombre}`).slice(0, 80),
+            tipo: 'finca_productiva',
+            municipioId: dto.municipioId,
+            telefono: telefono || null,
           });
         }
         const usuario = await this.repo.buscarPorId(id, tx);

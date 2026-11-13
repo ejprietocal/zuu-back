@@ -194,9 +194,9 @@ describe('completar los conteos', () => {
     expect([...ORDEN_ESTADOS_PEDIDO].sort()).toEqual([...ESTADOS_PEDIDO].sort());
   });
 
-  it('siempre devuelve los cinco roles', () => {
+  it('siempre devuelve todos los roles, en el orden de ROLES (con «anfitrion» al final)', () => {
     const filas = completarRoles([{ rol: 'vendedor', total: 7, activos: 6 }]);
-    expect(filas.map((f) => f.rol)).toEqual(['comprador', 'vendedor', 'admin', 'transportador', 'profesional']);
+    expect(filas.map((f) => f.rol)).toEqual(['comprador', 'vendedor', 'admin', 'transportador', 'profesional', 'anfitrion']);
     expect(filas.find((f) => f.rol === 'admin')).toEqual({ rol: 'admin', total: 0, activos: 0 });
   });
 });

@@ -33,6 +33,7 @@ export class ReportesAdminService {
       aliados,
       liquidacionesPorPagar,
       profesionalesPorVerificar,
+      establecimientosPorAprobar,
     ] = await Promise.all([
       this.repo.pedidosVenta(),
       this.repo.pedidosPorEstado(),
@@ -42,6 +43,7 @@ export class ReportesAdminService {
       this.repo.aliadosPorEstado(),
       this.repo.liquidacionesPorPagar(),
       this.repo.profesionalesPorVerificar(),
+      this.repo.establecimientosPorAprobar(),
     ]);
 
     const pedidosPorEstado = completarPedidosPorEstado(pedidosCrudos);
@@ -76,6 +78,7 @@ export class ReportesAdminService {
       atencion: {
         aliadosPorAprobar: aliados.pendiente,
         profesionalesPorVerificar,
+        establecimientosPorAprobar,
         reclamacionesAbiertas: pedidosPorEstado.find((p) => p.estado === 'en_reclamacion')?.cantidad ?? 0,
         comisionesPorLiquidar: sumarEstadosComision(comisionesPorEstado, ['confirmada', 'ajustada']),
         liquidacionesPorPagar,

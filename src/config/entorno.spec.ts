@@ -89,6 +89,23 @@ describe('validarEntorno', () => {
     expect(validarEntorno({ ...base, THROTTLE_CONTACTOS_LIMIT: '1' }).THROTTLE_CONTACTOS_LIMIT).toBe(1);
   });
 
+  it('THROTTLE_SOLICITUDES_LIMIT vale 5 y THROTTLE_EVENTOS_LIMIT vale 60 por defecto, y aceptan un entero ≥ 1', () => {
+    expect(validarEntorno(base).THROTTLE_SOLICITUDES_LIMIT).toBe(5);
+    expect(validarEntorno(base).THROTTLE_EVENTOS_LIMIT).toBe(60);
+    expect(validarEntorno({ ...base, THROTTLE_SOLICITUDES_LIMIT: '', THROTTLE_EVENTOS_LIMIT: '' }).THROTTLE_SOLICITUDES_LIMIT).toBe(5);
+    expect(validarEntorno({ ...base, THROTTLE_SOLICITUDES_LIMIT: '10000' }).THROTTLE_SOLICITUDES_LIMIT).toBe(10000);
+    expect(validarEntorno({ ...base, THROTTLE_EVENTOS_LIMIT: '1' }).THROTTLE_EVENTOS_LIMIT).toBe(1);
+  });
+
+  it('rechaza THROTTLE_SOLICITUDES_LIMIT y THROTTLE_EVENTOS_LIMIT inválidos y lo dice en español', () => {
+    expect(() => validarEntorno({ ...base, THROTTLE_SOLICITUDES_LIMIT: '0' })).toThrowError(
+      /THROTTLE_SOLICITUDES_LIMIT debe ser un entero mayor o igual a 1/,
+    );
+    expect(() => validarEntorno({ ...base, THROTTLE_EVENTOS_LIMIT: 'abc' })).toThrowError(
+      /THROTTLE_EVENTOS_LIMIT debe ser un entero mayor o igual a 1/,
+    );
+  });
+
   it('rechaza THROTTLE_CONTACTOS_LIMIT=0 o no numérica y lo dice en español', () => {
     expect(() => validarEntorno({ ...base, THROTTLE_CONTACTOS_LIMIT: '0' })).toThrowError(
       /THROTTLE_CONTACTOS_LIMIT debe ser un entero mayor o igual a 1/,

@@ -15,12 +15,12 @@ Requisitos: **Node.js ≥ 22.12** y **Docker**.
 ```bash
 docker compose up -d          # PostgreSQL 16 en el contenedor «zuagroo-postgres» (puerto 5433 del host)
 npm install
-npm run migration:run         # crea las tablas y carga los datos de demostración grandes (migraciones 0100 y 0101)
+npm run migration:run         # crea las tablas y carga los datos de demostración grandes (migraciones 0100, 0101 y 0102)
 npm run seed                  # opcional: restaura el juego pequeño de seeds (idempotente)
 npm run start:dev             # API en http://localhost:3000/api/v1
 ```
 
-Con `INCLUIR_DATOS_DEMO=false` las migraciones de datos de demostración (`0100` y `0101`) se omiten y quedan solo las tablas: ahí sí hace falta
+Con `INCLUIR_DATOS_DEMO=false` las migraciones de datos de demostración (`0100`, `0101` y `0102`) se omiten y quedan solo las tablas: ahí sí hace falta
 `npm run seed` para tener datos (ver [Datos de demostración](#datos-de-demostración-migraciones-0100-y-0101)).
 
 - **Swagger:** <http://localhost:3000/api/docs> (JSON en `/api/docs-json`). Inicia sesión con `POST /auth/login`, copia el
@@ -43,6 +43,8 @@ grande, p. ej., `ricardo…` tiene 26 pedidos y no 2.
 | transportador | `wilmer@demo.zuagroo.test` | Etapa 2B (sin endpoints propios todavía) |
 | profesional | `camila@demo.zuagroo.test` | Con el juego grande: ficha **publicada**, sin contactos. Con el juego pequeño no tiene ficha: se crea vacía al abrir `/profesionales/mi-perfil` |
 | profesional | `andres.felipe@…`, `esteban.salcedo@…`, `lucia.hurtado@…` (`@demo.zuagroo.test`) | Solo con el juego grande: las tres fichas quedan **en revisión** (completas, sin verificar) |
+| anfitrion | `carolina@experiencias.demo.zuagroo.test` | Solo con el juego grande: dueña de «Finca Cacaotera Santa Teresa» (publicada, 4 experiencias, solicitudes y cifras de 30 días) |
+| anfitrion | `jose.luis@…`, `daniela@…`, `marlon@…`, `valentina@…` (`@experiencias.demo.zuagroo.test`) | Solo con el juego grande: un establecimiento cada uno (publicados y en revisión) |
 
 Caso del plan para comprobar la base: el pedido **`ZA-2026-0002`** muestra venta **$2.000.000**, comisión **3 % = $60.000**, neto del aliado **$1.940.000**.
 
@@ -67,12 +69,13 @@ curl -X PATCH $B/pedidos/ZA-2026-0005/estado -H "Authorization: Bearer $TOKEN" -
 | `npm run start:dev` | API en modo desarrollo (recompila al guardar) |
 | `npm run build` / `npm run start:prod` | Compila a `dist/` / arranca lo compilado (`node dist/main`) |
 | `npm run migration:run` | Aplica las migraciones pendientes (cada una en su transacción) |
-| `npm run migration:revert` | Revierte la **última** migración aplicada (usa su `.down.sql`). Con la `0100` y la `0101` registradas exige `INCLUIR_DATOS_DEMO` distinto de `false` (si no, falla con «La migración 0101 está registrada pero no existe en el disco») y el encadenado **vacía los datos de negocio** (ver [Datos de demostración](#datos-de-demostración-migraciones-0100-y-0101)) |
+| `npm run migration:revert` | Revierte la **última** migración aplicada (usa su `.down.sql`). Con la `0100`, la `0101` y la `0102` registradas exige `INCLUIR_DATOS_DEMO` distinto de `false` (si no, falla con «La migración 0102 está registrada pero no existe en el disco») y el encadenado **vacía los datos de negocio** (ver [Datos de demostración](#datos-de-demostración-migraciones-0100-y-0101)) |
 | `npm run migration:status` | Lista migraciones aplicadas y pendientes |
 | `npm run migration:run:prod` | Igual que `migration:run`, desde `dist/` (sin `tsx`) |
 | `npm run seed` | Siembra el juego pequeño de datos de demostración (idempotente). `seed:prod` lo corre desde `dist/`; con `--si-vacia` solo siembra si no hay usuarios |
 | `npm run db:reset` | Borra el esquema, migra y siembra de nuevo (**solo desarrollo**; rechaza `NODE_ENV=production`) |
 | `npm run db:sql-demo` | Regenera la `0100`: **no usar** mientras esté congelada (una prueba guarda su huella). Para cambiar datos de demostración, una migración nueva `NNNN_*_datos_demo` |
+| `npm run db:sql-experiencias` | Regenera la `0102_experiencias_datos_demo` (up y down) desde `src/database/seeds/data/experiencias.json`, el dataset canónico de Experiencias (copia idéntica en el mock de zuu-front). Es determinístico y una prueba exige que el SQL commiteado coincida con lo que genera |
 | `npm run typecheck` | Revisa los tipos de todo el proyecto, incluidos specs y e2e (`tsc --noEmit`); la CI la corre |
 | `npm run lint` | oxlint con reglas que usan tipos |
 | `npm test` | Pruebas unitarias (Vitest): lógica pura, guardas, filtro de errores, configuración, migraciones, datos semilla |
@@ -88,6 +91,8 @@ español y código estable (los mismos que usa el mock del front): `CREDENCIALES
 `PEDIDO_VACIO`, `DIRECCION_REQUERIDA`, `CANTIDAD_INVALIDA`, `COTIZACION_NO_ENCONTRADA`, `LISTA_NO_ENCONTRADA`, `NOMBRE_REQUERIDO`,
 `NOMBRE_INVALIDO` y `MUNICIPIO_INVALIDO`. Con los profesionales: `PROFESIONAL_NO_ENCONTRADO` (404), `FICHA_INCOMPLETA` (409, con `detalles` de lo que falta),
 `CONTACTO_PROPIO` (409), `NO_RECIBE_CONSULTAS` (409), `SIN_CAMBIOS` (400, `PATCH` de administración sin ningún campo) y `DEMASIADAS_SOLICITUDES` (429).
+Con Experiencias: `ESTABLECIMIENTO_NO_ENCONTRADO`, `EXPERIENCIA_NO_ENCONTRADA` y `SOLICITUD_NO_ENCONTRADA` (404), `PERFIL_INCOMPLETO` y `PROPIETARIO_NO_VALIDO` (409, con `detalles`),
+`SIN_CAMBIOS` (400) y `DEMASIADAS_SOLICITUDES` (429, con límite propio por IP).
 Las respuestas tienen exactamente la forma de los modelos de `src/app/core/models` de **zuu-front** (camelCase).
 
 ### Implementado (conectado a PostgreSQL)
@@ -95,6 +100,7 @@ Las respuestas tienen exactamente la forma de los modelos de `src/app/core/model
 | Endpoint | Acceso |
 | --- | --- |
 | `POST /auth/login`, `POST /auth/register`, `POST /auth/refresh`, `POST /auth/recuperar` (respuesta fija, sin correo) | público (con límite de intentos) |
+| `POST /auth/register` con `rol: 'anfitrion'`: crea el usuario y, en la misma transacción, su establecimiento de Experiencias en `pendiente` (`finca` = nombre del establecimiento; sin ella, «Establecimiento de {nombre}») | público (con límite de intentos) |
 | `GET /auth/me`, `PATCH /auth/me` (`nombre` ≥ 3 letras, `telefono`, `finca`, `municipioId` existente; devuelve el usuario) | autenticado |
 | `GET /categorias`, `/departamentos`, `/municipios?departamento=` | público |
 | `GET /productos` (`q`, `categoria`, `municipio`, `departamento`, `aliado`, `ids=id1,id2`, `destacados`, `soloDisponibles`, `soloCobertura`, `distanciaMaxKm`, `orden`, `page`, `perPage`) | público |
@@ -103,6 +109,11 @@ Las respuestas tienen exactamente la forma de los modelos de `src/app/core/model
 | `GET /profesionales` (`especialidad`, `municipio` UUID, `q`): fichas publicadas (activas, verificadas y completas, con usuario activo y rol vigente), máx. 300, `Cache-Control: no-store` y `Vary: Authorization`. Sin sesión `telefono` y `email` vienen `null`; con sesión válida (cuenta activa), llenos. Solo tiene el límite global de peticiones | público (la sesión es opcional y cambia la respuesta) |
 | `GET /profesionales/mi-perfil`, `PUT /profesionales/mi-perfil` (reemplazo total: datos, servicios por id —los que no llegan se dan de baja, nunca se borran— y disponibilidad; devuelve la ficha guardada). Si el usuario tiene el rol y aún no tiene ficha, `GET` y `PUT` la crean vacía | profesional (solo la propia; el rol se comprueba en la base) |
 | `POST /profesionales/:id/contactos` `{canal}` → 204 (`telefono`, `correo` o `whatsapp`; el mismo canal del mismo usuario en una hora no se repite; 30 por minuto por IP, `THROTTLE_CONTACTOS_LIMIT`; `CONTACTO_PROPIO`, `NO_RECIBE_CONSULTAS`) | cualquier usuario con sesión |
+| `GET /experiencias/establecimientos` (`q` sin tildes, `departamentoId`, `municipioId`, `tipo`, `categoria`, `destacado`, `orden=relevancia\|precio_asc\|recientes`, `page`, `perPage` hasta **50**): solo los **publicados**; orden por relevancia = destacado, plan (premium > básico > gratis), validado y reciente | público |
+| `GET /experiencias/establecimientos/:slug`: perfil con sus experiencias **activas** (las promociones vencidas llegan `null`); un establecimiento pendiente, suspendido o inexistente es `404 ESTABLECIMIENTO_NO_ENCONTRADO` | público |
+| `POST /experiencias/establecimientos/:slug/solicitudes` → 201 sin cuerpo (nombre, teléfono, correo opcional, fecha tentativa, personas, mensaje y `aceptaDatos: true`; la experiencia debe ser activa y del establecimiento; 5 por minuto por IP, `THROTTLE_SOLICITUDES_LIMIT`) y `POST …/:slug/eventos` `{tipo: vista\|whatsapp\|telefono}` → 204 (medición anónima; 60 por minuto por IP, `THROTTLE_EVENTOS_LIMIT`) | público, **sin cuenta** |
+| `GET /anfitrion/establecimiento`, `PUT /anfitrion/establecimiento` (reemplazo total de los campos editables; nunca cambia estado, plan, validación, destacado, tienda ni dueño), `GET /anfitrion/resumen` (vistas y contactos de 30 días, solicitudes nuevas, completitud). Si el usuario tiene el rol y aún no tiene establecimiento, se crea vacío en `pendiente` (200, no 201) | anfitrion (solo el suyo; el rol se comprueba también en la base) |
+| `GET /anfitrion/experiencias`, `POST /anfitrion/experiencias` (201), `PUT`/`PATCH {activa}`/`DELETE /anfitrion/experiencias/:id` (204; una ajena es 404), `GET /anfitrion/solicitudes` (`estado`, `experienciaId`, `page`, `perPage` hasta 100), `PATCH /anfitrion/solicitudes/:id` `{estado?, notaInterna?}` | anfitrion (solo lo suyo) |
 | `POST /pedidos` (un pedido por proveedor; `SIN_STOCK`, `SIN_COBERTURA`, comisión pendiente, código `ZA-AAAA-NNNN`) | comprador |
 | `GET /pedidos` (`estado=creado,aceptado` lista separada por comas, `aliadoId` solo admin, `q`, `page`, `perPage` hasta **500**), `GET /pedidos/:id`, `/pedidos/:id/eventos`, `/pedidos/:id/pagos` | comprador (los suyos), vendedor (los de su tienda), admin (todos) |
 | `PATCH /pedidos/:id/estado` | comprador, vendedor, admin según la máquina de estados |
@@ -115,9 +126,13 @@ Las respuestas tienen exactamente la forma de los modelos de `src/app/core/model
 | `GET /mi-tienda/productos` (`q`, `categoria` UUID o slug, `activo`, `disponibilidad=disponible\|bajo\|agotado`, `page`, `perPage`), `GET /mi-tienda/productos/:idOSlug`, `POST /mi-tienda/productos` (producto + unidades + precios por volumen + inventario, en transacción), `PUT /mi-tienda/productos/:idOSlug` (reemplaza datos y unidades), `PATCH /mi-tienda/productos/:idOSlug` `{activo}`, `DELETE /mi-tienda/productos/:idOSlug` (204; `PRODUCTO_CON_PEDIDOS` si hay pedidos en curso o historial) | vendedor (solo su tienda) |
 | `GET /mi-tienda/inventario`, `PATCH /mi-tienda/inventario/:unidadId` `{cantidad, umbralBajo?}` (`actualizadoEn` solo cambia si cambia la cantidad) | vendedor (solo su tienda) |
 | `GET /mi-tienda/perfil`, `PUT /mi-tienda/perfil` (logo —ruta, URL o `data:` URL ≤ 80 000 caracteres—, descripción, contacto, horario, métodos de pago, categorías, cobertura) | vendedor (solo su tienda) |
-| `GET /admin/resumen` (incluye `atencion.profesionalesPorVerificar`), `GET /admin/reportes/ventas?desde=&hasta=` y `GET /admin/reportes/comisiones?desde=&hasta=` (meses `YYYY-MM`) | admin |
+| `GET /admin/resumen` (incluye `atencion.profesionalesPorVerificar` y `atencion.establecimientosPorAprobar`), `GET /admin/reportes/ventas?desde=&hasta=` y `GET /admin/reportes/comisiones?desde=&hasta=` (meses `YYYY-MM`) | admin |
 | `GET /admin/usuarios` (`q`, `rol`, `activo`, `page`, `perPage` hasta **500**), `PATCH /admin/usuarios/:id` `{activo?, rol?}` (un admin no puede desactivarse ni cambiarse el rol: `NO_A_SI_MISMO`; al asignar `profesional` se crea la ficha vacía y al quitarlo se conserva sin verificación) | admin |
 | `GET /admin/profesionales` (`estado`, `verificado`, `activo`, `q`, `page`, `perPage` hasta **500**), `PATCH /admin/profesionales/:id` `{verificado?, activo?}` (`FICHA_INCOMPLETA` si falta algo) | admin |
+| `GET /admin/experiencias/establecimientos` (`q`, `estado`, `tipo`, `plan`, `verificado`, `destacado`, `departamentoId`, `sinPropietario`, `page`, `perPage` hasta 100; los pendientes primero), `GET`/`PUT /admin/experiencias/establecimientos/:id`, `POST /admin/experiencias/establecimientos` (nace en `pendiente` y sin dueño) | admin |
+| `PATCH /admin/experiencias/establecimientos/:id` `{estado?: publicado\|suspendido, motivo?, verificado?, destacado?, plan?, aliadoId?, usuarioId?}` en una sola operación: publicar exige perfil completo (`PERFIL_INCOMPLETO`), suspender exige `motivo` (5 a 300), `aliadoId` una tienda aprobada, `usuarioId` un anfitrión activo y libre (`PROPIETARIO_NO_VALIDO`); `null` suelta tienda o dueño | admin |
+| `POST /admin/experiencias/establecimientos/:id/experiencias` (201), `PUT`/`DELETE /admin/experiencias/experiencias/:id` (con `destacada`), `GET /admin/experiencias/solicitudes` (`estado`, `establecimientoId`, `experienciaId`), `PATCH /admin/experiencias/solicitudes/:id` | admin |
+| `PATCH /admin/usuarios/:id` con `rol: 'anfitrion'`: crea el establecimiento vacío en `pendiente` si el usuario no tiene (no exige tienda, a diferencia de `vendedor`); quien pierde el rol conserva el establecimiento pero ya no entra al panel | admin |
 | `GET /admin/aliados` (`estado`, `q`), `PATCH /admin/aliados/:id/aprobar`, `/suspender` `{motivo}`, `/reactivar` | admin |
 | `GET /admin/operaciones` (bitácora global de `pedido_eventos`: `estado`, `aliadoId`, `actorRol`, `desde`, `hasta` días `YYYY-MM-DD`, `q`, `page`, `perPage` hasta **10 000**, para exportar a CSV) | admin |
 | `GET /admin/comisiones/config`, `PUT /admin/comisiones/config` (crea sin `id`, actualiza con `id`), `PATCH /admin/liquidaciones/:id/pagar` | admin |
@@ -154,6 +169,26 @@ Las respuestas tienen exactamente la forma de los modelos de `src/app/core/model
 - **Precio por volumen** y **comparador por costo total** (precio con descuento + transporte hasta la finca): `modules/productos/domain`.
 - **Profesionales** (`modules/profesionales`): el estado de la ficha se deriva de `activo`, `verificado` y `ficha_completa` (`incompleta` → `en_revision` → `publicada`, o `desactivada`); no se guarda. El directorio solo muestra fichas publicadas con usuario activo y rol vigente; el teléfono y el correo solo se devuelven con sesión. Un usuario = un rol (el admin lo reemplaza). `contactosMes` cuenta los contactos de los últimos 30 días corridos; no se guarda el mensaje. Un trigger de la base impide verificar una ficha incompleta. Detalle y vocabularios en [`docs/contrato-profesionales.md`](docs/contrato-profesionales.md).
 
+### Experiencias (agroturismo y turismo rural)
+
+Módulo `src/modules/experiencias` (catálogo público y panel del anfitrión) y `src/modules/admin/experiencias-admin.*` (moderación). Contrato completo,
+compartido con el front: [`docs/contrato-experiencias.md`](docs/contrato-experiencias.md); las formas de los objetos están en
+`zuu-front/src/app/core/models/experiencias.ts`.
+
+- **Rol nuevo `anfitrion`** (un usuario = un rol). Se obtiene registrándose con `rol: 'anfitrion'` o porque el admin se lo asigna; en ambos casos
+  se crea su establecimiento en `pendiente`. El panel `/anfitrion/*` comprueba el rol **en la base** además del JWT.
+- **Estados:** `pendiente` (solo lo ven su dueño y el admin) → `publicado` (en el catálogo) ⇄ `suspendido` (con motivo). Solo el admin los cambia.
+- **Completitud para publicar:** resumen, descripción (≥ 40 caracteres), teléfono o WhatsApp, condiciones (≥ 20), bioseguridad (solo fincas
+  productivas) y al menos una experiencia activa. Si falta algo, `409 PERFIL_INCOMPLETO` con `detalles` por clave.
+- **Invariante I1:** un establecimiento `publicado` nunca queda incompleto: guardar el perfil, ocultar o eliminar su última experiencia activa se
+  rechaza con el mismo `PERFIL_INCOMPLETO` y no cambia nada (para hacerlo hay que suspenderlo antes).
+- **Solicitudes sin cuenta:** el visitante deja nombre, teléfono, fecha tentativa, personas y mensaje y **autoriza el tratamiento de sus datos**
+  (`aceptaDatos: true`, obligatorio). Límite por IP (`THROTTLE_SOLICITUDES_LIMIT`, 5 por minuto). Las ven el dueño y el admin; no se envía correo.
+- **Visibilidad:** solo `publicado` está en el catálogo (el resto es 404, sin revelar que existe). Las promociones vencidas llegan `null`.
+- **Planes y destacados** son etiquetas del admin **sin cobros**: pesan en el orden del catálogo (destacado, plan, validado, reciente).
+  «Validado» significa información validada por Zu-Agroo; **no** es una certificación oficial.
+- **No hay** subida de fotos (las imágenes son URL), reservas ni pagos, envío de correos ni estadísticas avanzadas: ver [Pendientes](#pendientes-y-deuda-técnica).
+
 ## Estructura
 
 ```
@@ -175,8 +210,8 @@ zuu-back/
 │   │   ├── exceptions/         # ApiError, catálogo de errores, PendienteEtapa1Exception
 │   │   └── types/, utils/
 │   ├── database/
-│   │   ├── migrations/         # 0001_inicial, 0002_aliados_auditoria, 0003_profesionales_ficha, 0100_datos_demo, 0101_profesionales_datos_demo (.up.sql / .down.sql)  ← SQL explícito y comentado
-│   │   ├── seeds/              # seed-runner.ts + data/*.json (generados con `node tools/generar-mocks.mjs` en zuu-front; no se editan)
+│   │   ├── migrations/         # 0001_inicial, 0002_aliados_auditoria, 0003_profesionales_ficha, 0004_experiencias, 0100_datos_demo, 0101_profesionales_datos_demo, 0102_experiencias_datos_demo (.up.sql / .down.sql)  ← SQL explícito y comentado
+│   │   ├── seeds/              # seed-runner.ts + data/*.json (generados con `node tools/generar-mocks.mjs` en zuu-front; no se editan; `experiencias.json` es el dataset de Experiencias y de él sale la 0102 con `npm run db:sql-experiencias`)
 │   │   ├── cli/                # migrate.ts, seed.ts, reset.ts
 │   │   ├── migrador.ts         # runner de migraciones
 │   │   ├── pool.ts, consulta.ts, database.service.ts   # acceso a datos con `pg`
@@ -184,9 +219,10 @@ zuu-back/
 │       ├── auth/  usuarios/  catalogo/  aliados/  productos/  pedidos/  comisiones/
 │       ├── cotizaciones/  favoritos/                        # pedidos de cotización, favoritos y listas recurrentes
 │       ├── profesionales/                                   # directorio público, ficha propia y contactos (la moderación está en admin/)
+│       ├── experiencias/                                    # agroturismo: catálogo público, solicitudes de visitantes y panel del anfitrión (la moderación está en admin/)
 │       ├── mi-tienda/  admin/                               # panel del vendedor y administración (comisiones/liquidaciones: comisiones/)
 │       └── salud/
-└── test/app.e2e-spec.ts, pedidos-escritura / mi-tienda / admin / profesionales / admin-profesionales / migraciones-profesionales .e2e-spec.ts   # solo lectura / escritura (base desechable)
+└── test/app.e2e-spec.ts, pedidos-escritura / mi-tienda / admin / profesionales / admin-profesionales / migraciones-profesionales / experiencias / admin-experiencias / migraciones-experiencias .e2e-spec.ts   # solo lectura / escritura (base desechable)
 ```
 
 Cada módulo sigue `controller → service → repository (+ domain/ con lógica pura y dto/)`.
@@ -224,6 +260,16 @@ Cada módulo sigue `controller → service → repository (+ domain/ con lógica
     («Zootecnista · Nutrición animal» → título y enfoque; especialidad por palabra clave). Quien queda sin datos mínimos pierde la verificación.
 - `0101_profesionales_datos_demo` repite ese mismo relleno **después** de la `0100`, para las bases nuevas con datos de demostración
   (en ellas la `0003` corre antes que la `0100`). Es una migración de datos de demostración: `INCLUIR_DATOS_DEMO=false` la omite.
+- `0004_experiencias` (Zu-Agroo Experiencias) es **aditiva**: agrega el rol `anfitrion` (amplía el `CHECK` de `roles.codigo`, inserta el rol y sus
+  permisos `experiencias.gestionar` y `experiencias.moderar`) y cuatro tablas nuevas, sin tocar columnas de tablas existentes, así que corre antes
+  que la `0100` congelada. `establecimientos` (dueño `usuario_id` único —NULL si lo creó el admin—, `slug` estable, estado
+  `pendiente|publicado|suspendido`, `plan`, `destacado`, `verificado`, tienda `aliado_id` opcional), `experiencias` (precio de referencia, horario,
+  capacidad, `activa`, `destacada`, promoción con fecha de fin), `experiencia_solicitudes` (consultas de visitantes sin cuenta, con `acepta_datos`
+  siempre `true`) y `establecimiento_eventos` (medición anónima, solo-inserción). Los vocabularios y las coherencias (coordenadas juntas, horas juntas,
+  WhatsApp `573…`, motivo solo si está suspendido…) viven en `CHECK`; la invariante «un establecimiento publicado siempre está completo» la impone el
+  servicio. Las tablas con `updated_at` crean su trigger `*_set_updated_at` (una prueba lo exige).
+- `0102_experiencias_datos_demo` carga la demostración de Experiencias (ver [más abajo](#datos-de-demostración-migraciones-0100-y-0101)). Es una
+  migración de datos de demostración: `INCLUIR_DATOS_DEMO=false` la omite. Está **generada** (`npm run db:sql-experiencias`).
 
 ### Datos de demostración (migraciones 0100 y 0101)
 
@@ -239,21 +285,24 @@ volumen real. La `0101_profesionales_datos_demo` completa después las fichas de
 | Cotizaciones | 99 |
 | Municipios | 153 |
 | Profesionales | 8 fichas (5 publicadas y 3 en revisión: `andres.felipe@…`, `esteban.salcedo@…` y `lucia.hurtado@…`), 16 servicios y 8 municipios de atención; sin contactos ni calificaciones |
+| Experiencias | 14 establecimientos (10 publicados, 3 pendientes y 1 suspendido) en Norte de Santander, Santander, Boyacá, Quindío y Risaralda; 38 experiencias de las 10 categorías; 28 solicitudes; ~3.400 eventos de los últimos 29 días; 5 anfitriones (`carolina@experiencias.demo.zuagroo.test`…), todos con `demo1234` |
 
 - **Determinístico:** la `0100` se generó con `npm run db:sql-demo` (ver la advertencia de abajo).
 - **Convive con el seed pequeño:** `npm run seed` encima de la `0100` no cambia nada (el juego pequeño es un subconjunto del grande, con los mismos ids).
   El juego pequeño no trae profesionales: sus fichas las crea el admin al asignar el rol (o `GET /profesionales/mi-perfil`) o las pruebas e2e.
-- **Interruptor:** `INCLUIR_DATOS_DEMO=false` hace que el migrador **omita** las migraciones de datos de demostración (`0100` y `0101`; por defecto se
+- **Interruptor:** `INCLUIR_DATOS_DEMO=false` hace que el migrador **omita** las migraciones de datos de demostración (`0100`, `0101` y `0102`; por defecto se
   aplican). Debe estar así desde el primer `migrate`: si la `0100` ya quedó registrada en `schema_migrations`, quitar la variable no borra los datos.
 - **Fichas de demostración en una instancia real:** con `INCLUIR_DATOS_DEMO=true` el directorio público muestra las 5 fichas publicadas de la `0100`
   (teléfonos y correos ficticios `@demo.zuagroo.test`, visibles solo con sesión). Para ocultarlas sin borrar nada, desactívalas desde
   `/admin/profesionales` o con la sentencia SQL de `docs/despliegue-easypanel.md` (sección 10, en el repo **zuu-front**).
-- **Reversión (`migration:revert`):** revierte de una en una. Con la `0100` y la `0101` registradas el orden es **0101 → 0100 → 0003**.
+- **Reversión (`migration:revert`):** revierte de una en una. Con la `0100`, la `0101` y la `0102` registradas el orden es **0102 → 0101 → 0100 → 0004 → 0003**.
   - La `0101.down` no hace nada a propósito (solo completaba filas que ya existían).
+  - La `0102.down` borra **por id** solo lo que insertó (los 14 establecimientos de demostración, con sus experiencias, solicitudes y eventos por
+    `ON DELETE CASCADE`, y los 5 anfitriones). Los establecimientos reales no se tocan.
   - La `0100.down` hace `TRUNCATE` de **todas** las tablas de negocio, no solo de lo que cargó la migración; su lista incluye
-    `profesional_contactos` y `profesional_municipios` (sin `CASCADE`). Un revert encadenado **vacía los datos de negocio**: es solo para
+    `profesional_contactos`, `profesional_municipios` y las cuatro tablas de Experiencias de la `0004` (sin `CASCADE`; por eso un revert encadenado pasa por la `0004` después de la `0100`). Un revert encadenado **vacía los datos de negocio**: es solo para
     desarrollo, nunca en una base con datos reales. En producción el rollback es redesplegar la imagen anterior o restaurar la copia de seguridad.
-  - Con la `0100` y la `0101` en `schema_migrations`, `migration:revert` exige `INCLUIR_DATOS_DEMO` distinto de `false`: si no, el migrador no las ve
+  - Con la `0100`, la `0101` y la `0102` en `schema_migrations`, `migration:revert` exige `INCLUIR_DATOS_DEMO` distinto de `false`: si no, el migrador no las ve
     en el disco y falla con «La migración 0101 está registrada pero no existe en el disco».
 - **La `0100` está congelada** (ya corre en entornos reales). Una prueba (`src/database/migrador.spec.ts`) guarda el sha256 de `0001`, `0002` y
   `0100` (`.up.sql`). **No ejecutes `npm run db:sql-demo`** en esta etapa: regenera la `0100` y cambia su huella (la prueba fallaría). Su
@@ -292,15 +341,15 @@ crea el admin al asignar el rol o las pruebas e2e).
 
 ## Pruebas
 
-- `npm test`: **375 pruebas unitarias** en 29 archivos, sin base de datos (máquina de estados, resolución de comisión, precio por volumen, comparador, creación de
+- `npm test`: **452 pruebas unitarias** en 35 archivos, sin base de datos (máquina de estados, resolución de comisión, precio por volumen, comparador, creación de
   pedido —stock, totales, códigos—, DTO de filtros, guardas JWT/roles, filtro de errores, validación en español, entorno, migraciones y
   coherencia de los datos semilla; panel del vendedor —periodos en hora de Colombia, ventas, tramos de precio, perfil—, agregaciones de
   administración y reglas de la configuración de comisiones; **profesionales** —vocabularios y mapeo de especialidades, reglas de la ficha,
-  DTO—, huella sha256 de las migraciones congeladas y coherencia entre la `0003` y la `0101`).
-- `npm run test:e2e`: **294 pruebas** en 7 archivos, con la app completa. Ninguna toca la base de desarrollo: cada archivo crea su **base
+  DTO—, huella sha256 de las migraciones congeladas y coherencia entre la `0003` y la `0101`; **experiencias** —campos y fechas, reglas del establecimiento y de la experiencia, completitud, slug, solicitudes, mapeo, el dataset de demostración y el SQL generado de la `0102`—).
+- `npm run test:e2e`: **418 pruebas** en 10 archivos, con la app completa. Ninguna toca la base de desarrollo: cada archivo crea su **base
   desechable** (`<DB_NAME>_e2e_<etiqueta>`), la migra **sin** la `0100`, siembra el juego pequeño y la elimina al terminar, así que dan el mismo resultado
   aunque tu base local tenga los datos grandes. Solo hace falta un PostgreSQL con permiso `CREATEDB` (`docker compose up -d`).
-  Los archivos de profesionales fijan `THROTTLE_CONTACTOS_LIMIT=10000` (en `vitest.config.e2e.ts`); la prueba del `429` lo baja solo dentro de su archivo.
+  Los archivos de profesionales y de experiencias fijan `THROTTLE_CONTACTOS_LIMIT`, `THROTTLE_SOLICITUDES_LIMIT` y `THROTTLE_EVENTOS_LIMIT` en 10000 (en `vitest.config.e2e.ts`); las pruebas del `429` los bajan solo dentro de su archivo, y van al final porque el contador no se reinicia dentro del minuto.
 - `test/app.e2e-spec.ts` (42 pruebas): catálogo, auth, alcance por rol, transiciones inválidas, Swagger, inmutabilidad de eventos. Solo lee o
   provoca rechazos antes de escribir.
 - `test/pedidos-escritura.e2e-spec.ts` (34 pruebas, entra en `npm run test:e2e`): **escritura** (crear pedido → aceptar → confirmar → entregar,
@@ -320,6 +369,15 @@ crea el admin al asignar el rol o las pruebas e2e).
   destruye al terminar: una «ya desplegada» (0001, 0002 y 0100 y encima la 0003 y la 0101), una nueva con demostración y una nueva sin ella. Comprueba
   que ambos caminos dan el mismo resultado (5 publicadas, 3 en revisión, 16 servicios, 8 municipios de atención), el trigger de invariantes y la
   reversión encadenada. Es la más lenta (aplica la `0100`, de unos 4,6 MB, en dos bases; `beforeAll` con 120 s).
+  Excluye las migraciones de Experiencias (`0004` y `0102`) en todos sus escenarios, salvo la reversión encadenada, que aplica antes la `0004` (la `0100.down`
+  hace `TRUNCATE` de sus tablas).
+- `test/experiencias.e2e-spec.ts` (63 pruebas), `test/admin-experiencias.e2e-spec.ts` (48) y `test/migraciones-experiencias.e2e-spec.ts` (13): Experiencias.
+  **Público** (catálogo con relevancia, filtros, `q` sin tildes, paginación y validación; perfil con experiencias activas y promociones vencidas; solicitudes sin
+  cuenta con consentimiento; eventos; `404` para no publicados; límites `429`), **anfitrión** (rol comprobado en la base, establecimiento creado vacío una sola
+  vez aun con peticiones simultáneas, `PUT` con validación por campo y la invariante I1, CRUD de experiencias, aislamiento entre dueños, solicitudes y
+  resumen de 30 días, registro con `rol: 'anfitrion'`), **admin** (lista y filtros, crear y editar, `PATCH` de estado, validación, destacado, plan, tienda y
+  dueño con todo-o-nada, experiencias, bandeja global, cambio de rol y `establecimientosPorAprobar`) y **migraciones** (0004 y 0102 sobre una base ya
+  desplegada, nueva con demostración y nueva sin ella; idempotencia de la 0102, reversión por id y CHECK de la base).
 - Si una e2e no puede crear su base desechable se **omite con aviso** («se omiten las pruebas…»); la CI falla si aparece esa frase.
 
 ## Despliegue (Docker / Easypanel)
@@ -333,20 +391,25 @@ base está vacía**; después inicia la API.
 | `DATABASE_URL` | sí | `postgres://usuario:clave@host:5432/base` (alternativa: `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`) |
 | `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` | sí | Secretos distintos, de 32+ caracteres (`openssl rand -hex 32`). Si faltan, el contenedor se detiene con un mensaje claro |
 | `CORS_ORIGINS` | sí | Origen(es) del front, separados por coma, sin barra final (`https://app.midominio.com`) |
-| `INCLUIR_DATOS_DEMO` | no (`true`) | `false` omite las migraciones de datos de demostración, `0100` y `0101` (entorno sin datos ficticios) |
+| `INCLUIR_DATOS_DEMO` | no (`true`) | `false` omite las migraciones de datos de demostración, `0100`, `0101` y `0102` (entorno sin datos ficticios) |
 | `SEED_ON_START` | no (`false`) | Siembra el juego pequeño si la base está vacía |
 | `TRUST_PROXY` | no (`1` en producción) | Saltos de proxy confiables; con Traefik/Easypanel es `1` (si no, el límite de intentos ve la IP del proxy) |
 | `JWT_ACCESS_TTL`, `JWT_REFRESH_TTL`, `BCRYPT_ROUNDS`, `THROTTLE_LOGIN_LIMIT`, `THROTTLE_GENERAL_LIMIT` | no | Ver `.env.example` |
 | `THROTTLE_CONTACTOS_LIMIT` | no (`30`) | Peticiones por minuto y por IP al registro de contactos de profesionales (`POST /profesionales/:id/contactos`); entero ≥ 1. El directorio solo tiene el límite global |
+| `THROTTLE_SOLICITUDES_LIMIT`, `THROTTLE_EVENTOS_LIMIT` | no (`5`, `60`) | Peticiones por minuto y por IP a las solicitudes de visitantes (`POST /experiencias/establecimientos/:slug/solicitudes`) y a los eventos de interés (`…/eventos`) de Experiencias; enteros ≥ 1 |
 
 ```bash
 docker build -t zuu-back .
 docker run -p 3000:3000 -e DATABASE_URL=postgres://… -e JWT_ACCESS_SECRET=… -e JWT_REFRESH_SECRET=… -e CORS_ORIGINS=http://localhost:4200 zuu-back
 ```
 
-Verificado con la imagen y un PostgreSQL limpio: aplica `0001`, `0002`, `0003`, `0100` y `0101`; con `INCLUIR_DATOS_DEMO=false` solo `0001`, `0002` y `0003` (y con
+Verificado con la imagen y un PostgreSQL limpio: aplica `0001` a `0004`, `0100`, `0101` y `0102`; con `INCLUIR_DATOS_DEMO=false` solo `0001` a `0004` (y con
 `SEED_ON_START=true` carga el juego pequeño); al reiniciar responde «No hay migraciones pendientes» y no vuelve a sembrar; sin secretos termina con código 1.
 En un despliegue que ya tenía la `0100`, el arranque aplica solo la `0003` y la `0101`.
+
+**Actualizar un despliegue existente a Experiencias:** primero la API (migra sola: `0004` y, si la base ya tenía datos de demostración, `0102`) y después el
+front. Es aditiva: el front anterior no usa lo nuevo y el back nuevo no rompe nada de lo anterior. Los anfitriones de demostración usan `demo1234`:
+con datos reales, desactívalos (`UPDATE usuarios SET activo = false WHERE email LIKE '%@experiencias.demo.zuagroo.test'`) o despliega con `INCLUIR_DATOS_DEMO=false`.
 
 **Actualizar un despliegue existente a la Entrega 2A:** primero la API (migra sola: `0003` y, si la base ya tenía datos de demostración, `0101`) y después
 el front; copia de seguridad antes y comprobación con `curl`. Las migraciones son aditivas: el back anterior funciona sobre el esquema nuevo, así que el
@@ -388,6 +451,12 @@ solo corre en `push` y *pull request* hacia `main`: para verla, abre un PR (pued
   con el límite global y el de contactos; el directorio no tiene límite propio); una ficha verificada que se edita sigue publicada hasta que el
   admin le quite la verificación; sin compresión de respuestas (el directorio puede pesar ≈ 750 KB con 300 fichas: activa gzip en el proxy);
   tampoco hay motivo de desactivación ni notificaciones.
+- **Experiencias**: las fotos son URL (no hay subida de archivos ni almacenamiento); no se envían correos (las solicitudes solo se ven en el panel del
+  anfitrión y del admin); no hay reservas, calendario, disponibilidad ni pagos (etapa 3 de la propuesta) ni cobro de membresías (`plan` y `destacado`
+  son etiquetas); las estadísticas son contadores de 30 días (sin series ni por experiencia); las solicitudes de visitantes guardan datos personales
+  con su autorización pero aún no hay política de tratamiento de datos ni plazo de retención; los eventos (vista, WhatsApp, teléfono) se pueden inflar
+  (límite por IP, sin detección de bots); el catálogo no ordena por distancia ni tiene facetas con conteos; el perfil público no está en el `sitemap.xml`
+  (lo arma el front); quitar el rol a un anfitrión no desvincula su establecimiento (el admin lo suelta con `usuarioId: null`).
 - **Paginación de listados «completos»:** `GET /pedidos`, `/comisiones` y `/admin/usuarios` aceptan hasta 500 por página y `/admin/operaciones` hasta
   10 000 (`@PorPaginaMax`), porque el front los carga de una vez; el tope general es 100. Con mucho más volumen hay que paginar de verdad en el front.
 - **Mi tienda / admin**: `visitas.periodo` del resumen es una estimación (promedio diario × días del periodo) porque solo se guarda el total
@@ -423,3 +492,7 @@ solo corre en `push` y *pull request* hacia `main`: para verla, abre un PR (pued
 - **`npm test` falla en «0001, 0002 y 0100 están congeladas»:** alguien editó esas migraciones o ejecutó `npm run db:sql-demo`, que regenera la `0100`.
   Restáurala con `git checkout -- src/database/migrations/0100_datos_demo.up.sql`.
 - **`429` al pulsar «Llamar» o «WhatsApp» en el directorio:** límite `THROTTLE_CONTACTOS_LIMIT` por IP; si pasa con pocos usuarios, `TRUST_PROXY` no está en `1`.
+- **`429` al enviar una solicitud o abrir un perfil de Experiencias:** límites `THROTTLE_SOLICITUDES_LIMIT` (5 por minuto) y `THROTTLE_EVENTOS_LIMIT` (60)
+  por IP; si pasa con pocas personas, `TRUST_PROXY` no está en `1` (todas llegan con la IP del proxy).
+- **`409 PERFIL_INCOMPLETO` al guardar o publicar un establecimiento:** `detalles` dice qué falta (resumen, descripción, contacto, condiciones, bioseguridad o
+  una experiencia activa). Un establecimiento publicado no puede quedar incompleto: suspéndelo antes (solo el admin) o completa el dato.

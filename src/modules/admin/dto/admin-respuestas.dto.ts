@@ -102,6 +102,8 @@ export class ResumenAdminAtencionDto {
   aliadosPorAprobar: number;
   /** Fichas de profesionales «en revisión»: completas, activas, sin verificar, de usuarios activos con el rol vigente. */
   profesionalesPorVerificar: number;
+  /** Experiencias: establecimientos «pendientes» de aprobación (si tienen dueño, debe estar activo). */
+  establecimientosPorAprobar: number;
   reclamacionesAbiertas: number;
   comisionesPorLiquidar: CantidadValorDto;
   liquidacionesPorPagar: number;

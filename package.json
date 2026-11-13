@@ -23,6 +23,7 @@
     "seed": "tsx src/database/cli/seed.ts",
     "db:reset": "tsx src/database/cli/reset.ts",
     "db:sql-demo": "tsx src/database/cli/generar-sql-demo.ts",
+    "db:sql-experiencias": "tsx src/database/cli/generar-sql-experiencias.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit --incremental false",
     "lint": "oxlint --type-aware src/ test/",
     "test": "vitest run",

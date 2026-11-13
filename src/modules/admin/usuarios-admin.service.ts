@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { DatabaseService } from '../../database/database.service.js';
 import { armarPagina, resolverPagina, type Pagina } from '../../common/utils/paginacion.js';
 import { esUuid } from '../../common/utils/texto.js';
+import { ExperienciasRepository } from '../experiencias/experiencias.repository.js';
 import { ProfesionalesRepository } from '../profesionales/profesionales.repository.js';
 import { ErroresAdmin } from './admin.errores.js';
 import { cambiaElRol, esRol, problemaDelCambio } from './domain/usuarios.js';
@@ -14,6 +15,7 @@ export class UsuariosAdminService {
   constructor(
     private readonly repo: UsuariosAdminRepository,
     private readonly fichas: ProfesionalesRepository,
+    private readonly establecimientos: ExperienciasRepository,
     private readonly db: DatabaseService,
   ) {}
 
@@ -63,6 +65,11 @@ export class UsuariosAdminService {
         cambio.rol !== undefined && esRol(cambio.rol) ? cambio.rol === 'profesional' : eraProfesional;
       if (seraProfesional) await this.fichas.asegurarFicha(tx, id);
       else if (eraProfesional) await this.fichas.quitarVerificacion(tx, id);
+
+      // Experiencias: quien queda con el rol `anfitrion` tiene establecimiento (vacío y en revisión si es nuevo; si ya lo
+      // tenía no se toca). Quien pierde el rol conserva su establecimiento, pero deja de poder administrarlo.
+      const seraAnfitrion = cambio.rol !== undefined && esRol(cambio.rol) ? cambio.rol === 'anfitrion' : objetivo.roles.includes('anfitrion');
+      if (seraAnfitrion) await this.establecimientos.asegurarParaUsuario(tx, id);
     });
     const usuario = await this.repo.buscar(id);
     if (!usuario) throw ErroresAdmin.usuarioNoEncontrado();
