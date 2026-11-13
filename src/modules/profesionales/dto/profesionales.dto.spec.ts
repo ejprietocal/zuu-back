@@ -142,6 +142,31 @@ describe('CambiosPerfilDto', () => {
     });
     expect(Object.keys(detalles ?? {}).sort()).toEqual(['descripcion', 'servicios', 'titulo']);
   });
+
+  describe('foto', () => {
+    it('es opcional: ausente queda `undefined` (no cambia la foto) y null o texto pasan tal cual (el dominio la valida)', async () => {
+      const ausente = await pasar(CambiosPerfilDto, valido());
+      expect(ausente.detalles).toBeUndefined();
+      expect(ausente.valor?.foto).toBeUndefined();
+
+      const nula = await pasar(CambiosPerfilDto, { ...valido(), foto: null });
+      expect(nula.detalles).toBeUndefined();
+      expect(nula.valor?.foto).toBeNull();
+
+      const url = await pasar(CambiosPerfilDto, { ...valido(), foto: 'https://fotos.ejemplo.co/camila.jpg' });
+      expect(url.detalles).toBeUndefined();
+      expect(url.valor?.foto).toBe('https://fotos.ejemplo.co/camila.jpg');
+    });
+
+    it('exige texto y pone tope de tamaño, con el mensaje del contrato en detalles.foto', async () => {
+      const MENSAJE = 'Debe ser un enlace http o https de hasta 500 caracteres';
+      expect((await pasar(CambiosPerfilDto, { ...valido(), foto: 123 })).detalles).toEqual({ foto: MENSAJE });
+      expect((await pasar(CambiosPerfilDto, { ...valido(), foto: { url: 'x' } })).detalles).toEqual({ foto: MENSAJE });
+      expect((await pasar(CambiosPerfilDto, { ...valido(), foto: 'a'.repeat(2001) })).detalles).toEqual({
+        foto: MENSAJE,
+      });
+    });
+  });
 });
 
 describe('FiltroProfesionalesDto', () => {

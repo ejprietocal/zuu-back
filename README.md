@@ -77,6 +77,7 @@ curl -X PATCH $B/pedidos/ZA-2026-0005/estado -H "Authorization: Bearer $TOKEN" -
 | `npm run db:sql-demo` | Regenera la `0100`: **no usar** mientras esté congelada (una prueba guarda su huella). Para cambiar datos de demostración, una migración nueva `NNNN_*_datos_demo` |
 | `npm run db:sql-experiencias` | Regenera la `0102_experiencias_datos_demo` (up y down) desde `src/database/seeds/data/experiencias.json`, el dataset canónico de Experiencias (copia idéntica en el mock de zuu-front). Es determinístico y una prueba exige que el SQL commiteado coincida con lo que genera |
 | `npm run db:sql-membresias` | Regenera la `0104_membresias_datos_demo` (up y down) desde `src/database/seeds/data/membresias.json`, el dataset canónico de Membresías (copia idéntica en el mock de zuu-front). Determinístico: una prueba exige que los archivos estén al día con el JSON. Las fechas son relativas a hoy y se resuelven al migrar |
+| `npm run db:sql-fotos` | Regenera la `0106_fotos_datos_demo` (up y down) desde `src/database/seeds/data/fotos-demo.json` (copia idéntica en el mock de zuu-front): pone ENLACES a fotos libres de Wikimedia Commons en productos, establecimientos, experiencias y profesionales de la demostración. Determinístico (una prueba exige que los archivos estén al día con el JSON) y sin descargar nada; créditos en `docs/creditos-fotos.md` |
 | `npm run typecheck` | Revisa los tipos de todo el proyecto, incluidos specs y e2e (`tsc --noEmit`); la CI la corre |
 | `npm run lint` | oxlint con reglas que usan tipos |
 | `npm test` | Pruebas unitarias (Vitest): lógica pura, guardas, filtro de errores, configuración, migraciones, datos semilla |
@@ -107,8 +108,8 @@ Las respuestas tienen exactamente la forma de los modelos de `src/app/core/model
 | `GET /productos` (`q`, `categoria`, `municipio`, `departamento`, `aliado`, `ids=id1,id2`, `destacados`, `soloDisponibles`, `soloCobertura`, `distanciaMaxKm`, `orden`, `page`, `perPage`) | público |
 | `GET /productos/:idOSlug?municipio=` (con `municipio` añade `distanciaKm`, `cubreMunicipio`, `costoEnvioEstimado`), `GET /productos/:idOSlug/comparar?municipio=&cantidad=&unidad=`, `GET /productos/:idOSlug/relacionados?limite=4` | público |
 | `GET /aliados`, `GET /aliados/:idOSlug`, `/aliados/:idOSlug/productos`, `/aliados/:idOSlug/calificaciones` | público (una tienda pendiente solo la ve su dueño o el admin) |
-| `GET /profesionales` (`especialidad`, `municipio` UUID, `q`): fichas publicadas (activas, verificadas y completas, con usuario activo y rol vigente), máx. 300, `Cache-Control: no-store` y `Vary: Authorization`. Sin sesión `telefono` y `email` vienen `null`; con sesión válida (cuenta activa), llenos. Solo tiene el límite global de peticiones | público (la sesión es opcional y cambia la respuesta) |
-| `GET /profesionales/mi-perfil`, `PUT /profesionales/mi-perfil` (reemplazo total: datos, servicios por id —los que no llegan se dan de baja, nunca se borran— y disponibilidad; devuelve la ficha guardada). Si el usuario tiene el rol y aún no tiene ficha, `GET` y `PUT` la crean vacía | profesional (solo la propia; el rol se comprueba en la base) |
+| `GET /profesionales` (`especialidad`, `municipio` UUID, `q`): fichas publicadas (activas, verificadas y completas, con usuario activo y rol vigente), máx. 300, `Cache-Control: no-store` y `Vary: Authorization`. Sin sesión `telefono` y `email` vienen `null`; con sesión válida (cuenta activa), llenos. Cada ficha trae `foto` (enlace a la foto de perfil, `null` si no tiene). Solo tiene el límite global de peticiones | público (la sesión es opcional y cambia la respuesta) |
+| `GET /profesionales/mi-perfil`, `PUT /profesionales/mi-perfil` (reemplazo total: datos, servicios por id —los que no llegan se dan de baja, nunca se borran— y disponibilidad; devuelve la ficha guardada). La `foto` de perfil es un enlace http/https de hasta 500 caracteres: si la clave no viaja no cambia, `null` o vacía la quita. Si el usuario tiene el rol y aún no tiene ficha, `GET` y `PUT` la crean vacía | profesional (solo la propia; el rol se comprueba en la base) |
 | `POST /profesionales/:id/contactos` `{canal}` → 204 (`telefono`, `correo` o `whatsapp`; el mismo canal del mismo usuario en una hora no se repite; 30 por minuto por IP, `THROTTLE_CONTACTOS_LIMIT`; `CONTACTO_PROPIO`, `NO_RECIBE_CONSULTAS`) | cualquier usuario con sesión |
 | `GET /experiencias/establecimientos` (`q` sin tildes, `departamentoId`, `municipioId`, `tipo`, `categoria`, `destacado`, `orden=relevancia\|precio_asc\|recientes`, `page`, `perPage` hasta **50**): solo los **publicados**; orden por relevancia = destacado, plan (premium > básico > gratis), validado y reciente | público |
 | `GET /experiencias/establecimientos/:slug`: perfil con sus experiencias **activas** (las promociones vencidas llegan `null`); un establecimiento pendiente, suspendido o inexistente es `404 ESTABLECIMIENTO_NO_ENCONTRADO` | público |
@@ -272,7 +273,7 @@ zuu-back/
 │   │   ├── exceptions/         # ApiError, catálogo de errores, PendienteEtapa1Exception
 │   │   └── types/, utils/
 │   ├── database/
-│   │   ├── migrations/         # 0001_inicial, 0002_aliados_auditoria, 0003_profesionales_ficha, 0004_experiencias, 0005_membresias, 0100_datos_demo, 0101_profesionales_datos_demo, 0102_experiencias_datos_demo, 0103_retirar_comisiones, 0104_membresias_datos_demo, 0105_experiencias_sin_plan (.up.sql / .down.sql)  ← SQL explícito y comentado
+│   │   ├── migrations/         # 0001_inicial, 0002_aliados_auditoria, 0003_profesionales_ficha, 0004_experiencias, 0005_membresias, 0006_profesionales_foto, 0100_datos_demo, 0101_profesionales_datos_demo, 0102_experiencias_datos_demo, 0103_retirar_comisiones, 0104_membresias_datos_demo, 0105_experiencias_sin_plan, 0106_fotos_datos_demo (.up.sql / .down.sql)  ← SQL explícito y comentado
 │   │   ├── seeds/              # seed-runner.ts + data/*.json (generados con `node tools/generar-mocks.mjs` en zuu-front; no se editan; `experiencias.json` es el dataset de Experiencias y de él sale la 0102 con `npm run db:sql-experiencias`)
 │   │   ├── cli/                # migrate.ts, seed.ts, reset.ts
 │   │   ├── migrador.ts         # runner de migraciones
@@ -285,7 +286,7 @@ zuu-back/
 │       ├── experiencias/                                    # agroturismo: catálogo público, solicitudes de visitantes y panel del anfitrión (la moderación está en admin/)
 │       ├── mi-tienda/  admin/                               # panel del vendedor y administración
 │       └── salud/
-└── test/app.e2e-spec.ts, pedidos-escritura / mi-tienda / admin / profesionales / admin-profesionales / migraciones-profesionales / experiencias / admin-experiencias / migraciones-experiencias / migraciones-comisiones .e2e-spec.ts   # solo lectura / escritura (base desechable)
+└── test/app.e2e-spec.ts, pedidos-escritura / mi-tienda / admin / profesionales / admin-profesionales / migraciones-profesionales / migraciones-profesionales-foto / experiencias / admin-experiencias / migraciones-experiencias / migraciones-comisiones .e2e-spec.ts   # solo lectura / escritura (base desechable)
 ```
 
 Cada módulo sigue `controller → service → repository (+ domain/ con lógica pura y dto/)`.
@@ -321,6 +322,9 @@ Cada módulo sigue `controller → service → repository (+ domain/ con lógica
     (SQLSTATE `23514`). Se usa un trigger y no un `CHECK` porque la `0100` inserta fichas verificadas sin los campos nuevos y un `CHECK` la rompería.
   - **Relleno**: las fichas que ya existían (las 8 de la `0100` en una base ya desplegada) se completan a partir de su texto histórico
     («Zootecnista · Nutrición animal» → título y enfoque; especialidad por palabra clave). Quien queda sin datos mínimos pierde la verificación.
+- `0006_profesionales_foto` agrega `profesionales.foto` (texto, NULL, enlace http/https de hasta 500 caracteres con `CHECK profesionales_foto_check`): la
+  foto de perfil del profesional, por enlace (sin subida de archivos). Es **aditiva** y corre antes que la `0100`; las fichas existentes quedan sin
+  foto. No cuenta para la completitud de la ficha. Reversión: quita la columna y su `CHECK`.
 - `0101_profesionales_datos_demo` repite ese mismo relleno **después** de la `0100`, para las bases nuevas con datos de demostración
   (en ellas la `0003` corre antes que la `0100`). Es una migración de datos de demostración: `INCLUIR_DATOS_DEMO=false` la omite.
 - `0004_experiencias` (Zu-Agroo Experiencias) es **aditiva**: agrega el rol `anfitrion` (amplía el `CHECK` de `roles.codigo`, inserta el rol y sus
@@ -339,6 +343,12 @@ Cada módulo sigue `controller → service → repository (+ domain/ con lógica
 - `0104_membresias_datos_demo` carga la demostración de Membresías (planes, membresías con su vigencia y pagos). Es una migración de datos de demostración
   (`INCLUIR_DATOS_DEMO=false` la omite), **generada** (`npm run db:sql-membresias`) y robusta: busca el plan por código, omite a los usuarios que no existan,
   ignora conflictos y no toca la configuración. Su `.down` borra por id y deja los planes y membresías que haya creado el admin.
+- `0106_fotos_datos_demo` pone **fotos de demostración por enlace** para ver el catálogo «lleno»: `productos.imagen` por nombre (y, si no hay, la de su categoría),
+  `establecimientos` y `experiencias` (`imagen` y `galeria`, máx. 3 y 2 fotos para respetar los límites de los planes) y `profesionales.foto` por correo (retratos de
+  relleno; la columna la crea la `0006`). Son solo enlaces a fotos libres de Wikimedia Commons (CC0, dominio público, CC BY y, cuando no había alternativa, CC BY-SA):
+  no se descarga ni se guarda ningún archivo, y los créditos están en [`docs/creditos-fotos.md`](docs/creditos-fotos.md). Es una migración de datos de demostración
+  (`INCLUIR_DATOS_DEMO=false` la omite), **generada** (`npm run db:sql-fotos`) y no pisa nada: cada `UPDATE` solo toca filas sin foto. Su `.down` deja sin foto
+  únicamente las filas cuyo valor sigue siendo uno de esos enlaces.
 
 ### Datos de demostración (migraciones 0100 y 0101)
 

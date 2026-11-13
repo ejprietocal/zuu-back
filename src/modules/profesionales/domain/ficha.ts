@@ -11,6 +11,7 @@ import {
   type UnidadServicio,
 } from '../../../common/types/dominio.js';
 import { esUuid } from '../../../common/utils/texto.js';
+import { esUrlWeb } from '../../../common/utils/url.js';
 import { ordenarDias, ordenarModalidades } from './vocabularios.js';
 
 /*
@@ -36,6 +37,9 @@ export const SERVICIO_NOMBRE_MIN = 2;
 export const SERVICIO_NOMBRE_MAX = 60;
 export const SERVICIO_DESCRIPCION_MAX = 160;
 export const PRECIO_SERVICIO_MAX = 50_000_000;
+export const FOTO_MAX = 500;
+/** Mensaje de `detalles.foto` (también lo usa el tope de tamaño del DTO). */
+export const MENSAJE_FOTO = 'Debe ser un enlace http o https de hasta 500 caracteres';
 
 export const HORA_VALIDA = /^([01]\d|2[0-3]):[0-5]\d$/;
 const TELEFONO_VALIDO = /^\+?[\d\s()-]{7,20}$/;
@@ -59,6 +63,11 @@ export interface DisponibilidadEntrada {
 
 /** Cuerpo del PUT de la ficha ya parseado (`CambiosPerfilDto` lo cumple estructuralmente). */
 export interface FichaEntrada {
+  /**
+   * Enlace a la foto de perfil. Ausente (`undefined`) = no cambia la que ya tiene; `null` o vacío = la quita; texto = la
+   * reemplaza (debe ser http/https de hasta 500 caracteres).
+   */
+  foto?: string | null;
   titulo: string;
   especialidad: Especialidad;
   enfoques: string[];
@@ -88,6 +97,10 @@ const sinRepetidos = (valores: readonly string[], llave: (v: string) => string =
   });
 };
 
+/** Foto recortada y sin bytes NUL; vacía o `null` → `null` (sin foto). */
+const fotoLimpia = (foto: string | null): string | null =>
+  (typeof foto === 'string' ? foto.replaceAll(NUL, '').trim() : '') || null;
+
 /**
  * Deja el cuerpo en su forma canónica antes de validarlo y guardarlo: textos recortados; enfoques sin vacíos ni repetidos
  * (sin distinguir mayúsculas); ids de municipios y de servicios en minúsculas y sin repetir municipios; días y modalidades
@@ -98,6 +111,7 @@ export function normalizarFicha(f: FichaEntrada): FichaEntrada {
   const municipioId = f.municipioId.trim().toLowerCase();
   const atencion = sinRepetidos(f.municipiosAtencionIds.map((id) => id.trim().toLowerCase()).filter(Boolean));
   return {
+    ...(f.foto === undefined ? {} : { foto: fotoLimpia(f.foto) }),
     titulo: f.titulo.trim(),
     especialidad: f.especialidad,
     enfoques: sinRepetidos(f.enfoques.map((e) => e.trim()).filter(Boolean), clave),
@@ -155,6 +169,9 @@ export function validarFicha(f: FichaEntrada): Record<string, string> {
   else if (f.titulo.length > TITULO_MAX) e['titulo'] = `Máximo ${TITULO_MAX} caracteres`;
 
   if (!(ESPECIALIDADES as readonly string[]).includes(f.especialidad)) e['especialidad'] = 'Elige una especialidad';
+
+  // La foto es opcional: solo se valida si llegó y no está vacía (la ficha completa NO la exige).
+  if (f.foto && !esUrlWeb(f.foto, FOTO_MAX)) e['foto'] = MENSAJE_FOTO;
 
   if (f.enfoques.length > ENFOQUES_MAX) e['enfoques'] = `Máximo ${ENFOQUES_MAX} áreas`;
   f.enfoques.forEach((enfoque, i) => {

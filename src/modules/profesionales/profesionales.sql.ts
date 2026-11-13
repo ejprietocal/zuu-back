@@ -30,7 +30,7 @@ export const SQL_NOMBRE_ESPECIALIDAD = `(CASE p.especialidad_codigo ${ESPECIALID
 
 /** Columnas comunes a todas las lecturas de ficha (sin teléfono ni correo: cada consulta decide si los incluye). */
 export const COLUMNAS_FICHA = `
-  p.id, p.usuario_id, u.nombre, p.titulo, p.especialidad_codigo AS especialidad, p.enfoques, p.descripcion,
+  p.id, p.usuario_id, u.nombre, p.foto, p.titulo, p.especialidad_codigo AS especialidad, p.enfoques, p.descripcion,
   p.experiencia_anios, p.municipio_id, m.nombre AS municipio_nombre, d.nombre AS departamento_nombre,
   p.calificacion, p.num_calificaciones, p.tarifa_consulta, p.verificado, p.activo, p.ficha_completa, p.verificado_en,
   u.activo AS usuario_activo, p.dias_atencion, to_char(p.hora_inicio, 'HH24:MI') AS hora_inicio,

@@ -30,6 +30,27 @@ Los UUID de los ejemplos son **inventados** (`00000000-0000-4000-8000-0000000000
 
 ---
 
+## Adenda v1.2 · Foto de perfil (`foto`)
+
+Rama `fotos` · Migración `0006_profesionales_foto` · Solo agrega una clave opcional; no cambia ninguna regla de la ficha.
+
+- **Qué es:** `foto` es el **enlace** (URL `http` o `https`, hasta 500 caracteres) a la foto de perfil del profesional. Como en productos y Experiencias, las fotos van por enlace: no hay subida de archivos. Si no hay foto, el front muestra las iniciales.
+- **Dónde viaja** (la clave **siempre** viaja, con `null` cuando no hay foto; no usar `sinNulos()`):
+  - E1 `GET /profesionales` → `Profesional.foto: string | null` (público, igual con y sin sesión: no es un dato de contacto).
+  - E2 `GET /profesionales/mi-perfil` y E3 `PUT /profesionales/mi-perfil` → `PerfilProfesional.foto: string | null`.
+  - E5 `GET /admin/profesionales` y E6 `PATCH /admin/profesionales/:id` → `ProfesionalAdmin.foto: string | null`.
+- **Cómo se edita (E3):** el cuerpo del `PUT` admite `foto?: string | null` (`CambiosPerfilProfesional.foto`). Es el único campo del `PUT` que **puede faltar**:
+  - clave **ausente** → no cambia la foto que ya tiene (compatibilidad con clientes anteriores a esta adenda);
+  - `null` o texto vacío (o solo espacios) → la quita;
+  - texto → se recorta (`trim`), se quitan los bytes NUL y se valida; si es válido reemplaza la foto.
+- **Validación:** dos capas, como el resto. El `ValidationPipe` exige texto y pone un tope de 2.000 caracteres (protege al servidor); el dominio (`validarFicha`) exige `http://` o `https://` con host, sin espacios y de hasta 500 caracteres. Cualquier fallo es `400 VALIDACION_FALLIDA` con `detalles.foto = "Debe ser un enlace http o https de hasta 500 caracteres"`; no cambia nada (el `PUT` es atómico).
+- **No afecta la completitud ni el estado:** la foto es opcional, no cuenta para `ficha_completa` ni para `faltantesDeFicha`, y el trigger `profesionales_invariantes` no la mira.
+- **Base de datos:** `profesionales.foto text NULL` con `CHECK (foto IS NULL OR (foto ~ '^https?://' AND char_length(foto) <= 500))` (`profesionales_foto_check`, SQLSTATE `23514`). La `0006` es aditiva y corre **antes** que la `0100` congelada en una base nueva; las fichas de demostración quedan con `foto` NULL (las fotos de demostración las carga una migración de datos posterior). Reversión: `0006_profesionales_foto.down.sql` quita la columna y su `CHECK`.
+- **Front:** el mismo nombre de campo, `foto`, en `core/models/profesionales.ts` (`foto: string | null` en las respuestas; `foto?: string | null` en el cuerpo del `PUT`) y en el mock (paridad obligatoria, §12).
+
+
+---
+
 ## 1. Resumen de endpoints
 
 | # | Método y ruta | Quién entra | Éxito | Estado |
@@ -99,7 +120,7 @@ Criterio: la pantalla `features/profesionales/directorio/directorio.ts` calcula 
 | Contadores | `number` entero ≥ 0 | `count(*)` llega como `number` (parser `int8`) |
 | Arreglos | Siempre arreglo (`[]`), **nunca `null`** | `enfoques`, `servicios`, `municipiosAtencion`, `municipiosAtencionIds`, `dias`, `modalidades` |
 | Booleanos | `true`/`false`, nunca `null` | |
-| Nulos | Solo donde este documento los declara (`telefono`/`email` sin sesión, `especialidad` en ficha incompleta, `verificadoEn`) | La clave **siempre viaja** con valor `null`. **No usar `sinNulos()`** en estos DTO (esa utilidad quita las claves nulas) |
+| Nulos | Solo donde este documento los declara (`telefono`/`email` sin sesión, `especialidad` en ficha incompleta, `verificadoEn`, `foto` sin foto: ver la adenda v1.2) | La clave **siempre viaja** con valor `null`. **No usar `sinNulos()`** en estos DTO (esa utilidad quita las claves nulas) |
 | Textos | Recortados (`trim`), sin cambiar mayúsculas | La API no escapa HTML; Angular escapa al pintar |
 | Claves | camelCase | Los objetos anidados (`disponibilidad`, `servicios[]`, `contactosPorCanal`) se arman a mano o con `json_build_object` ya en camelCase: `camelizar()` solo convierte el primer nivel |
 

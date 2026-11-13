@@ -23,6 +23,7 @@ interface FichaAdmin {
   id: string;
   usuarioId: string;
   nombre: string;
+  foto: string | null;
   titulo: string;
   especialidad: string | null;
   servicios: unknown[];
@@ -44,6 +45,7 @@ const CLAVES_ADMIN = [
   'id',
   'usuarioId',
   'nombre',
+  'foto',
   'titulo',
   'especialidad',
   'enfoques',
@@ -222,6 +224,20 @@ describe.skipIf(!base)('Moderación de profesionales (e2e, base desechable)', ()
       });
       expect(uno.servicios).toHaveLength(1);
       expect(uno.creadoEn).toMatch(/-05:00$/);
+    });
+
+    it('foto: la clave viaja siempre (null sin foto) y la lista muestra el enlace guardado por el profesional', async () => {
+      const antes = (await lista()).data;
+      expect(antes.every((f) => 'foto' in f && f.foto === null)).toBe(true);
+      const url = 'https://fotos.ejemplo.co/revision-uno.jpg';
+      await consultar(base!.pool, 'UPDATE profesionales SET foto = $2 WHERE id = $1', [fichas.revisionUno, url]);
+      try {
+        const lleno = (await lista('?q=Revisión Uno')).data[0];
+        expect(lleno.foto).toBe(url);
+        expect((await lista()).data.filter((f) => f.foto !== null)).toHaveLength(1);
+      } finally {
+        await consultar(base!.pool, 'UPDATE profesionales SET foto = NULL WHERE id = $1', [fichas.revisionUno]);
+      }
     });
 
     it('filtra por estado, verificado, activo y q (sin tildes); combina filtros', async () => {

@@ -12,6 +12,7 @@ const fila: FilaFicha = {
   id: 'p1',
   usuarioId: 'u1',
   nombre: 'Camila Arboleda',
+  foto: 'https://fotos.ejemplo.co/camila.jpg',
   titulo: 'Zootecnista',
   especialidad: 'zootecnia',
   enfoques: ['Nutrición animal'],
@@ -47,11 +48,12 @@ const hijos = {
 };
 
 describe('forma de las respuestas (claves exactas del contrato)', () => {
-  it('Profesional (directorio): 21 claves (con `destacado` derivado), sin usuarioId ni estado interno', () => {
+  it('Profesional (directorio): 22 claves (con `foto` y `destacado` derivado), sin usuarioId ni estado interno', () => {
     expect(Object.keys(armarProfesional({ ...fila, destacado: true } as FilaPublicada, hijos)).sort()).toEqual(
       [
         'id',
         'nombre',
+        'foto',
         'titulo',
         'especialidad',
         'enfoques',
@@ -83,6 +85,7 @@ describe('forma de las respuestas (claves exactas del contrato)', () => {
         'id',
         'usuarioId',
         'nombre',
+        'foto',
         'titulo',
         'especialidad',
         'enfoques',
@@ -117,6 +120,7 @@ describe('forma de las respuestas (claves exactas del contrato)', () => {
         'id',
         'usuarioId',
         'nombre',
+        'foto',
         'titulo',
         'especialidad',
         'enfoques',
@@ -160,6 +164,17 @@ describe('forma de las respuestas (claves exactas del contrato)', () => {
     expect(anonimo).toHaveProperty('telefono', null);
     expect(anonimo).toHaveProperty('email', null);
     expect(JSON.parse(JSON.stringify(anonimo))).toHaveProperty('telefono', null);
+  });
+
+  it('foto viaja SIEMPRE (null si no tiene) en el directorio, el perfil propio y la vista de admin', () => {
+    const sinFoto = { ...fila, foto: null };
+    expect(armarProfesional({ ...sinFoto, destacado: false } as FilaPublicada, hijos)).toHaveProperty('foto', null);
+    expect(armarPerfil(sinFoto, hijos, contactosVacios())).toHaveProperty('foto', null);
+    expect(armarAdmin({ ...sinFoto, contactosMes: 0 }, hijos)).toHaveProperty('foto', null);
+    expect(JSON.parse(JSON.stringify(armarProfesional(sinFoto as FilaPublicada, hijos)))).toHaveProperty('foto', null);
+    expect(armarProfesional({ ...fila, destacado: false } as FilaPublicada, hijos).foto).toBe(
+      'https://fotos.ejemplo.co/camila.jpg',
+    );
   });
 
   it('una ficha vacía: especialidad null, arreglos vacíos y teléfono vacío en el perfil propio', () => {

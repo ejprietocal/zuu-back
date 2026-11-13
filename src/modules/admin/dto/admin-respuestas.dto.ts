@@ -160,6 +160,8 @@ export class ProfesionalAdminDto {
   id: string;
   usuarioId: string;
   nombre: string;
+  /** Enlace (http/https) a la foto de perfil; `null` si no tiene. */
+  foto: string | null;
   titulo: string;
   /** `null` mientras la ficha está incompleta. */
   especialidad: Especialidad | null;

@@ -20,8 +20,8 @@ import { ejecutarMigraciones, esMigracionDeDatosDemo } from '../src/database/mig
 import { crearBaseVacia } from './helpers/bases-migraciones.js';
 import { consultar } from './helpers/profesionales.js';
 
-const DESPLEGADA_HOY = (a: string): boolean => /^(0005|0103|0104|0105)_/.test(a); // 0001 a 0004 y 0100 a 0102
-const SIN_0105 = (a: string): boolean => a.startsWith('0105_'); // 0001 a 0104
+const DESPLEGADA_HOY = (a: string): boolean => /^(0005|0006|0103|0104|0105|0106)_/.test(a); // 0001 a 0004 y 0100 a 0102
+const SIN_0105 = (a: string): boolean => /^(0006|0105|0106)_/.test(a); // 0001 a 0005 y 0100 a 0104
 const SIN_DEMO = (a: string): boolean => esMigracionDeDatosDemo(a) || SIN_0105(a); // 0001 a 0005 y 0103
 
 const A = await crearBaseVacia('memdesplegada');

@@ -32,17 +32,8 @@ export function listaLimpia(valores: unknown): string[] {
 export const esEnteroEnRango = (n: unknown, min: number, max: number): n is number =>
   typeof n === 'number' && Number.isInteger(n) && n >= min && n <= max;
 
-/** Dirección web `http://` o `https://` con host, sin espacios y de hasta `max` caracteres. */
-export function esUrlWeb(valor: string, max = 500, soloHttps = false): boolean {
-  if (valor.length > max || /\s/.test(valor)) return false;
-  try {
-    const url = new URL(valor);
-    if (soloHttps ? url.protocol !== 'https:' : !['http:', 'https:'].includes(url.protocol)) return false;
-    return url.hostname.includes('.') || url.hostname === 'localhost';
-  } catch {
-    return false;
-  }
-}
+/** Dirección web `http://` o `https://` con host (ver `common/utils/url.ts`; se re-exporta con el mismo nombre). */
+export { esUrlWeb } from '../../../common/utils/url.js';
 
 const TELEFONO = /^\+?[\d\s()-]{7,20}$/;
 

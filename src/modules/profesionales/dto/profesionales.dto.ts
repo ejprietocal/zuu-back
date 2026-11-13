@@ -136,6 +136,18 @@ export class DisponibilidadEntradaDto {
 
 /** Cuerpo de `PUT /profesionales/mi-perfil`: reemplazo total de los campos editables (`CambiosPerfilProfesional`). */
 export class CambiosPerfilDto {
+  @ApiPropertyOptional({
+    nullable: true,
+    maxLength: 500,
+    example: 'https://ejemplo.co/fotos/camila.jpg',
+    description:
+      'Enlace (http o https, hasta 500 caracteres) a la foto de perfil. Si la clave no viaja, la foto no cambia; `null` o vacío la quita.',
+  })
+  @IsOptional()
+  @IsString({ message: 'Debe ser un enlace http o https de hasta 500 caracteres' })
+  @MaxLength(2000, { message: 'Debe ser un enlace http o https de hasta 500 caracteres' })
+  foto?: string | null;
+
   @ApiProperty({ example: 'Zootecnista', minLength: 3, maxLength: 60 })
   @IsString({ message: 'Debe ser texto' })
   @MaxLength(200, { message: 'Máximo 60 caracteres' })

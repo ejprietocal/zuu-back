@@ -233,6 +233,7 @@ export class ProfesionalesRepository {
           SET titulo = $2, especialidad_codigo = $3, enfoques = $4::text[], descripcion = $5, experiencia_anios = $6,
               municipio_id = $7::uuid, tarifa_consulta = $8, telefono = $9, dias_atencion = $10::text[],
               hora_inicio = $11::time, hora_fin = $12::time, recibe_consultas = $13, modalidades = $14::text[],
+              foto = CASE WHEN $15::boolean THEN $16::text ELSE foto END,
               ficha_completa = true
         WHERE id = $1::uuid`,
       [
@@ -250,6 +251,9 @@ export class ProfesionalesRepository {
         d.horaFin,
         d.recibeConsultas,
         d.modalidades,
+        // `foto` ausente = no cambia; `null` = la quita; texto = la reemplaza.
+        ficha.foto !== undefined,
+        ficha.foto ?? null,
       ],
     );
 

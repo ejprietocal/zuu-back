@@ -18,6 +18,8 @@ export interface FilaFicha {
   id: string;
   usuarioId: string;
   nombre: string;
+  /** Enlace a la foto de perfil; `null` si no tiene. */
+  foto: string | null;
   titulo: string;
   especialidad: Especialidad | null;
   enfoques: string[];
@@ -76,6 +78,7 @@ export function armarBase(f: FilaFicha, h: HijosFicha) {
   return {
     id: f.id,
     nombre: f.nombre,
+    foto: f.foto,
     titulo: f.titulo,
     enfoques: f.enfoques,
     descripcion: f.descripcion,

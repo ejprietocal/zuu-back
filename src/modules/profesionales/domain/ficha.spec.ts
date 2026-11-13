@@ -174,6 +174,41 @@ describe('validarFicha', () => {
       expect(validarFicha(con({ telefono }))).toEqual({});
     }
   });
+
+  describe('foto (enlace opcional a la foto de perfil)', () => {
+    const MENSAJE = 'Debe ser un enlace http o https de hasta 500 caracteres';
+
+    it('es opcional: ausente, null y vacía son válidas (la ficha completa no la exige)', () => {
+      expect(validarFicha(base())).toEqual({});
+      expect(validarFicha(con({ foto: null }))).toEqual({});
+      expect(validarFicha(con({ foto: '' }))).toEqual({});
+    });
+
+    it('acepta enlaces http y https, con el límite exacto de 500 caracteres', () => {
+      expect(validarFicha(con({ foto: 'https://fotos.ejemplo.co/camila.jpg' }))).toEqual({});
+      expect(validarFicha(con({ foto: 'http://localhost:3000/camila.png' }))).toEqual({});
+      const largo = `https://fotos.ejemplo.co/${'a'.repeat(500 - 'https://fotos.ejemplo.co/'.length)}`;
+      expect(largo).toHaveLength(500);
+      expect(validarFicha(con({ foto: largo }))).toEqual({});
+    });
+
+    it('rechaza lo que no es un enlace http(s), con espacios o de más de 500 caracteres (detalles.foto)', () => {
+      for (const foto of [
+        'camila.jpg',
+        'ftp://fotos.ejemplo.co/a.jpg',
+        'javascript:alert(1)',
+        'data:image/png;base64,AAAA',
+        'https://fotos ejemplo.co/a.jpg',
+        `https://fotos.ejemplo.co/${'a'.repeat(500)}`,
+      ]) {
+        expect(validarFicha(con({ foto }))).toEqual({ foto: MENSAJE });
+      }
+    });
+
+    it('un error de foto se acumula con los demás y no oculta otros', () => {
+      expect(Object.keys(validarFicha(con({ foto: 'no-es-url', titulo: '' }))).sort()).toEqual(['foto', 'titulo']);
+    });
+  });
 });
 
 describe('normalizarFicha', () => {
@@ -225,6 +260,24 @@ describe('normalizarFicha', () => {
     expect(
       normalizarFicha(con({ municipiosAtencionIds: [OTRO, MUNICIPIO, OTRO.toUpperCase()] })).municipiosAtencionIds,
     ).toEqual([OTRO, MUNICIPIO]);
+  });
+
+  describe('foto', () => {
+    it('ausente sigue ausente (no cambia la que ya tiene); no aparece la clave', () => {
+      expect(normalizarFicha(base())).not.toHaveProperty('foto');
+    });
+
+    it('recorta, quita bytes NUL y convierte vacía o null en null (la quita)', () => {
+      expect(normalizarFicha(con({ foto: '  https://fotos.ejemplo.co/a.jpg  ' })).foto).toBe(
+        'https://fotos.ejemplo.co/a.jpg',
+      );
+      expect(normalizarFicha(con({ foto: 'https://fotos.ejemplo.co/\u0000a.jpg' })).foto).toBe(
+        'https://fotos.ejemplo.co/a.jpg',
+      );
+      expect(normalizarFicha(con({ foto: '   ' })).foto).toBeNull();
+      expect(normalizarFicha(con({ foto: '' })).foto).toBeNull();
+      expect(normalizarFicha(con({ foto: null })).foto).toBeNull();
+    });
   });
 });
 

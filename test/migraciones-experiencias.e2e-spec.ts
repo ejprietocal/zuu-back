@@ -23,9 +23,9 @@ import { consultar } from './helpers/profesionales.js';
 // Lo posterior a Experiencias se deja fuera en todos los escenarios: la 0103 (retiro de comisiones, con su propia prueba en
 // migraciones-comisiones.e2e-spec.ts; borra tablas que la `0100.down` necesita para su TRUNCATE) y la 0005 (membresías), 0104 (su
 // demostración) y 0105 (Experiencias sin plan fijo), que quitan columnas y tablas que la 0102 todavía usa.
-const RETIRO_COMISIONES = (a: string): boolean => /^(0005|0103|0104|0105)_/.test(a);
-const SIN_EXPERIENCIAS = (a: string): boolean => /^(0004|0005|0102|0103|0104|0105)_/.test(a); // = 0001, 0002, 0003, 0100, 0101
-const SIN_0102 = (a: string): boolean => /^(0005|0102|0103|0104|0105)_/.test(a); // 0001 a 0004, 0100, 0101
+const RETIRO_COMISIONES = (a: string): boolean => /^(0005|0006|0103|0104|0105|0106)_/.test(a);
+const SIN_EXPERIENCIAS = (a: string): boolean => /^(0004|0005|0006|0102|0103|0104|0105|0106)_/.test(a); // = 0001, 0002, 0003, 0100, 0101
+const SIN_0102 = (a: string): boolean => /^(0005|0006|0102|0103|0104|0105|0106)_/.test(a); // 0001 a 0004, 0100, 0101
 const SIN_DEMO = (a: string): boolean => esMigracionDeDatosDemo(a) || RETIRO_COMISIONES(a); // 0001 a 0004
 const TODAS = RETIRO_COMISIONES; // 0001 a 0102
 
@@ -332,7 +332,7 @@ describe.skipIf(!A || !B || !C)('Migraciones de Experiencias (e2e, bases desecha
       for (const esperada of ['0102', '0101', '0100', '0005', '0004']) {
         const antes = await versiones(B!.pool);
         // `TODAS` oculta la 0005 y el migrador no puede revertir una migración que no ve: aquí solo se ocultan las posteriores.
-        await migrar(B!.pool, 'down', (a) => /^(0103|0104|0105)_/.test(a));
+        await migrar(B!.pool, 'down', (a) => /^(0006|0103|0104|0105|0106)_/.test(a));
         expect(antes.at(-1)).toBe(esperada);
         expect(await versiones(B!.pool)).toEqual(antes.slice(0, -1));
       }

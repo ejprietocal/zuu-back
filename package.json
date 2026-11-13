@@ -25,6 +25,7 @@
     "db:sql-demo": "tsx src/database/cli/generar-sql-demo.ts",
     "db:sql-experiencias": "tsx src/database/cli/generar-sql-experiencias.ts",
     "db:sql-membresias": "tsx src/database/cli/generar-sql-membresias.ts",
+    "db:sql-fotos": "tsx src/database/cli/generar-sql-fotos.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit --incremental false",
     "lint": "oxlint --type-aware src/ test/",
     "test": "vitest run",

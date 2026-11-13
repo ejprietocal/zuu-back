@@ -37,6 +37,7 @@ interface FichaApi {
   id: string;
   usuarioId?: string;
   nombre: string;
+  foto?: string | null;
   titulo: string;
   especialidad: string | null;
   enfoques: string[];
@@ -70,6 +71,7 @@ interface FichaApi {
 const CLAVES_DIRECTORIO = [
   'id',
   'nombre',
+  'foto',
   'titulo',
   'especialidad',
   'enfoques',
@@ -431,6 +433,23 @@ describe.skipIf(!base)('Profesionales (e2e, base desechable)', () => {
           modalidades: ['visita', 'virtual'],
         },
       });
+    });
+
+    it('foto viaja siempre: null si la ficha no tiene y el enlace cuando lo tiene (anónimo y con sesión)', async () => {
+      const lista = (await directorio().expect(200)).body as FichaApi[];
+      expect(lista.every((f) => 'foto' in f)).toBe(true);
+      expect(lista.every((f) => f.foto === null)).toBe(true);
+      const { id } = lista[0];
+      await sql('UPDATE profesionales SET foto = $2 WHERE id = $1', [id, 'https://fotos.ejemplo.co/natalia.jpg']);
+      try {
+        const conFoto = (await directorio().expect(200)).body as FichaApi[];
+        expect(conFoto.find((f) => f.id === id)?.foto).toBe('https://fotos.ejemplo.co/natalia.jpg');
+        expect(conFoto.filter((f) => f.id !== id).every((f) => f.foto === null)).toBe(true);
+        const conSesion = (await directorio('', 'comprador').expect(200)).body as FichaApi[];
+        expect(conSesion.find((f) => f.id === id)?.foto).toBe('https://fotos.ejemplo.co/natalia.jpg');
+      } finally {
+        await sql('UPDATE profesionales SET foto = NULL WHERE id = $1', [id]);
+      }
     });
 
     it('incluye Cache-Control no-store y Vary Authorization', async () => {
@@ -931,6 +950,76 @@ describe.skipIf(!base)('Profesionales (e2e, base desechable)', () => {
           antes[0].id,
         ]),
       ).toEqual(serviciosAntes);
+    });
+
+    describe('foto de perfil (enlace opcional)', () => {
+      const FOTO = 'https://fotos.ejemplo.co/jhon.jpg';
+      const MENSAJE = 'Debe ser un enlace http o https de hasta 500 caracteres';
+
+      it('sin foto: GET devuelve foto null y la ficha completa no la exige', async () => {
+        await sql('UPDATE profesionales SET foto = NULL WHERE usuario_id = $1', [ids.jhon]);
+        const res = await miPerfil('jhon').expect(200);
+        expect(res.body).toHaveProperty('foto', null);
+        const guardada = await guardar('jhon', cuerpoValido(rionegro)).expect(200); // sin la clave `foto`
+        expect(guardada.body.foto).toBeNull();
+        expect(guardada.body.estadoFicha).toBe(res.body.estadoFicha);
+      });
+
+      it('PUT con foto la guarda, la devuelve re-leída y la escribe en la base', async () => {
+        const res = await guardar('jhon', cuerpoValido(rionegro, { foto: FOTO })).expect(200);
+        expect(res.body.foto).toBe(FOTO);
+        expect((await fichaDe(ids.jhon)).foto).toBe(FOTO);
+        expect((await miPerfil('jhon').expect(200)).body.foto).toBe(FOTO);
+      });
+
+      it('PUT sin la clave `foto` NO cambia la que ya tiene (compatibilidad con clientes anteriores)', async () => {
+        await guardar('jhon', cuerpoValido(rionegro, { foto: FOTO })).expect(200);
+        const res = await guardar('jhon', cuerpoValido(rionegro, { titulo: 'Zootecnista senior' })).expect(200);
+        expect(res.body).toMatchObject({ titulo: 'Zootecnista senior', foto: FOTO });
+        expect((await fichaDe(ids.jhon)).foto).toBe(FOTO);
+      });
+
+      it('PUT con `foto: null` o vacía la quita; se recorta y acepta http y https', async () => {
+        await guardar('jhon', cuerpoValido(rionegro, { foto: FOTO })).expect(200);
+        expect((await guardar('jhon', cuerpoValido(rionegro, { foto: null })).expect(200)).body.foto).toBeNull();
+        expect((await fichaDe(ids.jhon)).foto).toBeNull();
+
+        await guardar('jhon', cuerpoValido(rionegro, { foto: FOTO })).expect(200);
+        expect((await guardar('jhon', cuerpoValido(rionegro, { foto: '   ' })).expect(200)).body.foto).toBeNull();
+
+        const recortada = await guardar('jhon', cuerpoValido(rionegro, { foto: `  ${FOTO}  ` })).expect(200);
+        expect(recortada.body.foto).toBe(FOTO);
+        const http = await guardar('jhon', cuerpoValido(rionegro, { foto: 'http://fotos.ejemplo.co/a.png' })).expect(
+          200,
+        );
+        expect(http.body.foto).toBe('http://fotos.ejemplo.co/a.png');
+      });
+
+      it('PUT con foto inválida: 400 VALIDACION_FALLIDA con detalles.foto y no cambia nada', async () => {
+        await guardar('jhon', cuerpoValido(rionegro, { foto: FOTO })).expect(200);
+        const antes = await fichaDe(ids.jhon);
+        const malas: unknown[] = [
+          'jhon.jpg',
+          'ftp://fotos.ejemplo.co/a.jpg',
+          'javascript:alert(1)',
+          'https://fotos ejemplo.co/a.jpg',
+          `https://fotos.ejemplo.co/${'a'.repeat(500)}`, // 525 caracteres: pasa el tope del DTO y lo rechaza el dominio
+          `https://fotos.ejemplo.co/${'a'.repeat(2001)}`, // lo corta el DTO antes de llegar al dominio
+          123,
+          { url: FOTO },
+        ];
+        for (const foto of malas) {
+          const res = await guardar('jhon', cuerpoValido(rionegro, { titulo: 'No debe guardarse', foto })).expect(400);
+          expect(res.body.codigo, JSON.stringify(foto)).toBe('VALIDACION_FALLIDA');
+          expect(res.body.detalles, JSON.stringify(foto)).toEqual({ foto: MENSAJE });
+        }
+        expect(await fichaDe(ids.jhon)).toEqual(antes);
+      });
+
+      it('un error de foto se reporta junto a los demás campos inválidos', async () => {
+        const res = await guardar('jhon', cuerpoValido(rionegro, { titulo: ' ', foto: 'no-es-url' })).expect(400);
+        expect(Object.keys(res.body.detalles).sort()).toEqual(['foto', 'titulo']);
+      });
     });
 
     it('profesional al que le quitan el rol con token vigente recibe 403 en GET y PUT', async () => {

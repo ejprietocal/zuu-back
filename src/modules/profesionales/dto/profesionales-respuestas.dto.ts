@@ -9,8 +9,8 @@ import type {
 /*
  * Respuestas de profesionales. Forma definida por el contrato (docs/contrato-profesionales.md); el front la espeja en
  * `core/models/profesionales.ts`. Claves en camelCase. Son clases planas sin decoradores: el plugin de Swagger
- * (nest-cli.json) las documenta con su JSDoc. NO usar `sinNulos()` con ellas: `telefono`, `email`, `especialidad` y
- * `verificadoEn` viajan siempre, con `null` cuando corresponde (§3.2 del contrato).
+ * (nest-cli.json) las documenta con su JSDoc. NO usar `sinNulos()` con ellas: `telefono`, `email`, `especialidad`,
+ * `foto` y `verificadoEn` viajan siempre, con `null` cuando corresponde (§3.2 del contrato).
  */
 
 export class ServicioProfesionalDto {
@@ -42,6 +42,8 @@ export class ContactosPorCanalDto {
 export class ProfesionalDto {
   id: string;
   nombre: string;
+  /** Enlace (http/https) a la foto de perfil; `null` si no tiene (el front muestra las iniciales). */
+  foto: string | null;
   titulo: string;
   especialidad: Especialidad;
   enfoques: string[];
@@ -74,6 +76,8 @@ export class PerfilProfesionalDto {
   id: string;
   usuarioId: string;
   nombre: string;
+  /** Enlace (http/https) a la foto de perfil; `null` si no tiene. El profesional la edita con el PUT. */
+  foto: string | null;
   titulo: string;
   /** `null` mientras la ficha está incompleta. */
   especialidad: Especialidad | null;
