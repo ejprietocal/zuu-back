@@ -33,7 +33,7 @@ export const PROMOCION_MAX = 140;
 
 export const HORA_VALIDA = /^([01]\d|2[0-3]):[0-5]\d$/;
 
-/** Cuerpo del PUT/POST ya parseado. Espejo de `CambiosExperiencia` (+ `destacada` solo para el admin). */
+/** Cuerpo del PUT/POST ya parseado. Espejo de `CambiosExperiencia`. */
 export interface ExperienciaEntrada {
   titulo: string;
   categoria: CategoriaExperiencia;

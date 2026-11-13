@@ -19,6 +19,8 @@ export interface ProductoBloqueado {
   id: string;
   slug: string;
   nombre: string;
+  /** Si hoy se muestra en el marketplace (para saber si activarlo es «reactivar» y cuenta contra el límite). */
+  activo: boolean;
 }
 
 export interface UnidadActual {
@@ -179,9 +181,20 @@ export class ProductosTiendaRepository {
   bloquear(tx: Consulta, aliadoId: string, idOSlug: string): Promise<ProductoBloqueado | undefined> {
     const columna = esUuid(idOSlug) ? 'p.id' : 'p.slug';
     return tx.fila<ProductoBloqueado>(
-      `SELECT p.id, p.slug, p.nombre FROM productos p WHERE p.aliado_id = $1::uuid AND ${columna} = $2 FOR UPDATE`,
+      `SELECT p.id, p.slug, p.nombre, p.activo FROM productos p WHERE p.aliado_id = $1::uuid AND ${columna} = $2 FOR UPDATE`,
       [aliadoId, idOSlug],
     );
+  }
+
+  /**
+   * Dueño (usuario) de la tienda. Bloquea la fila de la tienda hasta el COMMIT para que dos altas simultáneas no se
+   * salten el límite de publicaciones de la membresía.
+   */
+  async usuarioDeTienda(tx: Consulta, aliadoId: string): Promise<string | undefined> {
+    const fila = await tx.fila<{ usuarioId: string }>('SELECT usuario_id FROM aliados WHERE id = $1::uuid FOR UPDATE', [
+      aliadoId,
+    ]);
+    return fila?.usuarioId;
   }
 
   async slugDeTienda(tx: Consulta, aliadoId: string): Promise<string> {

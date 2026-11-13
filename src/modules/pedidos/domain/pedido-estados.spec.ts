@@ -3,7 +3,6 @@ import type { Rol } from '../../../common/types/rol.js';
 import {
   accionesPara,
   buscarTransicion,
-  efectoComision,
   efectoInventario,
   esEstadoFinal,
   puedeVerPedido,
@@ -133,14 +132,5 @@ describe('efectos de cada cambio de estado', () => {
     expect(efectoInventario('aceptado', 'cancelado')).toBe(0);
     expect(efectoInventario('creado', 'aceptado')).toBe(0);
     expect(efectoInventario('confirmado', 'entregado')).toBe(0);
-  });
-
-  it('la comisión se confirma al entregar, se anula si no se completa y se suspende en reclamación', () => {
-    expect(efectoComision('entregado')).toEqual({ accion: 'confirmar' });
-    for (const e of ['cancelado', 'rechazado', 'devuelto'] as EstadoPedido[])
-      expect(efectoComision(e)).toEqual({ accion: 'anular' });
-    expect(efectoComision('en_reclamacion')).toEqual({ accion: 'suspender' });
-    expect(efectoComision('aceptado')).toBeNull();
-    expect(efectoComision('confirmado')).toBeNull();
   });
 });

@@ -48,6 +48,10 @@ export async function crearBaseDesechable(etiqueta: string): Promise<BaseDesecha
       silencio.mockRestore();
     }
     await sembrar(pool, 4);
+    // La migración 0005 deja `exigir_membresia = true`: sin membresías sembradas, ninguna tienda, ficha ni establecimiento con dueño
+    // saldría al público y las pruebas de siempre no tendrían qué leer. Las pruebas de membresías (`membresias-efectos`)
+    // lo encienden en su propio escenario.
+    await pool.query('UPDATE membresia_config SET exigir_membresia = false WHERE id = 1');
   } catch (e) {
     await pool.end().catch(() => undefined);
     await servidor.query(`DROP DATABASE IF EXISTS "${nombre}" WITH (FORCE)`).catch(() => undefined);

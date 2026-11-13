@@ -3,7 +3,6 @@ import type {
   CategoriaExperiencia,
   EstadoEstablecimiento,
   EstadoSolicitud,
-  PlanEstablecimiento,
   TipoEstablecimiento,
   UnidadPrecioExperiencia,
 } from '../domain/vocabularios.js';
@@ -36,7 +35,7 @@ export class EstablecimientoResumenDto {
   numExperiencias: number;
   /** Alguna experiencia activa tiene una promoción vigente. */
   conPromocion: boolean;
-  plan: PlanEstablecimiento;
+  /** Insignia «Destacado»: se deriva de la membresía vigente del dueño (plan con `destacado`); no se edita a mano. */
   destacado: boolean;
   /** Información validada por Zu-Agroo. NO es una certificación oficial. */
   verificado: boolean;
@@ -79,7 +78,6 @@ export class ExperienciaDto {
   /** Último día de la promoción (`AAAA-MM-DD`); `null` = sin vencimiento. */
   promocionHasta: string | null;
   activa: boolean;
-  destacada: boolean;
   orden: number;
   creadaEn: string;
   actualizadaEn: string;
@@ -154,6 +152,8 @@ export class EstablecimientoAdminDto extends EstablecimientoResumenDto {
   estado: EstadoEstablecimiento;
   motivoSuspension: string | null;
   propietario: PropietarioDto | null;
+  /** Nombre del plan de la membresía vigente del dueño; `null` si no tiene (o si no tiene dueño). */
+  planVigente: string | null;
   solicitudesNuevas: number;
   creadoEn: string;
 }

@@ -29,7 +29,6 @@ const resumen = {
   unidadPrecioDesde: 'persona' as const,
   numExperiencias: 3,
   conPromocion: true,
-  plan: 'premium' as const,
   destacado: true,
   verificado: true,
 };
@@ -81,7 +80,6 @@ const exp: FilaExperiencia = {
   promocion: '2 x 1',
   promocionHasta: '2026-11-10',
   activa: true,
-  destacada: false,
   orden: 0,
   creadaEn: '2026-10-01T10:00:00.000-05:00',
   actualizadaEn: '2026-10-01T10:00:00.000-05:00',
@@ -161,11 +159,13 @@ describe('mapeo a los DTO del contrato', () => {
       propietarioId: null,
       propietarioNombre: null,
       propietarioEmail: null,
+      planVigente: 'Visible',
       solicitudesNuevas: 3,
       creadoEn: '2026-10-01T10:00:00.000-05:00',
     };
     const a = armarAdmin(fila);
     expect(a.solicitudesNuevas).toBe(3);
+    expect(a.planVigente).toBe('Visible');
     expect(a.propietario).toBeNull();
     expect(a.motivoSuspension).toBeNull();
 

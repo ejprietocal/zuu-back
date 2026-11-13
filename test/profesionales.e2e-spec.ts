@@ -86,11 +86,12 @@ const CLAVES_DIRECTORIO = [
   'telefono',
   'email',
   'verificado',
+  'destacado', // derivado de la membresía; solo lo trae el directorio público
   'servicios',
   'disponibilidad',
 ].sort();
 const CLAVES_PERFIL = [
-  ...CLAVES_DIRECTORIO,
+  ...CLAVES_DIRECTORIO.filter((c) => c !== 'destacado'),
   'usuarioId',
   'estadoFicha',
   'contactosMes',
@@ -404,6 +405,7 @@ describe.skipIf(!base)('Profesionales (e2e, base desechable)', () => {
       const [natalia] = (await directorio().expect(200)).body as FichaApi[];
       expect(Object.keys(natalia).sort()).toEqual(CLAVES_DIRECTORIO);
       expect(natalia).not.toHaveProperty('usuarioId');
+      expect(natalia).toMatchObject({ destacado: false }); // sin membresía no hay insignia
       expect(Object.keys(natalia.disponibilidad).sort()).toEqual([
         'dias',
         'horaFin',

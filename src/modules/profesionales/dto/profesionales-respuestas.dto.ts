@@ -63,6 +63,8 @@ export class ProfesionalDto {
   email: string | null;
   /** En el directorio siempre es `true`. */
   verificado: boolean;
+  /** Insignia «Destacado»: se deriva de la membresía vigente del profesional (plan con `destacado`). */
+  destacado: boolean;
   servicios: ServicioProfesionalDto[];
   disponibilidad: DisponibilidadProfesionalDto;
 }

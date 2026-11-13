@@ -1,4 +1,4 @@
-import { ESTADOS_COMISION, type EstadoComision, type EstadoPedido } from '../../../common/types/dominio.js';
+import type { EstadoPedido } from '../../../common/types/dominio.js';
 import { ROLES, type Rol } from '../../../common/types/rol.js';
 
 /**
@@ -6,10 +6,9 @@ import { ROLES, type Rol } from '../../../common/types/rol.js';
  * Espejo de `zuu-front/src/app/mocks/admin-agregaciones.ts`, la definición de referencia:
  *
  *  - «Venta» = pedido **confirmado, entregado o en reclamación** (el pago o el acuerdo ya se confirmó), por el
- *    **subtotal de productos** (sin transporte), que es la base de la comisión.
+ *    **subtotal de productos** (sin transporte).
  *  - Los periodos son meses `YYYY-MM` (hora de Colombia) del mes de **creación** del pedido.
- *  - Por categoría, cada ítem aporta su subtotal a la categoría de su producto y la comisión del pedido se reparte en
- *    proporción a los ítems (el último recibe el redondeo, así la suma de las categorías siempre cuadra con el total).
+ *  - Por categoría, cada ítem aporta su subtotal a la categoría de su producto (la suma de las categorías cuadra con el total).
  */
 
 /** Estados en los que el pedido cuenta como venta. */
@@ -40,26 +39,12 @@ export interface FilaVentas {
   etiqueta: string;
   pedidos: number;
   ventas: number;
-  /** Comisión de Zu-Agroo sobre esas ventas. */
-  comisiones: number;
-  /** Lo que reciben los aliados: ventas − comisiones. */
-  netoAliados: number;
 }
 
 export interface TotalesVentas {
   pedidos: number;
   ventas: number;
-  comisiones: number;
-  netoAliados: number;
   ticketPromedio: number;
-}
-
-export interface FilaComisionEstado {
-  estado: EstadoComision;
-  cantidad: number;
-  /** Suma de la base (venta) sobre la que se calculó. */
-  base: number;
-  valor: number;
 }
 
 export interface ConteoEstadoPedido {
@@ -83,8 +68,6 @@ export interface PedidoVenta {
   aliadoId: string;
   aliadoNombre: string;
   subtotal: number;
-  /** Comisión del pedido (la de la tabla de comisiones; 0 si no tiene). */
-  comision: number;
   items: { categoriaId: string; categoriaNombre: string; subtotal: number }[];
 }
 
@@ -105,7 +88,6 @@ interface Aporte {
   etiqueta: string;
   pedidoId: string;
   ventas: number;
-  comision: number;
 }
 
 function agrupar(aportes: readonly Aporte[]): FilaVentas[] {
@@ -116,20 +98,13 @@ function agrupar(aportes: readonly Aporte[]): FilaVentas[] {
       etiqueta: a.etiqueta,
       pedidos: 0,
       ventas: 0,
-      comisiones: 0,
-      netoAliados: 0,
       ids: new Set<string>(),
     };
     fila.ids.add(a.pedidoId);
     fila.ventas += a.ventas;
-    fila.comisiones += a.comision;
     grupos.set(a.clave, fila);
   }
-  return [...grupos.values()].map(({ ids, ...fila }) => ({
-    ...fila,
-    pedidos: ids.size,
-    netoAliados: fila.ventas - fila.comisiones,
-  }));
+  return [...grupos.values()].map(({ ids, ...fila }) => ({ ...fila, pedidos: ids.size }));
 }
 
 const porVentasDesc = (a: FilaVentas, b: FilaVentas): number =>
@@ -142,7 +117,6 @@ export function ventasPorPeriodo(pedidos: readonly PedidoVenta[]): FilaVentas[] 
       etiqueta: etiquetaMes(p.mes),
       pedidoId: p.id,
       ventas: p.subtotal,
-      comision: p.comision,
     })),
   ).sort((a, b) => a.clave.localeCompare(b.clave));
 }
@@ -154,75 +128,26 @@ export function ventasPorAliado(pedidos: readonly PedidoVenta[]): FilaVentas[] {
       etiqueta: p.aliadoNombre,
       pedidoId: p.id,
       ventas: p.subtotal,
-      comision: p.comision,
     })),
   ).sort(porVentasDesc);
-}
-
-/**
- * Reparte la comisión de un pedido entre sus ítems en proporción a su subtotal. Cada parte se redondea a pesos y el
- * último ítem recibe lo que falta, de modo que las partes suman exactamente la comisión.
- */
-export function repartirComision(comision: number, subtotales: readonly number[], subtotalPedido: number): number[] {
-  const partes: number[] = [];
-  let asignada = 0;
-  subtotales.forEach((subtotal, i) => {
-    const ultimo = i === subtotales.length - 1;
-    const parte = ultimo
-      ? comision - asignada
-      : subtotalPedido > 0
-        ? Math.round((comision * subtotal) / subtotalPedido)
-        : 0;
-    asignada += parte;
-    partes.push(parte);
-  });
-  return partes;
 }
 
 export function ventasPorCategoria(pedidos: readonly PedidoVenta[]): FilaVentas[] {
   const aportes: Aporte[] = [];
   for (const p of pedidos) {
-    const comisiones = repartirComision(
-      p.comision,
-      p.items.map((i) => i.subtotal),
-      p.subtotal,
-    );
-    p.items.forEach((it, i) => {
-      aportes.push({
-        clave: it.categoriaId,
-        etiqueta: it.categoriaNombre,
-        pedidoId: p.id,
-        ventas: it.subtotal,
-        comision: comisiones[i],
-      });
-    });
+    for (const it of p.items) {
+      aportes.push({ clave: it.categoriaId, etiqueta: it.categoriaNombre, pedidoId: p.id, ventas: it.subtotal });
+    }
   }
   return agrupar(aportes).sort(porVentasDesc);
 }
 
-export function totalesDeVentas(
-  filas: readonly Pick<FilaVentas, 'ventas' | 'comisiones'>[],
-  pedidos: number,
-): TotalesVentas {
+export function totalesDeVentas(filas: readonly Pick<FilaVentas, 'ventas'>[], pedidos: number): TotalesVentas {
   const ventas = filas.reduce((s, f) => s + f.ventas, 0);
-  const comisiones = filas.reduce((s, f) => s + f.comisiones, 0);
-  return {
-    pedidos,
-    ventas,
-    comisiones,
-    netoAliados: ventas - comisiones,
-    ticketPromedio: pedidos > 0 ? Math.round(ventas / pedidos) : 0,
-  };
+  return { pedidos, ventas, ticketPromedio: pedidos > 0 ? Math.round(ventas / pedidos) : 0 };
 }
 
-// ───────────── comisiones y pedidos por estado ─────────────
-
-/** Siempre devuelve los cinco estados (en cero si no hay comisiones), en el orden del ciclo de vida. */
-export function completarComisionesPorEstado(filas: readonly FilaComisionEstado[]): FilaComisionEstado[] {
-  return ESTADOS_COMISION.map(
-    (estado) => filas.find((f) => f.estado === estado) ?? { estado, cantidad: 0, base: 0, valor: 0 },
-  );
-}
+// ───────────── pedidos por estado y roles ─────────────
 
 /** Siempre devuelve los ocho estados del pedido (en cero si no hay), en el orden del panel. */
 export function completarPedidosPorEstado(filas: readonly ConteoEstadoPedido[]): ConteoEstadoPedido[] {
@@ -234,30 +159,4 @@ export function completarPedidosPorEstado(filas: readonly ConteoEstadoPedido[]):
 /** Siempre devuelve todos los roles (los cinco originales y `anfitrion`), en el orden de `ROLES`. */
 export function completarRoles(filas: readonly ConteoRol[]): ConteoRol[] {
   return ROLES.map((rol) => filas.find((f) => f.rol === rol) ?? { rol, total: 0, activos: 0 });
-}
-
-/** Suma de valor y cantidad de los estados indicados. */
-export function sumarEstadosComision(
-  filas: readonly FilaComisionEstado[],
-  estados: readonly EstadoComision[],
-): { cantidad: number; valor: number } {
-  const elegidas = filas.filter((f) => estados.includes(f.estado));
-  return { cantidad: elegidas.reduce((s, f) => s + f.cantidad, 0), valor: elegidas.reduce((s, f) => s + f.valor, 0) };
-}
-
-export interface ResumenComisionesReporte {
-  /** Todo lo generado (sin anuladas). */
-  totalGenerado: number;
-  /** Confirmadas y ajustadas que aún no se pagan. */
-  porPagar: number;
-  pagado: number;
-}
-
-export function resumirComisiones(porEstado: readonly FilaComisionEstado[]): ResumenComisionesReporte {
-  const valor = (e: EstadoComision): number => porEstado.find((f) => f.estado === e)?.valor ?? 0;
-  return {
-    totalGenerado: porEstado.filter((f) => f.estado !== 'anulada').reduce((s, f) => s + f.valor, 0),
-    porPagar: valor('confirmada') + valor('ajustada'),
-    pagado: valor('pagada'),
-  };
 }

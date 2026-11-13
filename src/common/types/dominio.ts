@@ -21,20 +21,11 @@ export type EstadoPedido = (typeof ESTADOS_PEDIDO)[number];
 export const ORIGENES_PEDIDO = ['carrito', 'cotizacion'] as const;
 export type OrigenPedido = (typeof ORIGENES_PEDIDO)[number];
 
-export const ESTADOS_COMISION = ['pendiente', 'confirmada', 'ajustada', 'pagada', 'anulada'] as const;
-export type EstadoComision = (typeof ESTADOS_COMISION)[number];
-
-export const ESTADOS_LIQUIDACION = ['abierta', 'cerrada', 'pagada'] as const;
-export type EstadoLiquidacion = (typeof ESTADOS_LIQUIDACION)[number];
-
 export const ESTADOS_PAGO = ['pendiente', 'confirmado', 'rechazado'] as const;
 export type EstadoPago = (typeof ESTADOS_PAGO)[number];
 
 export const ESTADOS_COTIZACION = ['enviada', 'respondida', 'aceptada', 'vencida'] as const;
 export type EstadoCotizacion = (typeof ESTADOS_COTIZACION)[number];
-
-export const ALCANCES_COMISION = ['global', 'aliado', 'categoria', 'operacion'] as const;
-export type AlcanceComision = (typeof ALCANCES_COMISION)[number];
 
 // ───────────── Profesionales del agro (Entrega 2A) ─────────────
 

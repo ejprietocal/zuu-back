@@ -95,11 +95,17 @@ export function armarBase(f: FilaFicha, h: HijosFicha) {
 }
 
 /** `FilaFicha` de una ficha publicada: `especialidad` nunca es null (la consulta lo exige). */
-export type FilaPublicada = FilaFicha & { especialidad: Especialidad };
+export type FilaPublicada = FilaFicha & { especialidad: Especialidad; destacado: boolean };
 
 /** Elemento de `GET /profesionales`. `telefono` y `email` ya vienen `null` de SQL cuando no hay sesión. */
 export function armarProfesional(f: FilaPublicada, h: HijosFicha): ProfesionalDto {
-  return { ...armarBase(f, h), especialidad: f.especialidad, telefono: f.telefono, email: f.email };
+  return {
+    ...armarBase(f, h),
+    especialidad: f.especialidad,
+    telefono: f.telefono,
+    email: f.email,
+    destacado: f.destacado,
+  };
 }
 
 /** `GET`/`PUT /profesionales/mi-perfil`. */

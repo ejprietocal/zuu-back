@@ -39,7 +39,7 @@ export class ExperienciasPublicoController {
     description:
       'Establecimientos publicados, paginados (12 por defecto, máx. 50). Filtros combinables: `q` (sin tildes ni mayúsculas), ' +
       '`departamentoId`, `municipioId`, `tipo`, `categoria` (al menos una experiencia activa de esa categoría) y `destacado`. ' +
-      'Orden: `relevancia` (destacado, plan, validado, reciente), `precio_asc` o `recientes`.',
+      'Orden: `relevancia` (prioridad del plan de la membresía del dueño, validado, reciente), `precio_asc` o `recientes`. Solo salen los publicados cuyo dueño tiene membresía vigente (o no tienen dueño).',
   })
   @ApiRespuestaPaginada(EstablecimientoResumenDto)
   @ApiBadRequestResponse({

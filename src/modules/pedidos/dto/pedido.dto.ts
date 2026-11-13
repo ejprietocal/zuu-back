@@ -17,7 +17,6 @@ import { PaginacionDto } from '../../../common/dto/paginacion.dto.js';
 import {
   ESTADOS_PEDIDO,
   METODOS_PAGO,
-  type EstadoComision,
   type EstadoPago,
   type EstadoPedido,
   type MetodoPago,
@@ -35,16 +34,6 @@ export class PedidoItemDto {
   /** Precio unitario pactado, con el descuento por volumen incluido. */
   precioUnitario: number;
   subtotal: number;
-}
-
-/** Resumen de la comisión de Zu-Agroo sobre el pedido. */
-export class PedidoComisionDto {
-  id: string;
-  /** Porcentaje aplicado: `3` = 3 %. */
-  porcentaje: number;
-  valor: number;
-  netoAliado: number;
-  estado: EstadoComision;
 }
 
 export class PedidoDto {
@@ -66,7 +55,6 @@ export class PedidoDto {
   municipioEntregaNombre: string;
   direccionEntrega: string;
   notas?: string;
-  comision?: PedidoComisionDto;
   creadoEn: string;
   actualizadoEn: string;
 }

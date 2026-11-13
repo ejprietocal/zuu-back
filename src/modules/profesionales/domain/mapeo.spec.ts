@@ -47,8 +47,8 @@ const hijos = {
 };
 
 describe('forma de las respuestas (claves exactas del contrato)', () => {
-  it('Profesional (directorio): 20 claves, sin usuarioId ni estado interno', () => {
-    expect(Object.keys(armarProfesional(fila as FilaPublicada, hijos)).sort()).toEqual(
+  it('Profesional (directorio): 21 claves (con `destacado` derivado), sin usuarioId ni estado interno', () => {
+    expect(Object.keys(armarProfesional({ ...fila, destacado: true } as FilaPublicada, hijos)).sort()).toEqual(
       [
         'id',
         'nombre',
@@ -68,10 +68,12 @@ describe('forma de las respuestas (claves exactas del contrato)', () => {
         'telefono',
         'email',
         'verificado',
+        'destacado',
         'servicios',
         'disponibilidad',
       ].sort(),
     );
+    expect(armarProfesional({ ...fila, destacado: true } as FilaPublicada, hijos).destacado).toBe(true);
   });
 
   it('PerfilProfesional: las del directorio más usuarioId, estadoFicha, contactosMes, contactosPorCanal y actualizadoEn', () => {

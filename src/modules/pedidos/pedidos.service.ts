@@ -3,10 +3,10 @@ import { Injectable } from '@nestjs/common';
 import type { Consulta } from '../../database/consulta.js';
 import { DatabaseService } from '../../database/database.service.js';
 import { Errores } from '../../common/exceptions/api-error.js';
+import { ErroresMembresia } from '../../common/membresias/limites.js';
 import type { MetodoPago, OrigenPedido } from '../../common/types/dominio.js';
 import type { UsuarioAutenticado } from '../../common/types/usuario-autenticado.js';
 import { armarPagina, resolverPagina, type Pagina } from '../../common/utils/paginacion.js';
-import { calcularComision, resolverPorcentaje } from '../comisiones/domain/comisiones.js';
 import { alcanceDe } from './domain/alcance.js';
 import {
   armarLineas,
@@ -17,7 +17,6 @@ import {
 } from './domain/nuevo-pedido.js';
 import {
   buscarTransicion,
-  efectoComision,
   efectoInventario,
   ETIQUETA_ESTADO,
   puedeVerPedido,
@@ -72,7 +71,7 @@ export class PedidosService {
 
   /**
    * Un pedido de UN proveedor, en estado «Creado»: valida tienda, productos, stock, cobertura y dirección; valora con
-   * precio por volumen + transporte; congela la comisión (pendiente) y deja el evento inicial. Todo en una transacción.
+   * precio por volumen + transporte y deja el evento inicial. Todo en una transacción.
    */
   async crear(usuario: UsuarioAutenticado, dto: NuevoPedidoDto): Promise<PedidoDto> {
     const creado = await this.db.transaccion((tx) =>
@@ -110,6 +109,7 @@ export class PedidosService {
 
     const aliado = await this.creacion.aliado(tx, datos.aliadoId);
     if (aliado?.estado !== 'aprobado') throw ErroresPedido.tiendaNoDisponible();
+    if (!aliado.expuesta) throw ErroresMembresia.aliadoSinMembresia(aliado.nombre);
     if (!datos.items.length) throw ErroresPedido.pedidoVacio();
     const direccion = datos.direccionEntrega.trim();
     if (origen === 'carrito' && !direccion) throw ErroresPedido.direccionRequerida();
@@ -123,15 +123,6 @@ export class PedidosService {
     ]);
     const lineas = armarLineas(datos.items, new Map(unidades.map((u) => [u.unidadId, u])));
     const totales = totalesPedido(lineas, cobertura.costoEnvio);
-
-    // Comisión: aliado → categoría → operación → global. La categoría es la del primer renglón (igual que el mock).
-    const categoriaId = lineas[0].categoriaId;
-    const porcentaje = resolverPorcentaje(await this.creacion.reglasDeComision(tx), {
-      aliadoId: datos.aliadoId,
-      categoriaId,
-      origen,
-    });
-    const comision = calcularComision(totales.subtotal, porcentaje);
 
     // Lo último antes de insertar: el bloqueo del consecutivo se retiene solo hasta el COMMIT.
     const codigo = await this.codigos.siguiente(tx, 'ZA');
@@ -148,14 +139,6 @@ export class PedidosService {
       notas: datos.notas,
     });
     await this.creacion.insertarItems(tx, id, lineas);
-    await this.creacion.insertarComision(tx, {
-      pedidoId: id,
-      aliadoId: datos.aliadoId,
-      categoriaId,
-      base: totales.subtotal,
-      porcentaje,
-      ...comision,
-    });
     await this.repo.registrarEvento(tx, {
       pedidoId: id,
       anterior: null,
@@ -195,7 +178,7 @@ export class PedidosService {
 
   /**
    * Cambia el estado aplicando la máquina de estados, todo en UNA transacción: el pedido, el evento de trazabilidad
-   * (solo se agrega), el inventario, el pago y la comisión/liquidación se mueven juntos o no se mueve nada.
+   * (solo se agrega), el inventario y el pago se mueven juntos o no se mueve nada.
    */
   async cambiarEstado(usuario: UsuarioAutenticado, idOCodigo: string, cambio: CambioEstadoDto): Promise<PedidoDto> {
     const id = await this.db.transaccion(async (tx) => {
@@ -230,8 +213,6 @@ export class PedidosService {
         await this.repo.rechazarPagoPendiente(tx, pedido.id);
       }
 
-      const comision = efectoComision(cambio.estado);
-      if (comision) await this.repo.aplicarEfectoComision(tx, pedido, comision);
       return pedido.id;
     });
     return this.exigirVisible(usuario, id);

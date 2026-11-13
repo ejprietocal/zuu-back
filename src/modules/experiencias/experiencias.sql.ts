@@ -30,7 +30,7 @@ export const COLUMNAS_RESUMEN = `
   pr.precio AS precio_desde, pr.unidad_precio AS unidad_precio_desde,
   (SELECT count(*) FROM experiencias e WHERE e.establecimiento_id = est.id AND e.activa) AS num_experiencias,
   EXISTS (SELECT 1 FROM experiencias e WHERE e.establecimiento_id = est.id AND e.activa AND ${SQL_PROMOCION_VIGENTE}) AS con_promocion,
-  est.plan, est.destacado, est.verificado`;
+  membresia_destacada(est.usuario_id) AS destacado, est.verificado`;
 
 /** Columnas del perfil completo (resumen + detalle). */
 export const COLUMNAS_DETALLE = `${COLUMNAS_RESUMEN},
@@ -56,7 +56,7 @@ export const COLUMNAS_EXPERIENCIA = `
   e.duracion_minutos, e.capacidad_maxima, e.edad_minima, e.dias,
   to_char(e.hora_inicio, 'HH24:MI') AS hora_inicio, to_char(e.hora_fin, 'HH24:MI') AS hora_fin,
   e.incluye, e.no_incluye, e.recomendaciones, e.imagen, e.galeria, e.video_url, e.promocion,
-  to_char(e.promocion_hasta, 'YYYY-MM-DD') AS promocion_hasta, e.activa, e.destacada, e.orden,
+  to_char(e.promocion_hasta, 'YYYY-MM-DD') AS promocion_hasta, e.activa, e.orden,
   e.created_at AS creada_en, e.updated_at AS actualizada_en`;
 
 /** Columnas de una solicitud (`Solicitud`), con el nombre del establecimiento y el título de la experiencia. */
@@ -75,8 +75,11 @@ export const sqlEventos30d = (tipo: string): string =>
   `(SELECT count(*) FROM establecimiento_eventos ev
      WHERE ev.establecimiento_id = est.id AND ev.tipo = '${tipo}' AND ev.created_at >= now() - interval '30 days')`;
 
-/** Peso del plan para ordenar por relevancia (premium 3 > básico 2 > gratis 1). */
-export const SQL_PESO_PLAN = `(CASE est.plan WHEN 'premium' THEN 3 WHEN 'basico' THEN 2 ELSE 1 END)`;
+/**
+ * Orden por relevancia del catálogo (§3.4 del contrato de Experiencias, con la prioridad de la membresía del contrato de
+ * membresías, R7): primero la prioridad del plan del dueño (0 sin dueño o sin membresía), luego validados y recientes.
+ */
+export const ORDEN_RELEVANCIA = `membresia_prioridad(est.usuario_id) DESC, est.verificado DESC, est.created_at DESC, est.id`;
 
-/** Orden por relevancia del catálogo (§3.4). */
-export const ORDEN_RELEVANCIA = `est.destacado DESC, ${SQL_PESO_PLAN} DESC, est.verificado DESC, est.created_at DESC, est.id`;
+/** Nombre del plan de la membresía vigente del dueño del establecimiento `est` (`NULL` si no tiene o no hay dueño). */
+export const SQL_PLAN_VIGENTE = `(SELECT v.plan_nombre FROM v_membresia_vigente v WHERE v.usuario_id = est.usuario_id)`;

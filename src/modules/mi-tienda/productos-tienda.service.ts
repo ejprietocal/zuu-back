@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { DatabaseService } from '../../database/database.service.js';
 import type { Consulta } from '../../database/consulta.js';
+import { ErroresMembresia, limitesDe, publicacionesActivas, superaLimite } from '../../common/membresias/limites.js';
 import { armarPagina, resolverPagina, type Pagina } from '../../common/utils/paginacion.js';
 import { esUuid } from '../../common/utils/texto.js';
 import {
@@ -59,6 +60,7 @@ export class ProductosTiendaService {
     const p = this.validar(dto);
     const id = await this.db.transaccion(async (tx) => {
       await this.exigirCategoria(tx, p.categoriaId);
+      if (p.activo) await this.exigirCupo(tx, aliadoId);
       const principal = unidadPrincipal(p.unidades)!;
       const tienda = await this.repo.slugDeTienda(tx, aliadoId);
       const base = slugificar(`${p.nombre} ${principal.nombre} ${tienda}`);
@@ -86,6 +88,8 @@ export class ProductosTiendaService {
       if (!producto) throw ErroresTienda.productoNoEncontrado();
       const p = this.validar(dto);
       await this.exigirCategoria(tx, p.categoriaId);
+      // Reactivar un producto oculto cuenta como una publicación nueva; editar uno que ya está activo, no.
+      if (p.activo && !producto.activo) await this.exigirCupo(tx, aliadoId);
 
       const actuales = await this.repo.unidadesActuales(tx, producto.id);
       const idsActuales = new Set(actuales.map((u) => u.id));
@@ -125,6 +129,7 @@ export class ProductosTiendaService {
     const id = await this.db.transaccion(async (tx) => {
       const producto = await this.repo.bloquear(tx, aliadoId, idOSlug);
       if (!producto) throw ErroresTienda.productoNoEncontrado();
+      if (cambio.activo && !producto.activo) await this.exigirCupo(tx, aliadoId);
       await this.repo.cambiarActivo(tx, producto.id, cambio.activo);
       return producto.id;
     });
@@ -200,6 +205,20 @@ export class ProductosTiendaService {
       descripcion: p.descripcion,
       activo: p.activo,
     };
+  }
+
+  /**
+   * Límite de publicaciones de la membresía (contrato de membresías, R7): agregar un producto activo más no puede pasar el
+   * máximo del plan vigente. Sin membresía vigente, o sin exigir membresía, no se restringe nada.
+   */
+  private async exigirCupo(tx: Consulta, aliadoId: string): Promise<void> {
+    const usuarioId = await this.repo.usuarioDeTienda(tx, aliadoId);
+    if (!usuarioId) return;
+    const { publicaciones } = await limitesDe(tx, usuarioId);
+    if (publicaciones === null) return;
+    if (superaLimite(await publicacionesActivas(tx, usuarioId, 'vendedor'), publicaciones)) {
+      throw ErroresMembresia.limitePublicaciones(publicaciones);
+    }
   }
 
   private async exigirCategoria(tx: Consulta, categoriaId: string): Promise<void> {

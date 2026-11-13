@@ -46,11 +46,17 @@ export class AliadosService {
     return this.repo.calificaciones(aliado.id);
   }
 
-  /** Pública solo si está aprobada; el dueño y el administrador pueden ver su tienda aunque esté pendiente. */
+  /**
+   * Pública solo si está aprobada y se expone por su membresía (contrato de membresías, R7); el dueño y el
+   * administrador pueden ver su tienda aunque esté pendiente, suspendida o sin membresía vigente.
+   */
   private async exigirVisible(idOSlug: string, usuario?: UsuarioAutenticado): Promise<AliadoDto> {
     const aliado = await this.repo.buscar(idOSlug);
     const esDuenoOAdmin = !!usuario && (usuario.roles.includes('admin') || usuario.aliadoId === aliado?.id);
-    if (!aliado || (aliado.estado !== 'aprobado' && !esDuenoOAdmin)) throw Errores.aliadoNoEncontrado();
+    if (!aliado) throw Errores.aliadoNoEncontrado();
+    if (!esDuenoOAdmin && (aliado.estado !== 'aprobado' || !(await this.repo.estaExpuesta(aliado.id)))) {
+      throw Errores.aliadoNoEncontrado();
+    }
     return aliado;
   }
 }

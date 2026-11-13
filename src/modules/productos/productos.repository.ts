@@ -27,7 +27,10 @@ export interface FiltroListadoProductos {
 }
 
 export interface OpcionesVisibilidad {
-  /** Público: solo productos de tiendas aprobadas. El detalle de la propia tienda puede incluir las pendientes. */
+  /**
+   * Público: solo productos de tiendas aprobadas y expuestas por su membresía (`membresia_expone`; las sin dueño y todo si
+   * no se exige membresía). El detalle de la propia tienda (ya validado por quien llama) puede incluir las demás.
+   */
   soloAprobados: boolean;
 }
 
@@ -64,6 +67,7 @@ interface FilaProducto {
   aliadoDepartamentoNombre: string;
   aliadoCalificacion: number;
   aliadoNumCalificaciones: number;
+  aliadoDestacado: boolean;
   // Solo con municipio de entrega:
   distanciaKm?: number | null;
   cubreMunicipio?: boolean;
@@ -93,7 +97,8 @@ const COLUMNAS = `
   c.slug AS categoria_slug, c.nombre AS categoria_nombre,
   a.slug AS aliado_slug, a.nombre AS aliado_nombre, a.logo AS aliado_logo, a.verificado AS aliado_verificado,
   a.municipio_id AS aliado_municipio_id, am.nombre AS aliado_municipio_nombre, ad.nombre AS aliado_departamento_nombre,
-  a.calificacion AS aliado_calificacion, a.num_calificaciones AS aliado_num_calificaciones`;
+  a.calificacion AS aliado_calificacion, a.num_calificaciones AS aliado_num_calificaciones,
+  membresia_destacada(a.usuario_id) AS aliado_destacado`;
 
 const COLUMNAS_LOGISTICA = `,
   distancia_km(am.lat, am.lng, dest.lat, dest.lng) AS distancia_km,
@@ -215,7 +220,7 @@ export class ProductosRepository {
     }
 
     const donde: string[] = ['p.activo'];
-    if (opciones.soloAprobados) donde.push(`a.estado = 'aprobado'`);
+    if (opciones.soloAprobados) donde.push(`a.estado = 'aprobado'`, 'membresia_expone(a.usuario_id)');
     if (filtro.q?.trim()) {
       donde.push(
         `unaccent(lower(concat_ws(' ', p.nombre, p.marca, p.descripcion, c.nombre, a.nombre))) LIKE '%' || unaccent(lower(${p(escaparLike(filtro.q.trim()))})) || '%' ESCAPE '\\'`,
@@ -225,7 +230,7 @@ export class ProductosRepository {
     if (filtro.departamentoId) donde.push(`am.departamento_id = ${p(filtro.departamentoId)}::uuid`);
     if (filtro.aliadoId) donde.push(`p.aliado_id = ${p(filtro.aliadoId)}::uuid`);
     if (filtro.ids) donde.push(`p.id = ANY(${p(filtro.ids)}::uuid[])`);
-    if (filtro.destacados) donde.push('p.destacado');
+    if (filtro.destacados) donde.push('(p.destacado OR membresia_destacada(a.usuario_id))');
     if (filtro.soloDisponibles) donde.push(`${STOCK_TOTAL} > 0`);
     if (conMunicipio && filtro.soloCobertura) donde.push('cob.id IS NOT NULL');
     if (conMunicipio && filtro.distanciaMaxKm) donde.push(`${distancia} <= ${p(filtro.distanciaMaxKm)}`);
@@ -235,7 +240,8 @@ export class ProductosRepository {
 
   /** Criterio de orden (siempre con desempate por id para que la paginación sea estable). */
   private ordenSql(filtro: FiltroListadoProductos): string {
-    const relevancia = `p.destacado DESC, (${STOCK_TOTAL} > 0) DESC, p.calificacion DESC, p.nombre ASC`;
+    // La prioridad del plan del proveedor manda; después, lo que ya había (destacado, con existencias, calificación).
+    const relevancia = `membresia_prioridad(a.usuario_id) DESC, p.destacado DESC, (${STOCK_TOTAL} > 0) DESC, p.calificacion DESC, p.nombre ASC`;
     switch (filtro.orden ?? 'relevancia') {
       case 'precio_asc':
         return `${PRECIO_DESDE} ASC, p.nombre ASC, p.id`;
@@ -283,6 +289,7 @@ export class ProductosRepository {
         departamentoNombre: f.aliadoDepartamentoNombre,
         calificacion: f.aliadoCalificacion,
         numCalificaciones: f.aliadoNumCalificaciones,
+        destacado: f.aliadoDestacado,
       },
       categoriaSlug: f.categoriaSlug,
       categoriaNombre: f.categoriaNombre,

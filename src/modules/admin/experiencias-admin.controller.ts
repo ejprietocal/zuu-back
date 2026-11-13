@@ -19,7 +19,7 @@ import { ErrorApiDto } from '../../common/dto/error-api.dto.js';
 import type { Pagina } from '../../common/utils/paginacion.js';
 import {
   CambiosEstablecimientoDto,
-  CambiosExperienciaAdminDto,
+  CambiosExperienciaDto,
   CambiosSolicitudDto,
   ControlEstablecimientoDto,
   FiltroEstablecimientosAdminDto,
@@ -53,7 +53,7 @@ export class ExperienciasAdminController {
     summary: 'Listar establecimientos',
     description:
       'Todos, sea cual sea su estado. Los pendientes primero; paginado (20 por defecto, máx. 100). Filtros: `q`, `estado`, ' +
-      '`tipo`, `plan`, `verificado`, `destacado`, `departamentoId`, `sinPropietario`.',
+      '`tipo`, `verificado`, `departamentoId`, `sinPropietario`. Cada fila trae `planVigente` (el plan de la membresía del dueño).',
   })
   @ApiRespuestaPaginada(EstablecimientoAdminDto)
   listar(@Query() filtro: FiltroEstablecimientosAdminDto): Promise<Pagina<EstablecimientoAdminDto>> {
@@ -101,11 +101,11 @@ export class ExperienciasAdminController {
 
   @Patch('establecimientos/:id')
   @ApiOperation({
-    summary: 'Publicar, suspender, validar, destacar, plan, tienda y dueño',
+    summary: 'Publicar, suspender, validar, tienda y dueño',
     description:
       'Un único PATCH con al menos un campo (`SIN_CAMBIOS`). `estado: publicado` exige perfil completo; `estado: suspendido` ' +
-      'exige `motivo` (5 a 300 caracteres). `verificado` = información validada (no es una certificación oficial). `plan` y ' +
-      '`destacado` son etiquetas sin cobro. `aliadoId` y `usuarioId` aceptan `null` para soltar.',
+      'exige `motivo` (5 a 300 caracteres). `verificado` = información validada (no es una certificación oficial). El plan y la ' +
+      'insignia «Destacado» ya no se editan aquí: salen de la membresía del dueño. `aliadoId` y `usuarioId` aceptan `null` para soltar.',
   })
   @ApiParam({ name: 'id', format: 'uuid' })
   @ApiOkResponse({ type: EstablecimientoGestionDto })
@@ -124,12 +124,12 @@ export class ExperienciasAdminController {
   @ApiCreatedResponse({ type: ExperienciaDto })
   @ApiBadRequestResponse({ description: 'VALIDACION_FALLIDA con `detalles` por campo', type: ErrorApiDto })
   @ApiNotFoundResponse({ description: 'ESTABLECIMIENTO_NO_ENCONTRADO', type: ErrorApiDto })
-  crearExperiencia(@Param('id') id: string, @Body() cuerpo: CambiosExperienciaAdminDto): Promise<ExperienciaDto> {
+  crearExperiencia(@Param('id') id: string, @Body() cuerpo: CambiosExperienciaDto): Promise<ExperienciaDto> {
     return this.experiencias.crearExperiencia(id, cuerpo);
   }
 
   @Put('experiencias/:id')
-  @ApiOperation({ summary: 'Guardar una experiencia', description: 'Reemplazo total (incluye `destacada`).' })
+  @ApiOperation({ summary: 'Guardar una experiencia', description: 'Reemplazo total de los campos editables.' })
   @ApiParam({ name: 'id', format: 'uuid' })
   @ApiOkResponse({ type: ExperienciaDto })
   @ApiBadRequestResponse({ description: 'VALIDACION_FALLIDA con `detalles` por campo', type: ErrorApiDto })
@@ -138,7 +138,7 @@ export class ExperienciasAdminController {
     description: 'PERFIL_INCOMPLETO (si dejaría sin experiencias activas a un establecimiento publicado)',
     type: ErrorApiDto,
   })
-  guardarExperiencia(@Param('id') id: string, @Body() cuerpo: CambiosExperienciaAdminDto): Promise<ExperienciaDto> {
+  guardarExperiencia(@Param('id') id: string, @Body() cuerpo: CambiosExperienciaDto): Promise<ExperienciaDto> {
     return this.experiencias.guardarExperiencia(id, cuerpo);
   }
 

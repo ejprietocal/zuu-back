@@ -22,7 +22,6 @@ import type {
   EstadoSolicitud,
   EventoEstablecimiento,
   OrdenCatalogo,
-  PlanEstablecimiento,
   TipoEstablecimiento,
 } from './domain/vocabularios.js';
 import {
@@ -38,6 +37,7 @@ import {
   JOIN_PRECIO_DESDE,
   JOIN_PROPIETARIO,
   ORDEN_RELEVANCIA,
+  SQL_PLAN_VIGENTE,
   sqlEventos30d,
 } from './experiencias.sql.js';
 
@@ -56,9 +56,7 @@ export interface FiltroAdmin {
   q?: string;
   estado?: EstadoEstablecimiento;
   tipo?: TipoEstablecimiento;
-  plan?: PlanEstablecimiento;
   verificado?: boolean;
-  destacado?: boolean;
   departamentoId?: string;
   sinPropietario?: boolean;
 }
@@ -83,14 +81,14 @@ export interface BaseDeCompletitud extends DatosDeCompletitud {
   usuarioId: string | null;
   aliadoId: string | null;
   verificado: boolean;
+  /** Galería actual (para que el límite de fotos de la membresía solo frene lo que AGREGA). */
+  galeria: string[];
 }
 
 export interface ControlRepo {
   estado?: EstadoDestinoAdmin;
   motivo?: string;
   verificado?: boolean;
-  destacado?: boolean;
-  plan?: PlanEstablecimiento;
   aliadoId?: string | null;
   usuarioId?: string | null;
 }
@@ -133,7 +131,8 @@ export class ExperienciasRepository {
       parametros.push(valor);
       return `$${parametros.length}`;
     };
-    const donde = [`est.estado = 'publicado'`];
+    // Publicado y con membresía vigente del dueño (los sin dueño y todo sin exigir membresía pasan: contrato de membresías, R7).
+    const donde = [`est.estado = 'publicado'`, 'membresia_expone(est.usuario_id)'];
     if (filtro.departamentoId) donde.push(`m.departamento_id = ${par(filtro.departamentoId)}::uuid`);
     if (filtro.municipioId) donde.push(`est.municipio_id = ${par(filtro.municipioId)}::uuid`);
     if (filtro.tipo) donde.push(`est.tipo = ${par(filtro.tipo)}::text`);
@@ -142,7 +141,7 @@ export class ExperienciasRepository {
         `EXISTS (SELECT 1 FROM experiencias e WHERE e.establecimiento_id = est.id AND e.activa AND e.categoria = ${par(filtro.categoria)}::text)`,
       );
     }
-    if (filtro.destacado) donde.push('est.destacado');
+    if (filtro.destacado) donde.push('membresia_destacada(est.usuario_id)');
     if (filtro.q?.trim()) {
       donde.push(
         coincide(
@@ -175,19 +174,19 @@ export class ExperienciasRepository {
     return { filas, total };
   }
 
-  /** Perfil público de un establecimiento PUBLICADO por su slug. */
+  /** Perfil público de un establecimiento PUBLICADO (y con membresía vigente de su dueño) por su slug. */
   detallePublico(slug: string, ejecutor: Consulta = this.db): Promise<FilaDetalle | undefined> {
     return ejecutor.fila<FilaDetalle>(
       `SELECT ${COLUMNAS_DETALLE} ${DESDE_ESTABLECIMIENTO} ${JOIN_PRECIO_DESDE} ${JOIN_ALIADO_PUBLICO}
-        WHERE est.slug = $1::text AND est.estado = 'publicado'`,
+        WHERE est.slug = $1::text AND est.estado = 'publicado' AND membresia_expone(est.usuario_id)`,
       [slug],
     );
   }
 
-  /** Id de un establecimiento publicado por su slug (para solicitudes y eventos). */
+  /** Id de un establecimiento publicado y expuesto por su slug (para solicitudes y eventos). */
   async idPublicadoPorSlug(slug: string, ejecutor: Consulta = this.db): Promise<string | undefined> {
     const fila = await ejecutor.fila<{ id: string }>(
-      `SELECT id FROM establecimientos WHERE slug = $1::text AND estado = 'publicado'`,
+      `SELECT id FROM establecimientos WHERE slug = $1::text AND estado = 'publicado' AND membresia_expone(usuario_id)`,
       [slug],
     );
     return fila?.id;
@@ -235,7 +234,7 @@ export class ExperienciasRepository {
   bloquear(tx: Consulta, id: string): Promise<BaseDeCompletitud | undefined> {
     return tx.fila<BaseDeCompletitud>(
       `SELECT est.id, est.tipo, est.resumen, est.descripcion, est.telefono, est.whatsapp, est.condiciones,
-              est.bioseguridad, est.estado, est.usuario_id, est.aliado_id, est.verificado,
+              est.bioseguridad, est.estado, est.usuario_id, est.aliado_id, est.verificado, est.galeria,
               (SELECT count(*) FROM experiencias e WHERE e.establecimiento_id = est.id AND e.activa) AS experiencias_activas
          FROM establecimientos est
         WHERE est.id = $1::uuid
@@ -248,7 +247,7 @@ export class ExperienciasRepository {
   datosDeCompletitud(id: string, ejecutor: Consulta): Promise<BaseDeCompletitud | undefined> {
     return ejecutor.fila<BaseDeCompletitud>(
       `SELECT est.id, est.tipo, est.resumen, est.descripcion, est.telefono, est.whatsapp, est.condiciones,
-              est.bioseguridad, est.estado, est.usuario_id, est.aliado_id, est.verificado,
+              est.bioseguridad, est.estado, est.usuario_id, est.aliado_id, est.verificado, est.galeria,
               (SELECT count(*) FROM experiencias e WHERE e.establecimiento_id = est.id AND e.activa) AS experiencias_activas
          FROM establecimientos est
         WHERE est.id = $1::uuid`,
@@ -349,7 +348,7 @@ export class ExperienciasRepository {
     return fila.id;
   }
 
-  /** Reemplazo total de los campos editables (no toca estado, plan, verificado, destacado, tienda ni dueño). */
+  /** Reemplazo total de los campos editables (no toca estado, verificado, tienda ni dueño). */
   async actualizar(tx: Consulta, id: string, e: EstablecimientoEntrada): Promise<void> {
     await tx.ejecutar(
       `UPDATE establecimientos
@@ -401,8 +400,6 @@ export class ExperienciasRepository {
       sets.push(`verificado = ${v}::boolean`);
       sets.push(`verificado_en = CASE WHEN ${v}::boolean THEN COALESCE(verificado_en, now()) ELSE NULL END`);
     }
-    if (c.destacado !== undefined) sets.push(`destacado = ${par(c.destacado)}::boolean`);
-    if (c.plan !== undefined) sets.push(`plan = ${par(c.plan)}::text`);
     if (c.aliadoId !== undefined) sets.push(`aliado_id = ${par(c.aliadoId)}::uuid`);
     if (c.usuarioId !== undefined) sets.push(`usuario_id = ${par(c.usuarioId)}::uuid`);
     if (sets.length === 0) return;
@@ -446,9 +443,7 @@ export class ExperienciasRepository {
     const donde: string[] = [];
     if (filtro.estado) donde.push(`est.estado = ${par(filtro.estado)}::text`);
     if (filtro.tipo) donde.push(`est.tipo = ${par(filtro.tipo)}::text`);
-    if (filtro.plan) donde.push(`est.plan = ${par(filtro.plan)}::text`);
     if (filtro.verificado !== undefined) donde.push(`est.verificado = ${par(filtro.verificado)}::boolean`);
-    if (filtro.destacado !== undefined) donde.push(`est.destacado = ${par(filtro.destacado)}::boolean`);
     if (filtro.departamentoId) donde.push(`m.departamento_id = ${par(filtro.departamentoId)}::uuid`);
     if (filtro.sinPropietario) donde.push('est.usuario_id IS NULL');
     if (filtro.q?.trim()) {
@@ -471,6 +466,7 @@ export class ExperienciasRepository {
     const filas = await this.db.filas<FilaAdmin>(
       `SELECT ${COLUMNAS_RESUMEN}, est.estado, est.motivo_suspension,
               u.id AS propietario_id, u.nombre AS propietario_nombre, u.email AS propietario_email,
+              ${SQL_PLAN_VIGENTE} AS plan_vigente,
               (SELECT count(*) FROM experiencia_solicitudes s WHERE s.establecimiento_id = est.id AND s.estado = 'nueva') AS solicitudes_nuevas,
               est.created_at AS creado_en
          ${DESDE_ESTABLECIMIENTO} ${JOIN_PRECIO_DESDE} ${JOIN_PROPIETARIO}
@@ -494,7 +490,7 @@ export class ExperienciasRepository {
       `SELECT ${COLUMNAS_EXPERIENCIA}
          FROM experiencias e
         WHERE e.establecimiento_id = $1::uuid ${soloActivas ? 'AND e.activa' : ''}
-        ORDER BY ${soloActivas ? 'e.destacada DESC, ' : ''}e.orden, e.titulo, e.id`,
+        ORDER BY e.orden, e.titulo, e.id`,
       [establecimientoId],
     );
   }
@@ -525,20 +521,15 @@ export class ExperienciasRepository {
     ));
   }
 
-  async insertarExperiencia(
-    tx: Consulta,
-    establecimientoId: string,
-    e: ExperienciaEntrada,
-    destacada = false,
-  ): Promise<string> {
+  async insertarExperiencia(tx: Consulta, establecimientoId: string, e: ExperienciaEntrada): Promise<string> {
     const fila = await tx.fila<{ id: string }>(
       `INSERT INTO experiencias (establecimiento_id, titulo, categoria, resumen, descripcion, precio, unidad_precio,
                                  duracion_minutos, capacidad_maxima, edad_minima, dias, hora_inicio, hora_fin, incluye,
                                  no_incluye, recomendaciones, imagen, galeria, video_url, promocion, promocion_hasta,
-                                 activa, destacada, orden)
+                                 activa, orden)
        SELECT $1::uuid, $2::text, $3::text, $4::text, $5::text, $6::numeric, $7::text, $8::integer, $9::integer,
               $10::smallint, $11::text[], $12::time, $13::time, $14::text[], $15::text[], $16::text, $17::text,
-              $18::text[], $19::text, $20::text, $21::date, $22::boolean, $23::boolean,
+              $18::text[], $19::text, $20::text, $21::date, $22::boolean,
               COALESCE((SELECT max(orden) + 1 FROM experiencias WHERE establecimiento_id = $1::uuid), 0)
        RETURNING id`,
       [
@@ -564,15 +555,14 @@ export class ExperienciasRepository {
         e.promocion,
         e.promocionHasta,
         e.activa,
-        destacada,
       ],
     );
     if (!fila) throw new Error('El INSERT de experiencia no devolvió id.');
     return fila.id;
   }
 
-  /** Reemplazo total de los campos editables; `destacada` solo cambia si llega (el admin). */
-  async actualizarExperiencia(tx: Consulta, id: string, e: ExperienciaEntrada, destacada?: boolean): Promise<void> {
+  /** Reemplazo total de los campos editables. */
+  async actualizarExperiencia(tx: Consulta, id: string, e: ExperienciaEntrada): Promise<void> {
     await tx.ejecutar(
       `UPDATE experiencias
           SET titulo = $2::text, categoria = $3::text, resumen = $4::text, descripcion = $5::text, precio = $6::numeric,
@@ -580,7 +570,7 @@ export class ExperienciasRepository {
               edad_minima = $10::smallint, dias = $11::text[], hora_inicio = $12::time, hora_fin = $13::time,
               incluye = $14::text[], no_incluye = $15::text[], recomendaciones = $16::text, imagen = $17::text,
               galeria = $18::text[], video_url = $19::text, promocion = $20::text, promocion_hasta = $21::date,
-              activa = $22::boolean, destacada = COALESCE($23::boolean, destacada)
+              activa = $22::boolean
         WHERE id = $1::uuid`,
       [
         id,
@@ -605,7 +595,6 @@ export class ExperienciasRepository {
         e.promocion,
         e.promocionHasta,
         e.activa,
-        destacada ?? null,
       ],
     );
   }

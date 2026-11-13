@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { Consulta } from '../../database/consulta.js';
 import type { MetodoPago, OrigenPedido } from '../../common/types/dominio.js';
-import type { ReglaComision } from '../comisiones/domain/comisiones.js';
 import type { LineaPedido, UnidadDisponible } from './domain/nuevo-pedido.js';
 
 export interface DatosPedidoNuevo {
@@ -18,16 +17,6 @@ export interface DatosPedidoNuevo {
   notas?: string;
 }
 
-export interface DatosComisionNueva {
-  pedidoId: string;
-  aliadoId: string;
-  categoriaId: string;
-  base: number;
-  porcentaje: number;
-  valor: number;
-  netoAliado: number;
-}
-
 /**
  * Lecturas y escrituras de la creación de un pedido. Todo recibe el ejecutor `tx` de la transacción en curso:
  * nunca se usa el pool dentro de ella (con muchas altas simultáneas, cada transacción retendría una conexión
@@ -39,8 +28,11 @@ export class PedidosCreacionRepository {
     return tx.fila('SELECT nombre, activo FROM usuarios WHERE id = $1::uuid', [id]);
   }
 
-  async aliado(tx: Consulta, id: string): Promise<{ nombre: string; estado: string } | undefined> {
-    return tx.fila('SELECT nombre, estado FROM aliados WHERE id = $1::uuid', [id]);
+  /** `expuesta`: la membresía del dueño permite que la tienda venda hoy (contrato de membresías, R7). */
+  async aliado(tx: Consulta, id: string): Promise<{ nombre: string; estado: string; expuesta: boolean } | undefined> {
+    return tx.fila('SELECT nombre, estado, membresia_expone(usuario_id) AS expuesta FROM aliados WHERE id = $1::uuid', [
+      id,
+    ]);
   }
 
   async existeMunicipio(tx: Consulta, id: string): Promise<boolean> {
@@ -74,13 +66,6 @@ export class PedidosCreacionRepository {
          LEFT JOIN inventarios i ON i.producto_unidad_id = u.id
         WHERE u.id = ANY($1::uuid[]) AND p.aliado_id = $2::uuid AND p.activo`,
       [unidadIds, aliadoId],
-    );
-  }
-
-  /** Reglas de comisión activas (dentro de la transacción; el dominio decide cuál aplica). */
-  reglasDeComision(tx: Consulta): Promise<ReglaComision[]> {
-    return tx.filas<ReglaComision>(
-      'SELECT alcance, aliado_id, categoria_id, tipo_operacion, porcentaje, activo FROM comision_config WHERE activo',
     );
   }
 
@@ -127,15 +112,6 @@ export class PedidosCreacionRepository {
         lineas.map((l) => l.precioUnitario),
         lineas.map((l) => l.subtotal),
       ],
-    );
-  }
-
-  /** La comisión nace «pendiente» con el porcentaje congelado al momento de la venta. */
-  async insertarComision(tx: Consulta, c: DatosComisionNueva): Promise<void> {
-    await tx.ejecutar(
-      `INSERT INTO comisiones (pedido_id, aliado_id, categoria_id, base, porcentaje, valor, neto_aliado, estado)
-       VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, $6, $7, 'pendiente')`,
-      [c.pedidoId, c.aliadoId, c.categoriaId, c.base, c.porcentaje, c.valor, c.netoAliado],
     );
   }
 }

@@ -33,8 +33,7 @@ const COLUMNAS = `
   (SELECT count(*) FROM productos p WHERE p.aliado_id = a.id) AS num_productos,
   (SELECT count(*) FROM productos p WHERE p.aliado_id = a.id AND p.activo) AS num_productos_activos,
   (SELECT count(*) FROM pedidos pe WHERE pe.aliado_id = a.id) AS num_pedidos,
-  (SELECT COALESCE(sum(pe.subtotal), 0) FROM pedidos pe WHERE pe.aliado_id = a.id AND pe.estado IN ${ESTADOS_VENTA_SQL}) AS ventas,
-  (SELECT COALESCE(sum(c.valor), 0) FROM comisiones c WHERE c.aliado_id = a.id AND c.estado <> 'anulada') AS comisiones_generadas`;
+  (SELECT COALESCE(sum(pe.subtotal), 0) FROM pedidos pe WHERE pe.aliado_id = a.id AND pe.estado IN ${ESTADOS_VENTA_SQL}) AS ventas`;
 
 const DESDE = `
   FROM aliados a

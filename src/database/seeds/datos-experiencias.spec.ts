@@ -15,10 +15,15 @@ import {
   CATEGORIAS_EXPERIENCIA,
   ESTADOS_ESTABLECIMIENTO,
   ESTADOS_SOLICITUD,
-  PLANES_ESTABLECIMIENTO,
   TIPOS_ESTABLECIMIENTO,
 } from '../../modules/experiencias/domain/vocabularios.js';
 import { construirSqlExperiencias, hashDeLaDemo, type DatosExperiencias } from './experiencias-sql.js';
+
+/**
+ * El JSON de la demo conserva `plan` y `destacado` porque la migración 0102 (ya aplicada, congelada) todavía inserta esas
+ * columnas; la 0105 las quita después. El plan de verdad ahora sale de la membresía del dueño (contrato de membresías).
+ */
+const PLANES_DE_LA_0102 = ['gratis', 'basico', 'premium'] as const;
 
 const MIGRACIONES = join(import.meta.dirname, '..', 'migrations');
 const datos = JSON.parse(
@@ -80,7 +85,7 @@ describe('dataset de demostración de Experiencias (seeds/data/experiencias.json
   it('todos los valores están dentro de los vocabularios y de las reglas de negocio del back', () => {
     for (const e of datos.establecimientos) {
       expect(TIPOS_ESTABLECIMIENTO).toContain(e.tipo);
-      expect(PLANES_ESTABLECIMIENTO).toContain(e.plan);
+      expect(PLANES_DE_LA_0102).toContain(e.plan);
       expect(ESTADOS_ESTABLECIMIENTO).toContain(e.estado);
       const entrada = normalizarEstablecimiento(e as EstablecimientoEntrada);
       expect(validarEstablecimiento(entrada), e.slug).toEqual({});

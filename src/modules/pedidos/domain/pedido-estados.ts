@@ -96,7 +96,7 @@ export function rolEnPedido(usuario: QuienActua, pedido: DuenosDelPedido): Rol {
   return 'comprador';
 }
 
-// ───────────── Efectos colaterales de cada cambio de estado ─────────────
+// ───────────── Efecto colateral de cada cambio de estado ─────────────
 
 /**
  * Inventario: se descuenta al confirmar y se repone si el pedido se cancela o devuelve después de haber descontado.
@@ -107,27 +107,4 @@ export function efectoInventario(anterior: EstadoPedido, nuevo: EstadoPedido): -
   if (['cancelado', 'devuelto'].includes(nuevo) && ['confirmado', 'entregado', 'en_reclamacion'].includes(anterior))
     return 1;
   return 0;
-}
-
-export type EfectoComision =
-  /** Pedido entregado: la comisión se confirma y entra a la liquidación abierta del periodo. */
-  | { accion: 'confirmar' }
-  /** Pedido que no se completó: la comisión se anula (valor y neto en 0). */
-  | { accion: 'anular' }
-  /** Reclamación abierta: la comisión vuelve a pendiente y sale de la liquidación. */
-  | { accion: 'suspender' };
-
-export function efectoComision(nuevo: EstadoPedido): EfectoComision | null {
-  switch (nuevo) {
-    case 'entregado':
-      return { accion: 'confirmar' };
-    case 'cancelado':
-    case 'rechazado':
-    case 'devuelto':
-      return { accion: 'anular' };
-    case 'en_reclamacion':
-      return { accion: 'suspender' };
-    default:
-      return null;
-  }
 }

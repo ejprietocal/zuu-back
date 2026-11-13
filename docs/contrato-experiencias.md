@@ -1,5 +1,11 @@
 # CONTRATO REST · Zu-Agroo Experiencias (agroturismo y turismo rural) · v1.0
 
+> **Nota (membresías):** este contrato se escribió antes de la reestructuración del cobro. Con el contrato de membresías ([`contrato-membresias.md`](contrato-membresias.md), §4)
+> cambia lo siguiente y **manda ese documento**: `plan`, `destacado` y `destacada` ya no existen como campos editables (la migración `0105_experiencias_sin_plan` los quita);
+> `destacado` sigue en `EstablecimientoResumen` pero se **deriva de la membresía** del dueño, el orden por `relevancia` usa la **prioridad** del plan, la lista del admin trae
+> `planVigente`, `ControlEstablecimiento` y `CambiosExperienciaAdmin` pierden `plan`/`destacado`/`destacada`, y el catálogo solo muestra establecimientos con membresía
+> vigente (los sin dueño quedan exentos). Los límites de publicaciones, fotos y video del plan responden `409 LIMITE_MEMBRESIA`.
+
 Rama `experiencias` en `zuu-back` y `zuu-front` · Base: `/api/v1` (el front antepone `apiUrl`, que ya incluye `/api/v1`).
 
 Origen: *Propuesta ZU-AGROO Experiencias* (Word). Esta es la **única fuente de verdad** para que el back (NestJS 12 + `pg`) y el front (Angular 21) se construyan en paralelo. Las **formas exactas** de cada objeto (campos, nulos, vocabularios) están en TypeScript en

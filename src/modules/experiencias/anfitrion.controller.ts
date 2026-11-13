@@ -66,7 +66,7 @@ export class AnfitrionController {
   @ApiOperation({
     summary: 'Guardar mi establecimiento',
     description:
-      'Reemplazo total de los campos editables. Nunca cambia estado, plan, validación, destacado, tienda ni dueño. Si el ' +
+      'Reemplazo total de los campos editables. Nunca cambia estado, validación, tienda ni dueño. Si el ' +
       'establecimiento está publicado y el cambio lo dejaría incompleto, responde `PERFIL_INCOMPLETO` y no guarda nada.',
   })
   @ApiOkResponse({ type: EstablecimientoGestionDto })
@@ -112,7 +112,7 @@ export class AnfitrionController {
   @Put('experiencias/:id')
   @ApiOperation({
     summary: 'Guardar una experiencia',
-    description: 'Reemplazo total de los campos editables (no cambia `destacada`).',
+    description: 'Reemplazo total de los campos editables.',
   })
   @ApiParam({ name: 'id', format: 'uuid' })
   @ApiOkResponse({ type: ExperienciaDto })

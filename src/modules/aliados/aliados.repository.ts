@@ -19,7 +19,8 @@ type FilaAliado = Omit<AliadoDto, 'cobertura' | 'categoriaIds'>;
 const COLUMNAS = `
   a.id, a.slug, a.nombre, a.logo, a.verificado, a.municipio_id, m.nombre AS municipio_nombre, d.nombre AS departamento_nombre,
   a.calificacion, a.num_calificaciones, a.usuario_id, a.descripcion, a.direccion, a.telefono, a.email, a.horario, a.metodos_pago,
-  a.estado, a.visitas, a.lat, a.lng, a.created_at AS creado_en`;
+  a.estado, a.visitas, a.lat, a.lng, a.created_at AS creado_en,
+  membresia_destacada(a.usuario_id) AS destacado`;
 
 const DESDE = `
   FROM aliados a
@@ -30,14 +31,17 @@ const DESDE = `
 export class AliadosRepository {
   constructor(private readonly db: DatabaseService) {}
 
-  /** Tiendas aprobadas, mejor calificadas primero. */
+  /**
+   * Tiendas aprobadas que hoy se exponen (membresía vigente; las sin dueño y todo si no se exige membresía), con la
+   * prioridad de su plan primero y luego las mejor calificadas.
+   */
   async listar(filtro: FiltroListadoAliados): Promise<AliadoDto[]> {
     const parametros: unknown[] = [];
     const p = (valor: unknown): string => {
       parametros.push(valor);
       return `$${parametros.length}`;
     };
-    const donde = [`a.estado = 'aprobado'`];
+    const donde = [`a.estado = 'aprobado'`, 'membresia_expone(a.usuario_id)'];
 
     if (filtro.q?.trim()) {
       donde.push(
@@ -55,10 +59,10 @@ export class AliadosRepository {
         `EXISTS (SELECT 1 FROM aliado_cobertura ac WHERE ac.aliado_id = a.id AND ac.municipio_id = ${p(filtro.municipioId)})`,
       );
     }
-    if (filtro.destacados) donde.push('(a.verificado AND a.calificacion >= 4)');
+    if (filtro.destacados) donde.push('((a.verificado AND a.calificacion >= 4) OR membresia_destacada(a.usuario_id))');
 
     const filas = await this.db.filas<FilaAliado>(
-      `SELECT ${COLUMNAS} ${DESDE} WHERE ${donde.join(' AND ')} ORDER BY a.calificacion DESC, a.visitas DESC, a.nombre`,
+      `SELECT ${COLUMNAS} ${DESDE} WHERE ${donde.join(' AND ')} ORDER BY membresia_prioridad(a.usuario_id) DESC, a.calificacion DESC, a.visitas DESC, a.nombre, a.id`,
       parametros,
     );
     return this.hidratar(filas);
@@ -69,6 +73,15 @@ export class AliadosRepository {
     const columna = esUuid(idOSlug) ? 'a.id' : 'a.slug';
     const filas = await this.db.filas<FilaAliado>(`SELECT ${COLUMNAS} ${DESDE} WHERE ${columna} = $1`, [idOSlug]);
     return (await this.hidratar(filas))[0];
+  }
+
+  /** ¿La tienda puede salir hoy al público por su membresía? (Sin dueño o sin exigir membresía: sí.) */
+  async estaExpuesta(aliadoId: string): Promise<boolean> {
+    const fila = await this.db.fila<{ ok: boolean }>(
+      'SELECT membresia_expone(usuario_id) AS ok FROM aliados WHERE id = $1::uuid',
+      [aliadoId],
+    );
+    return fila?.ok ?? false;
   }
 
   calificaciones(aliadoId: string): Promise<CalificacionDto[]> {

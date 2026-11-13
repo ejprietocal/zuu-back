@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { Errores } from '../../common/exceptions/api-error.js';
+import { ErroresMembresia, limitesDe, publicacionesActivas } from '../../common/membresias/limites.js';
 import { esUuid } from '../../common/utils/texto.js';
 import type { Consulta } from '../../database/consulta.js';
 import { DatabaseService } from '../../database/database.service.js';
@@ -57,9 +58,23 @@ export class MiPerfilService {
       });
 
       if (Object.keys(errores).length) throw ErroresProfesionales.validacion(errores);
+      await this.exigirCupoDeServicios(tx, usuarioId, ficha.servicios.length);
       await this.repo.guardarFicha(tx, propia.id, ficha, conIdsDeServicio(ficha.servicios));
     });
     return this.leer(usuarioId);
+  }
+
+  /**
+   * Límite de publicaciones de la membresía (contrato de membresías, R7): los servicios que llegan pasan a ser TODOS los
+   * activos (los que no llegan se dan de baja). Se rechaza solo si superan el límite Y son más de los que ya tenía activos:
+   * bajar de plan no desactiva nada, solo impide agregar más. Sin membresía vigente no se restringe.
+   */
+  private async exigirCupoDeServicios(tx: Consulta, usuarioId: string, nuevos: number): Promise<void> {
+    const { publicaciones } = await limitesDe(tx, usuarioId);
+    if (publicaciones === null || nuevos <= publicaciones) return;
+    if (nuevos > (await publicacionesActivas(tx, usuarioId, 'profesional'))) {
+      throw ErroresMembresia.limitePublicaciones(publicaciones);
+    }
   }
 
   private async leer(usuarioId: string): Promise<PerfilProfesionalDto> {

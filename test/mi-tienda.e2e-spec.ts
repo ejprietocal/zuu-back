@@ -219,7 +219,6 @@ describe.skipIf(!base)('Mi tienda (e2e, base desechable)', () => {
       pedidosRecibidos: number;
       pedidosPorAceptar: number;
       inventario: { agotados: number; bajos: number };
-      comisiones: { pendiente: number; porLiquidar: number; pagada: number };
       visitas: { periodo: number; total: number };
       ventasPorDia: { fecha: string; ventas: number; pedidos: number; ejemplo?: boolean }[];
       atencion: { pedidos: { codigo: string; items: unknown[] }[]; inventario: { estado: string; cantidad: number }[] };
@@ -279,10 +278,9 @@ describe.skipIf(!base)('Mi tienda (e2e, base desechable)', () => {
       expect(res.body.detalles).toHaveProperty('periodo');
     });
 
-    it('comisiones, pedidos recibidos, catálogo y cobertura son los de SU tienda', async () => {
+    it('pedidos recibidos, catálogo y cobertura son los de SU tienda, y el resumen ya no trae comisiones', async () => {
       const r = await resumen('ricardo', '30d');
-      // ZA-2026-0002 (confirmada $60.000) + ZA-2026-0009 (ajustada $25.920) esperan liquidación
-      expect(r.comisiones).toEqual({ pendiente: 0, porLiquidar: 85_920, pagada: 0 });
+      expect(r).not.toHaveProperty('comisiones');
       expect(r.pedidosRecibidos).toBe(1); // ZA-2026-0002 se creó el 8 de octubre; ZA-2026-0009 el 2 (fuera del periodo)
       expect(r.pedidosPorAceptar).toBe(0);
       expect(r.catalogo).toEqual({ productos: 5, activos: 5 });
@@ -291,7 +289,7 @@ describe.skipIf(!base)('Mi tienda (e2e, base desechable)', () => {
       expect(r.visitas.periodo).toBeGreaterThan(0);
     });
 
-    it('cada vendedor ve solo lo suyo: pedidos por aceptar, por entregar y comisiones pendientes', async () => {
+    it('cada vendedor ve solo lo suyo: pedidos por aceptar y por entregar', async () => {
       const sandra = await resumen('sandra', '30d'); // Río Bravo: ZA-2026-0006 recién creado (cotización)
       expect(sandra.tienda.slug).toBe('rio-bravo');
       expect(sandra.pedidosPorAceptar).toBe(1);
@@ -302,7 +300,6 @@ describe.skipIf(!base)('Mi tienda (e2e, base desechable)', () => {
       const oscar = await resumen('oscar', '30d'); // Maquiagro: ZA-2026-0003 confirmado, ZA-2026-0010 en reclamación
       expect(oscar.ventas.porEntregar).toBe(3_920_000);
       expect(oscar.ventas.total).toBe(0); // en reclamación no cuenta como venta del panel
-      expect(oscar.comisiones.pendiente).toBe(156_800 + 123_420);
       expect(oscar.pedidosPorAceptar).toBe(0);
       expect(oscar.atencion.pedidos).toEqual([]);
     });

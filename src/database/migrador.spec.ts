@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { esMigracionDeDatosDemo, leerMigraciones } from './migrador.js';
+import { esRetiroDeComisiones, excluirDelEsquemaDeDemo } from './datos-demo/base-temporal.js';
 
 describe('migraciones SQL', () => {
   it('cada migración tiene su par up/down y están numeradas en orden', async () => {
@@ -89,7 +90,8 @@ describe('migraciones de la Entrega 2A (profesionales)', () => {
   it('la 0100.down vacía TODAS las tablas de negocio de las migraciones de esquema (si no, TRUNCATE falla por las FK)', async () => {
     const migraciones = await leerMigraciones(directorio, () => false);
     const esquema = migraciones.filter((m) => !esMigracionDeDatosDemo(`${m.version}_${m.nombre}.up.sql`));
-    const referencia = ['roles', 'permisos', 'roles_permisos'];
+    // `membresia_config` es la configuración general (una sola fila): la 0100.down no la vacía.
+    const referencia = ['roles', 'permisos', 'roles_permisos', 'membresia_config'];
     const tablas = esquema.flatMap((m) => tablasDe(m.up)).filter((t) => !referencia.includes(t));
     const truncadas = [...leer('0100_datos_demo.down.sql').matchAll(/public\.(\w+)/g)].map((m) => m[1]);
     expect(tablas).toEqual(expect.arrayContaining(['profesional_municipios', 'profesional_contactos']));
@@ -192,5 +194,75 @@ describe('migraciones de Experiencias (0004 esquema y 0102 datos de demostració
     const { ROLES } = await import('../common/types/rol.js');
     expect(ROLES).toContain('anfitrion');
     expect(leer('0004_experiencias.up.sql')).toMatch(/CHECK \(codigo IN \([^)]*'anfitrion'\)\)/);
+  });
+});
+
+describe('retiro de comisiones (migración 0103)', () => {
+  const directorio = join(import.meta.dirname, 'migrations');
+  const leer = (archivo: string): string => readFileSync(join(directorio, archivo), 'utf8');
+
+  it('corre DESPUÉS de la 0100 congelada (que aún inserta en las tablas de comisiones) y no es de datos de demostración', async () => {
+    const v = (await leerMigraciones(directorio, () => false)).map((m) => m.version);
+    expect(v.indexOf('0103')).toBeGreaterThan(v.indexOf('0100'));
+    expect(v.indexOf('0103')).toBeGreaterThan(v.indexOf('0102'));
+    expect(esMigracionDeDatosDemo('0103_retirar_comisiones.up.sql')).toBe(false);
+  });
+
+  it('el .up borra las tres tablas (comisiones antes que liquidaciones), los permisos y los textos de rol', () => {
+    const up = leer('0103_retirar_comisiones.up.sql');
+    const drops = [...up.matchAll(/^DROP TABLE IF EXISTS (\w+);/gm)].map((m) => m[1]);
+    expect(drops).toEqual(['comisiones', 'liquidaciones', 'comision_config']);
+    expect(up).toMatch(/DELETE FROM roles_permisos[\s\S]*comisiones\.%/);
+    expect(up).toMatch(/DELETE FROM permisos WHERE codigo LIKE 'comisiones\.%'/);
+    // no hay BEGIN/COMMIT (corre dentro de la transacción del migrador) ni se toca ninguna otra tabla de negocio
+    expect(up).not.toMatch(/^\s*(BEGIN|COMMIT)\b/im);
+    expect(up).not.toMatch(/DROP TABLE IF EXISTS (pedidos|pagos|aliados|usuarios)\b/);
+  });
+
+  it('el .down recrea las tres tablas que la 0100.down necesita para su TRUNCATE (reversión encadenada)', () => {
+    const down = leer('0103_retirar_comisiones.down.sql');
+    const creadas = [...down.matchAll(/^CREATE TABLE (\w+) \(/gm)].map((m) => m[1]);
+    expect(creadas.sort()).toEqual(['comision_config', 'comisiones', 'liquidaciones']);
+    const truncadas = [...leer('0100_datos_demo.down.sql').matchAll(/public\.(\w+)/g)].map((m) => m[1]);
+    for (const tabla of creadas) expect(truncadas, tabla).toContain(tabla);
+  });
+
+  it('el generador histórico del SQL de demostración omite la 0103 y las migraciones de datos al preparar su esquema', () => {
+    expect(esRetiroDeComisiones('0103_retirar_comisiones.up.sql')).toBe(true);
+    expect(esRetiroDeComisiones('0100_datos_demo.up.sql')).toBe(false);
+    for (const omitida of [
+      '0100_datos_demo.up.sql',
+      '0101_profesionales_datos_demo.up.sql',
+      '0103_retirar_comisiones.up.sql',
+    ])
+      expect(excluirDelEsquemaDeDemo(omitida), omitida).toBe(true);
+    for (const aplicada of ['0001_inicial.up.sql', '0002_aliados_auditoria.up.sql', '0004_experiencias.up.sql'])
+      expect(excluirDelEsquemaDeDemo(aplicada), aplicada).toBe(false);
+  });
+
+  it('el código de la aplicación ya no menciona las tablas de comisiones (solo el generador histórico y la migración)', async () => {
+    const { readdirSync, statSync } = await import('node:fs');
+    const raiz = join(import.meta.dirname, '..');
+    const archivos: string[] = [];
+    const recorrer = (dir: string): void => {
+      for (const nombre of readdirSync(dir)) {
+        const ruta = join(dir, nombre);
+        if (statSync(ruta).isDirectory()) recorrer(ruta);
+        else if (ruta.endsWith('.ts') && !ruta.endsWith('.spec.ts')) archivos.push(ruta);
+      }
+    };
+    recorrer(raiz);
+    const permitidos = [
+      join(raiz, 'database', 'datos-demo'), // generador histórico: su esquema temporal conserva las tablas
+      join(raiz, 'database', 'seeds'), // el seed las omite si no existen (la 0103 las borra)
+    ];
+    const infractores = archivos
+      .filter((a) => !permitidos.some((p) => a.startsWith(p)))
+      .filter((a) =>
+        /FROM comisiones|INTO comisiones|FROM liquidaciones|INTO liquidaciones|comision_config/.test(
+          readFileSync(a, 'utf8'),
+        ),
+      );
+    expect(infractores).toEqual([]);
   });
 });

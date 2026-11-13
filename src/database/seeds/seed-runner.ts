@@ -264,6 +264,12 @@ async function upsert(
   return filas.length;
 }
 
+/** `false` si la tabla no existe en el esquema actual. */
+async function existeTabla(tx: Consulta, tabla: string): Promise<boolean> {
+  const fila = await tx.fila<{ existe: boolean }>('SELECT to_regclass($1) IS NOT NULL AS existe', [`public.${tabla}`]);
+  return fila?.existe ?? false;
+}
+
 async function hashDe(
   tx: Consulta,
   usuarios: Usuario[],
@@ -345,6 +351,9 @@ export async function sembrar(pool: Pool, rondasBcrypt = 10, opciones: OpcionesS
     await cliente.query('BEGIN');
     const tx = new Consulta(cliente);
     const hecho = (tabla: string, n: number) => (resumen[tabla] = (resumen[tabla] ?? 0) + n);
+    // La migración 0103 borra las tablas de comisiones: en una base ya migrada no se siembran (el generador histórico del
+    // SQL de demostración sí las tiene, porque prepara su esquema sin la 0103).
+    const hayComisiones = await existeTabla(tx, 'comisiones');
 
     hecho(
       'departamentos',
@@ -609,37 +618,39 @@ export async function sembrar(pool: Pool, rondasBcrypt = 10, opciones: OpcionesS
       ),
     );
 
-    // Comisiones configurables.
-    hecho(
-      'comision_config',
-      await upsert(
-        tx,
+    if (hayComisiones) {
+      // Comisiones configurables.
+      hecho(
         'comision_config',
-        [
-          'id',
-          'alcance',
-          'aliado_id',
-          'categoria_id',
-          'tipo_operacion',
-          'porcentaje',
-          'activo',
-          'created_at',
-          'updated_at',
-        ],
-        comisionConfig.map((c) => [
-          c.id,
-          c.alcance,
-          c.aliadoId ?? null,
-          c.categoriaId ?? null,
-          c.tipoOperacion ?? null,
-          c.porcentaje,
-          c.activo,
-          c.actualizadoEn,
-          c.actualizadoEn,
-        ]),
-        ['id'],
-      ),
-    );
+        await upsert(
+          tx,
+          'comision_config',
+          [
+            'id',
+            'alcance',
+            'aliado_id',
+            'categoria_id',
+            'tipo_operacion',
+            'porcentaje',
+            'activo',
+            'created_at',
+            'updated_at',
+          ],
+          comisionConfig.map((c) => [
+            c.id,
+            c.alcance,
+            c.aliadoId ?? null,
+            c.categoriaId ?? null,
+            c.tipoOperacion ?? null,
+            c.porcentaje,
+            c.activo,
+            c.actualizadoEn,
+            c.actualizadoEn,
+          ]),
+          ['id'],
+        ),
+      );
+    }
 
     // Pedidos, ítems, eventos (inmutables) y pagos.
     hecho(
@@ -764,77 +775,79 @@ export async function sembrar(pool: Pool, rondasBcrypt = 10, opciones: OpcionesS
       ),
     );
 
-    // Liquidaciones antes que comisiones (la comisión apunta a su liquidación).
-    hecho(
-      'liquidaciones',
-      await upsert(
-        tx,
+    if (hayComisiones) {
+      // Liquidaciones antes que comisiones (la comisión apunta a su liquidación).
+      hecho(
         'liquidaciones',
-        [
-          'id',
-          'aliado_id',
-          'periodo',
-          'num_pedidos',
-          'total_ventas',
-          'total_comisiones',
-          'neto_aliado',
-          'estado',
-          'pagada_en',
-          'created_at',
-          'updated_at',
-        ],
-        liquidaciones.map((l) => [
-          l.id,
-          l.aliadoId,
-          l.periodo,
-          l.numPedidos,
-          l.totalVentas,
-          l.totalComisiones,
-          l.netoAliado,
-          l.estado,
-          l.pagadaEn ?? null,
-          l.creadoEn,
-          l.pagadaEn ?? l.creadoEn,
-        ]),
-        ['id'],
-      ),
-    );
-    hecho(
-      'comisiones',
-      await upsert(
-        tx,
+        await upsert(
+          tx,
+          'liquidaciones',
+          [
+            'id',
+            'aliado_id',
+            'periodo',
+            'num_pedidos',
+            'total_ventas',
+            'total_comisiones',
+            'neto_aliado',
+            'estado',
+            'pagada_en',
+            'created_at',
+            'updated_at',
+          ],
+          liquidaciones.map((l) => [
+            l.id,
+            l.aliadoId,
+            l.periodo,
+            l.numPedidos,
+            l.totalVentas,
+            l.totalComisiones,
+            l.netoAliado,
+            l.estado,
+            l.pagadaEn ?? null,
+            l.creadoEn,
+            l.pagadaEn ?? l.creadoEn,
+          ]),
+          ['id'],
+        ),
+      );
+      hecho(
         'comisiones',
-        [
-          'id',
-          'pedido_id',
-          'aliado_id',
-          'categoria_id',
-          'base',
-          'porcentaje',
-          'valor',
-          'neto_aliado',
-          'estado',
-          'liquidacion_id',
-          'created_at',
-          'updated_at',
-        ],
-        comisiones.map((c) => [
-          c.id,
-          c.pedidoId,
-          c.aliadoId,
-          c.categoriaId,
-          c.base,
-          c.porcentaje,
-          c.valor,
-          c.netoAliado,
-          c.estado,
-          c.liquidacionId ?? null,
-          c.creadoEn,
-          c.actualizadoEn,
-        ]),
-        ['id'],
-      ),
-    );
+        await upsert(
+          tx,
+          'comisiones',
+          [
+            'id',
+            'pedido_id',
+            'aliado_id',
+            'categoria_id',
+            'base',
+            'porcentaje',
+            'valor',
+            'neto_aliado',
+            'estado',
+            'liquidacion_id',
+            'created_at',
+            'updated_at',
+          ],
+          comisiones.map((c) => [
+            c.id,
+            c.pedidoId,
+            c.aliadoId,
+            c.categoriaId,
+            c.base,
+            c.porcentaje,
+            c.valor,
+            c.netoAliado,
+            c.estado,
+            c.liquidacionId ?? null,
+            c.creadoEn,
+            c.actualizadoEn,
+          ]),
+          ['id'],
+        ),
+      );
+    }
 
     hecho(
       'calificaciones',

@@ -5,7 +5,7 @@
  * Como estas pruebas modifican datos (un pedido nuevo no se puede borrar: `pedido_eventos` es solo-inserción), NO corren
  * sobre la base de desarrollo: cada ejecución crea una base desechable `<DB_NAME>_e2e_escritura` en el mismo servidor
  * PostgreSQL, la migra y la siembra, y la elimina al terminar. Así se pueden repetir sin ensuciar los datos de demostración
- * ni chocar con las demás pruebas e2e (que cuentan pedidos y comisiones). Si el servidor no responde, se omiten con aviso.
+ * ni chocar con las demás pruebas e2e (que cuentan pedidos). Si el servidor no responde, se omiten con aviso.
  *
  *   docker compose up -d && npm run test:e2e
  */
@@ -82,7 +82,6 @@ interface Pedido {
   metodoPago: string;
   direccionEntrega: string;
   notas?: string;
-  comision?: { porcentaje: number; valor: number; netoAliado: number; estado: string };
 }
 interface Cotizacion {
   id: string;
@@ -166,6 +165,8 @@ describe.skipIf(!hayServidor)('escritura (base desechable)', () => {
     // aunque `INCLUIR_DATOS_DEMO` no esté en `false` en el entorno de quien las corre.
     await ejecutarMigraciones(base, 'up', { excluir: esMigracionDeDatosDemo });
     await sembrar(base, 4);
+    // Esta prueba no trata de membresías: sin esto la migración 0005 (`exigir_membresia = true`) ocultaría todas las tiendas.
+    await base.query('UPDATE membresia_config SET exigir_membresia = false WHERE id = 1');
     const maximo = async (tabla: string, prefijo: string): Promise<number> =>
       (
         await base.query<{ n: number }>(
@@ -268,13 +269,8 @@ describe.skipIf(!hayServidor)('escritura (base desechable)', () => {
       const subtotal = 194_400 + concentrado.unidades[0].precio;
       expect(pedido.subtotal).toBe(subtotal);
       expect(pedido.total).toBe(subtotal + 8000);
-      // Comisión congelada: regla global 3 %.
-      expect(pedido.comision).toMatchObject({
-        porcentaje: 3,
-        valor: Math.round(subtotal * 0.03),
-        netoAliado: subtotal - Math.round(subtotal * 0.03),
-        estado: 'pendiente',
-      });
+      // Zu-Agroo ya no cobra comisión por pedido: la respuesta no trae ningún dato de comisión.
+      expect(pedido).not.toHaveProperty('comision');
 
       const eventos = (await http.get(`${API}/pedidos/${pedido.id}/eventos`).set(como('carlos')).expect(200)).body as {
         estadoAnterior: string | null;
@@ -305,7 +301,7 @@ describe.skipIf(!hayServidor)('escritura (base desechable)', () => {
       const delVendedor = (await http.get(`${API}/pedidos?estado=creado`).set(como('vendedor')).expect(200)).body
         .data as Pedido[];
       const visto = delVendedor.find((p) => p.codigo === codigo)!;
-      expect(visto.comision?.estado).toBe('pendiente');
+      expect(visto).not.toHaveProperty('comision');
 
       const deOtra = (await http.get(`${API}/pedidos?perPage=100`).set(como('otroVendedor')).expect(200)).body
         .data as Pedido[];
@@ -350,7 +346,7 @@ describe.skipIf(!hayServidor)('escritura (base desechable)', () => {
       const entregado = (await http.patch(ruta).set(como('vendedor')).send({ estado: 'entregado' }).expect(200))
         .body as Pedido;
       expect(entregado.estado).toBe('entregado');
-      expect(entregado.comision).toMatchObject({ estado: 'confirmada', porcentaje: 3 });
+      expect(entregado).not.toHaveProperty('comision');
 
       const eventos = (await http.get(`${API}/pedidos/${pedido.id}/eventos`).set(como('vendedor')).expect(200))
         .body as {
@@ -363,16 +359,9 @@ describe.skipIf(!hayServidor)('escritura (base desechable)', () => {
         'confirmado:vendedor',
         'entregado:vendedor',
       ]);
-
-      // La comisión del pedido entró en la liquidación abierta de la tienda.
-      const comisiones = (await http.get(`${API}/comisiones?perPage=100`).set(como('vendedor')).expect(200)).body
-        .data as { pedidoCodigo: string; estado: string; liquidacionId?: string }[];
-      const suya = comisiones.find((c) => c.pedidoCodigo === pedido.codigo)!;
-      expect(suya).toMatchObject({ estado: 'confirmada' });
-      expect(suya.liquidacionId).toEqual(expect.any(String));
     });
 
-    it('un pedido cancelado por el comprador anula su comisión', async () => {
+    it('un pedido cancelado por el comprador queda cancelado', async () => {
       const pedido = (await http.post(`${API}/pedidos`).set(como('luz')).send(nuevoPedido()).expect(201))
         .body as Pedido;
       const cancelado = (
@@ -382,7 +371,8 @@ describe.skipIf(!hayServidor)('escritura (base desechable)', () => {
           .send({ estado: 'cancelado', nota: 'Ya no lo necesito' })
           .expect(200)
       ).body as Pedido;
-      expect(cancelado.comision).toMatchObject({ estado: 'anulada', valor: 0 });
+      expect(cancelado.estado).toBe('cancelado');
+      expect(cancelado).not.toHaveProperty('comision');
     });
 
     it('suma los renglones repetidos y aplica el precio por volumen a la cantidad total', async () => {
@@ -631,8 +621,6 @@ describe.skipIf(!hayServidor)('escritura (base desechable)', () => {
         subtotal: creada.subtotal,
         total: creada.totalEstimado,
       });
-      // Comisión de la operación «cotizacion» (3,5 %): gana a la global.
-      expect(pedido.comision).toMatchObject({ porcentaje: 3.5, estado: 'pendiente' });
       const eventos = (await http.get(`${API}/pedidos/${pedido.id}/eventos`).set(como('carlos'))).body as {
         nota?: string;
       }[];

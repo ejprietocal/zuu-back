@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import type { EstadoAliado, EstadoComision } from '../../common/types/dominio.js';
+import type { EstadoAliado } from '../../common/types/dominio.js';
 import { DatabaseService } from '../../database/database.service.js';
 import type { PedidoDto, PedidoItemDto } from '../pedidos/dto/pedido.dto.js';
 import type { VentaDia } from './domain/ventas.js';
-import type { AlertaInventarioDto, ResumenComisionesDto } from './dto/mi-tienda-respuestas.dto.js';
+import type { AlertaInventarioDto } from './dto/mi-tienda-respuestas.dto.js';
 
 export interface TiendaResumen {
   id: string;
@@ -26,13 +26,8 @@ export interface Contadores {
 
 type FilaAlerta = Omit<AlertaInventarioDto, 'estado'>;
 
-type FilaPedido = Omit<PedidoDto, 'items' | 'notas' | 'comision'> & {
+type FilaPedido = Omit<PedidoDto, 'items' | 'notas'> & {
   notas: string | null;
-  comisionId: string | null;
-  comisionPorcentaje: number | null;
-  comisionValor: number | null;
-  comisionNetoAliado: number | null;
-  comisionEstado: EstadoComision | null;
 };
 
 /** Consultas de solo lectura del panel del vendedor. Todas reciben el `aliadoId` de la sesión. */
@@ -90,17 +85,6 @@ export class ResumenTiendaRepository {
     return fila ?? { pedidosPorAceptar: 0, porEntregar: 0, productos: 0, productosActivos: 0, coberturaMunicipios: 0 };
   }
 
-  async comisiones(aliadoId: string): Promise<ResumenComisionesDto> {
-    const fila = await this.db.fila<ResumenComisionesDto>(
-      `SELECT COALESCE(sum(valor) FILTER (WHERE estado = 'pendiente'), 0) AS pendiente,
-              COALESCE(sum(valor) FILTER (WHERE estado IN ('confirmada', 'ajustada')), 0) AS por_liquidar,
-              COALESCE(sum(valor) FILTER (WHERE estado = 'pagada'), 0) AS pagada
-         FROM comisiones WHERE aliado_id = $1::uuid`,
-      [aliadoId],
-    );
-    return fila ?? { pendiente: 0, porLiquidar: 0, pagada: 0 };
-  }
-
   /** Unidades agotadas o en/bajo su umbral de los productos ACTIVOS (el estado lo calcula el servicio). */
   alertasInventario(aliadoId: string): Promise<FilaAlerta[]> {
     return this.db.filas<FilaAlerta>(
@@ -120,14 +104,11 @@ export class ResumenTiendaRepository {
     const filas = await this.db.filas<FilaPedido>(
       `SELECT p.id, p.codigo, p.origen, p.comprador_id, uc.nombre AS comprador_nombre, p.aliado_id, a.nombre AS aliado_nombre, p.estado,
               p.subtotal, p.costo_transporte, p.total, p.metodo_pago, p.municipio_entrega_id, m.nombre AS municipio_entrega_nombre,
-              p.direccion_entrega, p.notas, p.created_at AS creado_en, p.updated_at AS actualizado_en,
-              c.id AS comision_id, c.porcentaje AS comision_porcentaje, c.valor AS comision_valor,
-              c.neto_aliado AS comision_neto_aliado, c.estado AS comision_estado
+              p.direccion_entrega, p.notas, p.created_at AS creado_en, p.updated_at AS actualizado_en
          FROM pedidos p
          JOIN usuarios uc ON uc.id = p.comprador_id
          JOIN aliados a ON a.id = p.aliado_id
          JOIN municipios m ON m.id = p.municipio_entrega_id
-         LEFT JOIN comisiones c ON c.pedido_id = p.id
         WHERE p.aliado_id = $1::uuid AND p.estado = 'creado'
         ORDER BY p.created_at, p.codigo
         LIMIT $2`,
@@ -141,22 +122,11 @@ export class ResumenTiendaRepository {
       [filas.map((f) => f.id)],
     );
     return filas.map((f): PedidoDto => {
-      const { notas, comisionId, comisionPorcentaje, comisionValor, comisionNetoAliado, comisionEstado, ...base } = f;
+      const { notas, ...base } = f;
       return {
         ...base,
         items: items.filter((i) => i.pedidoId === f.id).map(({ pedidoId: _pedidoId, ...item }): PedidoItemDto => item),
         ...(notas ? { notas } : {}),
-        ...(comisionId
-          ? {
-              comision: {
-                id: comisionId,
-                porcentaje: comisionPorcentaje ?? 0,
-                valor: comisionValor ?? 0,
-                netoAliado: comisionNetoAliado ?? 0,
-                estado: comisionEstado ?? 'pendiente',
-              },
-            }
-          : {}),
       };
     });
   }

@@ -16,9 +16,12 @@ export const SQL_ESTADO_FICHA = `(CASE WHEN NOT p.activo THEN 'desactivada'
 export const SQL_ROL_PROFESIONAL = `EXISTS (SELECT 1 FROM usuarios_roles ur JOIN roles r ON r.id = ur.rol_id
                                               WHERE ur.usuario_id = u.id AND r.codigo = 'profesional')`;
 
-/** Las cinco condiciones para salir en el directorio (E1 del contrato, docs/contrato-profesionales.md). */
+/**
+ * Las cinco condiciones para salir en el directorio (E1 del contrato, docs/contrato-profesionales.md) más la membresía:
+ * el dueño debe tener una vigente (`membresia_expone`; con el interruptor apagado siempre pasa; contrato de membresías, R7).
+ */
 export const SQL_PUBLICADA = `p.activo AND p.verificado AND p.ficha_completa AND p.especialidad_codigo IS NOT NULL
-   AND u.activo AND ${SQL_ROL_PROFESIONAL}`;
+   AND u.activo AND ${SQL_ROL_PROFESIONAL} AND membresia_expone(p.usuario_id)`;
 
 /** Nombre de la especialidad en español, generado desde `NOMBRE_ESPECIALIDAD` para que SQL y front no se desalineen. */
 export const SQL_NOMBRE_ESPECIALIDAD = `(CASE p.especialidad_codigo ${ESPECIALIDADES.map(
@@ -33,7 +36,8 @@ export const COLUMNAS_FICHA = `
   u.activo AS usuario_activo, p.dias_atencion, to_char(p.hora_inicio, 'HH24:MI') AS hora_inicio,
   to_char(p.hora_fin, 'HH24:MI') AS hora_fin, p.recibe_consultas, p.modalidades,
   p.created_at AS creado_en, p.updated_at AS actualizado_en, ${SQL_ESTADO_FICHA} AS estado_ficha,
-  (p.activo AND p.verificado AND p.ficha_completa AND p.especialidad_codigo IS NOT NULL AND u.activo) AS visible_en_directorio`;
+  (p.activo AND p.verificado AND p.ficha_completa AND p.especialidad_codigo IS NOT NULL AND u.activo
+   AND membresia_expone(p.usuario_id)) AS visible_en_directorio`;
 
 export const DESDE_FICHA = `
   FROM profesionales p

@@ -13,6 +13,17 @@ const PERMITIDAS: ReadonlySet<string> = new Set([BASE_TEMPORAL, BASE_VERIFICACIO
 /** Migración(es) de datos de demostración: el esquema se aplica SIN ellas. */
 export const esMigracionDatosDemo = (archivo: string): boolean => /_datos_demo\./.test(archivo);
 
+/**
+ * El generador es histórico (escribe comisiones y liquidaciones, que la migración `0103_retirar_comisiones` borra) y la
+ * `0100` que produjo está congelada. Por eso, al preparar el esquema, el generador y su verificación omiten la `0103`
+ * además de las migraciones de datos: así siguen trabajando con las tablas que la `0100` necesita.
+ */
+export const esRetiroDeComisiones = (archivo: string): boolean => archivo.startsWith('0103_retirar_comisiones.');
+
+/** Migraciones que NO se aplican al esquema temporal del generador y de su verificación. */
+export const excluirDelEsquemaDeDemo = (archivo: string): boolean =>
+  esMigracionDatosDemo(archivo) || esRetiroDeComisiones(archivo);
+
 /** Tablas de referencia que crea el esquema (migración 0001): no forman parte de los datos de negocio. */
 export const TABLAS_REFERENCIA: readonly string[] = ['roles', 'permisos', 'roles_permisos', 'schema_migrations'];
 

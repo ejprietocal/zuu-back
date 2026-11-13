@@ -11,7 +11,7 @@ import {
   conexionA,
   contarTablas,
   eliminarBase,
-  esMigracionDatosDemo,
+  excluirDelEsquemaDeDemo,
   recrearBase,
   tablasDeNegocio,
 } from './base-temporal.js';
@@ -300,7 +300,7 @@ export async function verificarSqlDemo(op: OpcionesVerificar): Promise<number> {
   const pool = conexionA(entorno, BASE_VERIFICACION);
   try {
     log(`Esquema en «${BASE_VERIFICACION}» (sin migraciones de datos)…`);
-    await ejecutarMigraciones(pool, 'up', { excluir: esMigracionDatosDemo });
+    await ejecutarMigraciones(pool, 'up', { excluir: excluirDelEsquemaDeDemo });
     const tablas = await tablasDeNegocio(pool);
     const suma = async (): Promise<number> => (await contarTablas(pool, tablas)).reduce((s, c) => s + c.filas, 0);
 

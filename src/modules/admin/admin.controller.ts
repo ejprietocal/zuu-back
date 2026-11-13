@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Patch, Put, Query } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Query } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiBearerAuth,
@@ -17,9 +17,6 @@ import { UsuarioActual } from '../../common/decorators/usuario-actual.decorator.
 import { ErrorApiDto } from '../../common/dto/error-api.dto.js';
 import type { UsuarioAutenticado } from '../../common/types/usuario-autenticado.js';
 import type { Pagina } from '../../common/utils/paginacion.js';
-import { ComisionesService } from '../comisiones/comisiones.service.js';
-import { LiquidacionDto, ReglaComisionDto, ReglaComisionEntradaDto } from '../comisiones/dto/comision.dto.js';
-import { ReglasComisionService } from '../comisiones/reglas-comision.service.js';
 import { AliadosAdminService } from './aliados-admin.service.js';
 import {
   CambioProfesionalAdminDto,
@@ -35,7 +32,6 @@ import {
   AliadoAdminDto,
   OperacionEventoDto,
   ProfesionalAdminDto,
-  ReporteComisionesDto,
   ReporteVentasDto,
   ResumenAdminDto,
   UsuarioAdminDto,
@@ -46,7 +42,7 @@ import { ReportesAdminService } from './reportes-admin.service.js';
 import { UsuariosAdminService } from './usuarios-admin.service.js';
 
 /**
- * Administración de Zu-Agroo: panel general, usuarios, tiendas, bitácora, comisiones, liquidaciones y reportes.
+ * Administración de Zu-Agroo: panel general, usuarios, tiendas, bitácora y reportes.
  * Solo el rol `admin` llega a la lógica; cualquier otro recibe `SIN_PERMISO`.
  */
 @ApiTags('Admin')
@@ -62,8 +58,6 @@ export class AdminController {
     private readonly aliados: AliadosAdminService,
     private readonly profesionales: ProfesionalesAdminService,
     private readonly operaciones: OperacionesAdminService,
-    private readonly comisiones: ComisionesService,
-    private readonly reglas: ReglasComisionService,
   ) {}
 
   // ───────────── panel general ─────────────
@@ -72,7 +66,7 @@ export class AdminController {
   @ApiOperation({
     summary: 'Resumen del panel general',
     description:
-      'KPIs de todo el histórico: ventas, comisiones, pedidos por estado, usuarios, tiendas y lo que requiere atención. ' +
+      'KPIs de todo el histórico: ventas, pedidos por estado, usuarios, tiendas y lo que requiere atención. ' +
       '«Venta» = pedido confirmado, entregado o en reclamación, por el subtotal de productos (sin transporte).',
   })
   @ApiOkResponse({ type: ResumenAdminDto })
@@ -218,44 +212,6 @@ export class AdminController {
     return this.operaciones.listar(filtro);
   }
 
-  // ───────────── comisiones y liquidaciones ─────────────
-
-  @Get('comisiones/config')
-  @ApiOperation({ summary: 'Reglas de comisión', description: 'Todas las reglas, activas e inactivas.' })
-  @ApiOkResponse({ type: [ReglaComisionDto] })
-  reglasDeComision(): Promise<ReglaComisionDto[]> {
-    return this.reglas.listar();
-  }
-
-  @Put('comisiones/config')
-  @ApiOperation({
-    summary: 'Crear o actualizar una regla de comisión',
-    description:
-      'Sin `id` crea la regla; con `id` la actualiza. Valida 0–100 %, el objetivo según el alcance (aliado, categoría o ' +
-      'tipo de operación), una sola regla activa por alcance y objetivo, y que siempre quede una regla global activa. ' +
-      'Aplica a los pedidos nuevos: las comisiones ya calculadas no cambian.',
-  })
-  @ApiOkResponse({ type: ReglaComisionDto })
-  @ApiBadRequestResponse({ description: 'PORCENTAJE_INVALIDO u OBJETIVO_REQUERIDO', type: ErrorApiDto })
-  @ApiNotFoundResponse({ description: 'REGLA_NO_ENCONTRADA', type: ErrorApiDto })
-  @ApiConflictResponse({ description: 'REGLA_DUPLICADA o GLOBAL_REQUERIDA', type: ErrorApiDto })
-  guardarRegla(@Body() regla: ReglaComisionEntradaDto): Promise<ReglaComisionDto> {
-    return this.reglas.guardar(regla);
-  }
-
-  @Patch('liquidaciones/:id/pagar')
-  @ApiOperation({
-    summary: 'Pagar una liquidación',
-    description: 'La liquidación pasa a «pagada» (con la fecha de hoy) y sus comisiones también.',
-  })
-  @ApiParam({ name: 'id', format: 'uuid', description: 'UUID de la liquidación.' })
-  @ApiOkResponse({ type: LiquidacionDto })
-  @ApiNotFoundResponse({ description: 'LIQUIDACION_NO_ENCONTRADA', type: ErrorApiDto })
-  @ApiConflictResponse({ description: 'YA_PAGADA', type: ErrorApiDto })
-  pagarLiquidacion(@Param('id') id: string): Promise<LiquidacionDto> {
-    return this.comisiones.pagarLiquidacion(id);
-  }
-
   // ───────────── reportes ─────────────
 
   @Get('reportes/ventas')
@@ -263,24 +219,12 @@ export class AdminController {
     summary: 'Reporte de ventas',
     description:
       'Por periodo (mes de creación), por tienda y por categoría, entre dos meses `YYYY-MM` inclusivos. «Venta» = pedido ' +
-      'confirmado, entregado o en reclamación, por el subtotal sin transporte. Las ventas por categoría reparten la ' +
-      'comisión en proporción a los ítems.',
+      'confirmado, entregado o en reclamación, por el subtotal sin transporte. Las ventas por categoría se calculan ' +
+      'sobre los ítems del pedido.',
   })
   @ApiOkResponse({ type: ReporteVentasDto })
   @ApiBadRequestResponse({ description: 'PERIODO_INVALIDO', type: ErrorApiDto })
   reporteVentas(@Query() filtro: FiltroReporteDto): Promise<ReporteVentasDto> {
     return this.reportes.reporteVentas(filtro);
-  }
-
-  @Get('reportes/comisiones')
-  @ApiOperation({
-    summary: 'Reporte de comisiones',
-    description:
-      'Comisiones por estado (siempre los cinco), entre dos meses `YYYY-MM` inclusivos (por mes de creación de la comisión).',
-  })
-  @ApiOkResponse({ type: ReporteComisionesDto })
-  @ApiBadRequestResponse({ description: 'PERIODO_INVALIDO', type: ErrorApiDto })
-  reporteComisiones(@Query() filtro: FiltroReporteDto): Promise<ReporteComisionesDto> {
-    return this.reportes.reporteComisiones(filtro);
   }
 }

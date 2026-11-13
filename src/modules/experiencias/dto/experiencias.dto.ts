@@ -22,7 +22,6 @@ import {
   ESTADOS_SOLICITUD,
   EVENTOS_ESTABLECIMIENTO,
   ORDENES_CATALOGO,
-  PLANES_ESTABLECIMIENTO,
   TIPOS_ESTABLECIMIENTO,
   UNIDADES_PRECIO_EXPERIENCIA,
   type CategoriaExperiencia,
@@ -31,7 +30,6 @@ import {
   type EstadoSolicitud,
   type EventoEstablecimiento,
   type OrdenCatalogo,
-  type PlanEstablecimiento,
   type TipoEstablecimiento,
   type UnidadPrecioExperiencia,
 } from '../domain/vocabularios.js';
@@ -41,7 +39,7 @@ import {
  * `core/models/experiencias.ts`. Aquí solo se garantiza la FORMA (tipos, vocabularios y topes de tamaño que protegen al
  * servidor); las reglas de negocio con sus mensajes exactos las validan `domain/establecimiento.ts`, `domain/experiencia.ts`
  * y `domain/solicitud.ts`. Con `whitelist: true` TODO campo debe llevar al menos un decorador de class-validator o se
- * descarta en silencio: así se ignoran `estado`, `plan`, `verificado`, `destacado`, `usuarioId`… aunque un dueño los envíe.
+ * descarta en silencio: así se ignoran `estado`, `verificado`, `destacado`, `plan`, `usuarioId`… aunque un dueño los envíe.
  */
 
 const vacioEsAusente = ({ value }: { value: unknown }): unknown => (value === '' ? undefined : value);
@@ -127,21 +125,10 @@ export class FiltroEstablecimientosAdminDto extends PaginacionDto {
   @IsIn(TIPOS_ESTABLECIMIENTO, { message: 'Valor no permitido' })
   tipo?: TipoEstablecimiento;
 
-  @ApiPropertyOptional({ enum: PLANES_ESTABLECIMIENTO })
-  @IsOptional()
-  @Transform(vacioEsAusente)
-  @IsIn(PLANES_ESTABLECIMIENTO, { message: 'Valor no permitido' })
-  plan?: PlanEstablecimiento;
-
   @ApiPropertyOptional()
   @Transform(vacioEsAusente)
   @BooleanoQuery()
   verificado?: boolean;
-
-  @ApiPropertyOptional()
-  @Transform(vacioEsAusente)
-  @BooleanoQuery()
-  destacado?: boolean;
 
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
@@ -418,13 +405,6 @@ export class CambiosExperienciaDto {
   activa: boolean;
 }
 
-/** Cuerpo de `POST`/`PUT /admin/experiencias/...experiencias`: suma `destacada` (solo el admin la cambia). */
-export class CambiosExperienciaAdminDto extends CambiosExperienciaDto {
-  @ApiProperty({ description: 'Destacada en el perfil del establecimiento.' })
-  @IsBoolean({ message: 'Debe ser verdadero o falso' })
-  destacada: boolean;
-}
-
 /** Cuerpo de `PATCH /anfitrion/experiencias/:id`. */
 export class ActivarExperienciaDto {
   @ApiProperty({ description: 'Mostrar (`true`) u ocultar (`false`) la experiencia del catálogo.' })
@@ -452,16 +432,6 @@ export class ControlEstablecimientoDto {
   @IsOptional()
   @IsBoolean({ message: 'Debe ser verdadero o falso' })
   verificado?: boolean;
-
-  @ApiPropertyOptional()
-  @IsOptional()
-  @IsBoolean({ message: 'Debe ser verdadero o falso' })
-  destacado?: boolean;
-
-  @ApiPropertyOptional({ enum: PLANES_ESTABLECIMIENTO })
-  @IsOptional()
-  @IsIn(PLANES_ESTABLECIMIENTO, { message: 'Valor no permitido' })
-  plan?: PlanEstablecimiento;
 
   @ApiPropertyOptional({
     format: 'uuid',

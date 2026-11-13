@@ -28,14 +28,6 @@ export class AlertaInventarioDto {
   actualizadoEn: string;
 }
 
-export class ResumenComisionesDto {
-  /** Comisión de pedidos que aún no se entregan. */
-  pendiente: number;
-  /** Pedidos entregados (comisión confirmada) o ajustados que entran en una liquidación sin pagar. */
-  porLiquidar: number;
-  pagada: number;
-}
-
 export class ResumenTiendaIdentidadDto {
   id: string;
   slug: string;
@@ -93,7 +85,6 @@ export class ResumenTiendaDto {
   /** Pedidos en estado «Creado» (no depende del periodo). */
   pedidosPorAceptar: number;
   inventario: ResumenInventarioDto;
-  comisiones: ResumenComisionesDto;
   visitas: ResumenVisitasDto;
   /** Un punto por cada día del periodo. */
   ventasPorDia: PuntoVentaDiaDto[];

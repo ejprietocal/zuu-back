@@ -13,8 +13,6 @@ export interface DatosEstablecimiento {
   tipo?: string;
   estado?: 'pendiente' | 'publicado' | 'suspendido';
   motivo?: string | null;
-  plan?: string;
-  destacado?: boolean;
   verificado?: boolean;
   /** Nombre del municipio (del juego pequeño). */
   municipio?: string;
@@ -45,12 +43,12 @@ export async function crearEstablecimiento(pool: Sql, d: DatosEstablecimiento): 
   const [{ id }] = await consultar<{ id: string }>(
     pool,
     `INSERT INTO establecimientos (usuario_id, slug, nombre, tipo, resumen, descripcion, municipio_id, direccion, telefono, whatsapp,
-                                   condiciones, bioseguridad, aliado_id, plan, destacado, verificado, verificado_en, estado,
+                                   condiciones, bioseguridad, aliado_id, verificado, verificado_en, estado,
                                    motivo_suspension, created_at)
-     SELECT $1::uuid, $2, $3, $4, $5, $6, m.id, 'Vereda La Palma', $7, $8, $9, $10, a.id, $11, $12, $13,
-            CASE WHEN $13::boolean THEN now() END, $14, $15, now() - make_interval(days => $16::int)
-       FROM municipios m LEFT JOIN aliados a ON a.slug = $17::text
-      WHERE m.nombre = $18
+     SELECT $1::uuid, $2, $3, $4, $5, $6, m.id, 'Vereda La Palma', $7, $8, $9, $10, a.id, $11,
+            CASE WHEN $11::boolean THEN now() END, $12, $13, now() - make_interval(days => $14::int)
+       FROM municipios m LEFT JOIN aliados a ON a.slug = $15::text
+      WHERE m.nombre = $16
      RETURNING id`,
     [
       d.usuarioId ?? null,
@@ -64,8 +62,6 @@ export async function crearEstablecimiento(pool: Sql, d: DatosEstablecimiento): 
       d.whatsapp === undefined ? null : d.whatsapp,
       d.condiciones ?? 'Precios por persona; se cancela con 24 horas de anticipación y no hay reembolso el mismo día.',
       d.bioseguridad ?? 'Solo se ingresa a las zonas señalizadas, con calzado limpio.',
-      d.plan ?? 'gratis',
-      d.destacado ?? false,
       verificado,
       estado,
       estado === 'suspendido' ? (d.motivo ?? 'Fotos que no corresponden al lugar') : null,
@@ -83,7 +79,6 @@ export interface DatosExperiencia {
   precio?: number | null;
   unidadPrecio?: string;
   activa?: boolean;
-  destacada?: boolean;
   orden?: number;
   promocion?: string | null;
   /** `AAAA-MM-DD`. */
@@ -95,9 +90,9 @@ export async function crearExperiencia(pool: Sql, establecimientoId: string, d: 
   const [{ id }] = await consultar<{ id: string }>(
     pool,
     `INSERT INTO experiencias (establecimiento_id, titulo, categoria, resumen, descripcion, precio, unidad_precio, capacidad_maxima,
-                               dias, hora_inicio, hora_fin, incluye, promocion, promocion_hasta, activa, destacada, orden)
+                               dias, hora_inicio, hora_fin, incluye, promocion, promocion_hasta, activa, orden)
      VALUES ($1, $2, $3, 'Resumen de la experiencia.', 'Descripción de la experiencia.', $4, $5, $6,
-             ARRAY['sab', 'dom'], '08:00', '10:00', ARRAY['Guía'], $7, $8::date, $9, $10, $11)
+             ARRAY['sab', 'dom'], '08:00', '10:00', ARRAY['Guía'], $7, $8::date, $9, $10)
      RETURNING id`,
     [
       establecimientoId,
@@ -109,7 +104,6 @@ export async function crearExperiencia(pool: Sql, establecimientoId: string, d: 
       d.promocion ?? null,
       d.promocionHasta ?? null,
       d.activa ?? true,
-      d.destacada ?? false,
       d.orden ?? 0,
     ],
   );
@@ -182,7 +176,7 @@ export const cuerpoEstablecimiento = (
   ...extra,
 });
 
-/** Cuerpo válido de `CambiosExperiencia` (el admin le suma `destacada`). */
+/** Cuerpo válido de `CambiosExperiencia`. */
 export const cuerpoExperiencia = (extra: Record<string, unknown> = {}): Record<string, unknown> => ({
   titulo: 'Cabalgata por el cañón del río',
   categoria: 'cabalgata',

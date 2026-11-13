@@ -15,7 +15,6 @@ import {
   ordenarCategorias,
   type EstadoEstablecimiento,
   type EstadoSolicitud,
-  type PlanEstablecimiento,
   type TipoEstablecimiento,
   type UnidadPrecioExperiencia,
   type CategoriaExperiencia,
@@ -42,7 +41,7 @@ export interface FilaResumen {
   unidadPrecioDesde: UnidadPrecioExperiencia | null;
   numExperiencias: number;
   conPromocion: boolean;
-  plan: PlanEstablecimiento;
+  /** Derivado de la membresía vigente del dueño (`membresia_destacada`). */
   destacado: boolean;
   verificado: boolean;
 }
@@ -85,6 +84,8 @@ export interface FilaAdmin extends FilaResumen {
   propietarioId: string | null;
   propietarioNombre: string | null;
   propietarioEmail: string | null;
+  /** Nombre del plan de la membresía vigente del dueño; `null` si no tiene (o no tiene dueño). */
+  planVigente: string | null;
   solicitudesNuevas: number;
   creadoEn: string;
 }
@@ -113,7 +114,6 @@ export interface FilaExperiencia {
   promocion: string | null;
   promocionHasta: string | null;
   activa: boolean;
-  destacada: boolean;
   orden: number;
   creadaEn: string;
   actualizadaEn: string;
@@ -157,7 +157,6 @@ export function armarResumen(f: FilaResumen): ResumenPlano {
     unidadPrecioDesde: f.precioDesde === null ? null : f.unidadPrecioDesde,
     numExperiencias: f.numExperiencias,
     conPromocion: f.conPromocion,
-    plan: f.plan,
     destacado: f.destacado,
     verificado: f.verificado,
   };
@@ -198,7 +197,6 @@ export function armarExperiencia(f: FilaExperiencia, hoy?: string): ExperienciaD
     promocion: vencida ? null : f.promocion,
     promocionHasta: vencida ? null : f.promocionHasta,
     activa: f.activa,
-    destacada: f.destacada,
     orden: f.orden,
     creadaEn: f.creadaEn,
     actualizadaEn: f.actualizadaEn,
@@ -258,6 +256,7 @@ export function armarAdmin(f: FilaAdmin): EstablecimientoAdminDto {
     estado: f.estado,
     motivoSuspension: f.motivoSuspension,
     propietario: armarPropietario(f.propietarioId, f.propietarioNombre, f.propietarioEmail),
+    planVigente: f.planVigente,
     solicitudesNuevas: f.solicitudesNuevas,
     creadoEn: f.creadoEn,
   };

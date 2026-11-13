@@ -1,0 +1,2754 @@
+{
+ "_leeme": {
+  "proposito": "Dataset canónico y ficticio de membresías de Zu-Agroo. Lo consumen el mock del front (mocks/) y, con una copia idéntica, el back (seeds/data/ y la migración 0104_membresias_datos_demo).",
+  "ids": "UUID v5 determinísticos: uuid5(d1a7c9e4-3b2f-4c58-a6e1-5f7b2c9d0e41, '<clase>:<clave>') con clase = plan | membresia | pago; la clave del plan es su `codigo`, la de la membresía es `<correo>:<n>` y la del pago `<clave de la membresía>:<k>` (k desde 1). Los usuarioId son los REALES de la base de demostración (0100/0101/0102).",
+  "config": "Valores iniciales de membresia_config (rango de precios e interruptor exigirMembresia).",
+  "planes": "Niveles. `roles` es el subconjunto de vendedor|anfitrion|profesional|transportador que pueden solicitarlo; `limitePublicaciones` y `limiteFotos` null = sin límite. Uno está inactivo (fundador-2026) y aun así tiene membresías vigentes.",
+  "membresias": "Una fila por solicitud o membresía. `plan` es el `codigo` del plan. Estados guardados: solicitada, activa, rechazada, cancelada; la «vencida» NO se guarda: es una `activa` con venceEnDias < 0. Todas las fechas son RELATIVAS a hoy (día de America/Bogota): solicitadaHaceDias, inicioHaceDias y aprobadaHaceDias son días hacia atrás (enteros >= 0); venceEnDias es el último día vigente, en días desde hoy (negativo = ya venció). precioMensual es la copia del precio al aprobar (null en las solicitudes). `email` y `rol` solo documentan al dueño; el mock ignora las filas cuyo usuarioId no conozca.",
+  "pagos": "Dentro de cada membresía. `pagadoHaceDias` es hacia atrás (>= 0); `periodoDesdeEnDias` y `periodoHastaEnDias` van desde hoy (negativo = pasado). El último periodo termina en `venceEnDias`. Un mes vale 30 días en estos datos. `cortesia` siempre con monto 0. `registradoPor` no se guarda aquí: es el administrador demo (admin@demo.zuagroo.test).",
+  "cobertura": "Membresía para las 35 tiendas aprobadas (31 vigentes y 4 vencidas), los 5 anfitriones, las 5 profesionales publicadas y 3 transportadores; además 3 solicitadas, 1 rechazada y 1 cancelada (cambio de nivel de una tienda). Las tiendas pendientes o suspendidas y las profesionales en revisión no tienen membresía (salvo las solicitudes).",
+  "administrador": "admin@demo.zuagroo.test"
+ },
+ "config": {
+  "precioMinimo": 19900,
+  "precioMaximo": 39900,
+  "exigirMembresia": true
+ },
+ "planes": [
+  {
+   "codigo": "esencial",
+   "nombre": "Esencial",
+   "descripcion": "Presencia básica en Zu-Agroo: tu perfil visible y contacto directo con compradores.",
+   "precioMensual": 19900,
+   "roles": [
+    "vendedor",
+    "anfitrion",
+    "profesional",
+    "transportador"
+   ],
+   "prioridad": 10,
+   "destacado": false,
+   "limitePublicaciones": 30,
+   "limiteFotos": 3,
+   "permiteVideo": false,
+   "activo": true,
+   "orden": 1,
+   "id": "58f05ea0-b7e0-536c-8280-533c9e4ad46f"
+  },
+  {
+   "codigo": "visible",
+   "nombre": "Visible",
+   "descripcion": "Más exposición: mejor posición en los resultados y más espacio para mostrar lo que ofreces.",
+   "precioMensual": 29900,
+   "roles": [
+    "vendedor",
+    "anfitrion",
+    "profesional",
+    "transportador"
+   ],
+   "prioridad": 50,
+   "destacado": false,
+   "limitePublicaciones": 150,
+   "limiteFotos": 8,
+   "permiteVideo": true,
+   "activo": true,
+   "orden": 2,
+   "id": "c7d9176f-1a17-507f-95e4-7e5978dbec4a"
+  },
+  {
+   "codigo": "premium",
+   "nombre": "Premium",
+   "descripcion": "Máxima exposición: primeros resultados, insignia «Destacado» y sin límite de publicaciones.",
+   "precioMensual": 39900,
+   "roles": [
+    "vendedor",
+    "anfitrion",
+    "profesional",
+    "transportador"
+   ],
+   "prioridad": 90,
+   "destacado": true,
+   "limitePublicaciones": null,
+   "limiteFotos": 12,
+   "permiteVideo": true,
+   "activo": true,
+   "orden": 3,
+   "id": "885ef58c-0b99-5706-a2a3-910fc97fa5ef"
+  },
+  {
+   "codigo": "fundador-2026",
+   "nombre": "Fundador 2026",
+   "descripcion": "Plan de lanzamiento para aliados fundadores. Ya no se ofrece, pero sus membresías siguen vigentes.",
+   "precioMensual": 19900,
+   "roles": [
+    "vendedor",
+    "anfitrion",
+    "profesional",
+    "transportador"
+   ],
+   "prioridad": 30,
+   "destacado": false,
+   "limitePublicaciones": 100,
+   "limiteFotos": 6,
+   "permiteVideo": true,
+   "activo": false,
+   "orden": 4,
+   "id": "76a48e81-d4ed-519e-8b23-3454ae2f425f"
+  }
+ ],
+ "membresias": [
+  {
+   "clave": "carolina@experiencias.demo.zuagroo.test:1",
+   "id": "163036c6-a841-56ba-a89d-154c980975ee",
+   "usuarioId": "d0866c11-c28d-55e4-9e93-c41e43544545",
+   "email": "carolina@experiencias.demo.zuagroo.test",
+   "rol": "anfitrion",
+   "plan": "premium",
+   "estado": "activa",
+   "mensajeSolicitud": "Quiero publicar más productos y mostrar mejores fotos.",
+   "precioMensual": 39900,
+   "solicitadaHaceDias": 126,
+   "inicioHaceDias": 124,
+   "venceEnDias": 85,
+   "aprobadaHaceDias": 124,
+   "motivo": null,
+   "notaAdmin": "",
+   "pagos": [
+    {
+     "id": "97f8bf0d-4ebf-5e88-962d-ebdc5931470a",
+     "meses": 1,
+     "monto": 39900,
+     "metodo": "daviplata",
+     "referencia": "DVP-49910",
+     "pagadoHaceDias": 124,
+     "periodoDesdeEnDias": -124,
+     "periodoHastaEnDias": -95
+    },
+    {
+     "id": "08899793-6f7d-5ec1-8d76-5904ed6f9f08",
+     "meses": 1,
+     "monto": 39900,
+     "metodo": "transferencia",
+     "referencia": "TRF-26941",
+     "pagadoHaceDias": 95,
+     "periodoDesdeEnDias": -94,
+     "periodoHastaEnDias": -65
+    },
+    {
+     "id": "24d3c3e2-dc6c-5ef3-8c12-bf1724d8c003",
+     "meses": 1,
+     "monto": 39900,
+     "metodo": "nequi",
+     "referencia": "NEQ-78245",
+     "pagadoHaceDias": 66,
+     "periodoDesdeEnDias": -64,
+     "periodoHastaEnDias": -35
+    },
+    {
+     "id": "d3a05ed4-04fc-515b-8402-bbf25c2ea72e",
+     "meses": 1,
+     "monto": 39900,
+     "metodo": "transferencia",
+     "referencia": "TRF-84829",
+     "pagadoHaceDias": 35,
+     "periodoDesdeEnDias": -34,
+     "periodoHastaEnDias": -5
+    },
+    {
+     "id": "bfef4178-5989-5bbb-a7c1-919d227bfa24",
+     "meses": 3,
+     "monto": 119700,
+     "metodo": "daviplata",
+     "referencia": "DVP-17342",
+     "pagadoHaceDias": 6,
+     "periodoDesdeEnDias": -4,
+     "periodoHastaEnDias": 85
+    }
+   ]
+  },
+  {
+   "clave": "daniela@experiencias.demo.zuagroo.test:1",
+   "id": "6d89e897-4c0b-509a-9051-73ab9cfe9dff",
+   "usuarioId": "11bb51bc-0174-5684-a0f7-c669060fef75",
+   "email": "daniela@experiencias.demo.zuagroo.test",
+   "rol": "anfitrion",
+   "plan": "visible",
+   "estado": "activa",
+   "mensajeSolicitud": "Quiero más visibilidad para mi negocio.",
+   "precioMensual": 29900,
+   "solicitadaHaceDias": 15,
+   "inicioHaceDias": 12,
+   "venceEnDias": 17,
+   "aprobadaHaceDias": 12,
+   "motivo": null,
+   "notaAdmin": "Pago confirmado por el administrador.",
+   "pagos": [
+    {
+     "id": "f45c69ae-beb4-5ca2-80b2-f5b1a17d4807",
+     "meses": 1,
+     "monto": 29900,
+     "metodo": "nequi",
+     "referencia": "NEQ-18773",
+     "pagadoHaceDias": 13,
+     "periodoDesdeEnDias": -12,
+     "periodoHastaEnDias": 17
+    }
+   ]
+  },
+  {
+   "clave": "jose.luis@experiencias.demo.zuagroo.test:1",
+   "id": "d8fbfb09-018f-5db4-abb2-e3a51e5624a7",
+   "usuarioId": "99ace7e7-3ffd-50c6-971a-be01a4c2faa8",
+   "email": "jose.luis@experiencias.demo.zuagroo.test",
+   "rol": "anfitrion",
+   "plan": "visible",
+   "estado": "activa",
+   "mensajeSolicitud": "Quiero publicar más productos y mostrar mejores fotos.",
+   "precioMensual": 29900,
+   "solicitadaHaceDias": 50,
+   "inicioHaceDias": 49,
+   "venceEnDias": 40,
+   "aprobadaHaceDias": 49,
+   "motivo": null,
+   "notaAdmin": "Pago confirmado por el administrador.",
+   "pagos": [
+    {
+     "id": "369f1fb4-3302-52f1-9148-3e755dbf1846",
+     "meses": 3,
+     "monto": 89700,
+     "metodo": "transferencia",
+     "referencia": "TRF-47128",
+     "pagadoHaceDias": 49,
+     "periodoDesdeEnDias": -49,
+     "periodoHastaEnDias": 40
+    }
+   ]
+  },
+  {
+   "clave": "marlon@experiencias.demo.zuagroo.test:1",
+   "id": "e39271e0-fe27-5157-9b79-3c29be8e8d3d",
+   "usuarioId": "50df30ed-2e53-578a-9ed1-f20204e82431",
+   "email": "marlon@experiencias.demo.zuagroo.test",
+   "rol": "anfitrion",
+   "plan": "esencial",
+   "estado": "activa",
+   "mensajeSolicitud": "",
+   "precioMensual": 19900,
+   "solicitadaHaceDias": 36,
+   "inicioHaceDias": 33,
+   "venceEnDias": 26,
+   "aprobadaHaceDias": 33,
+   "motivo": null,
+   "notaAdmin": "",
+   "pagos": [
+    {
+     "id": "6398d54d-a5e6-5370-9cf0-ba456a2eb78e",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "transferencia",
+     "referencia": "TRF-33406",
+     "pagadoHaceDias": 35,
+     "periodoDesdeEnDias": -33,
+     "periodoHastaEnDias": -4
+    },
+    {
+     "id": "af5237b3-2a74-5497-abd2-d9bd894a1269",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "transferencia",
+     "referencia": "TRF-25212",
+     "pagadoHaceDias": 5,
+     "periodoDesdeEnDias": -3,
+     "periodoHastaEnDias": 26
+    }
+   ]
+  },
+  {
+   "clave": "valentina@experiencias.demo.zuagroo.test:1",
+   "id": "015acb58-6e68-514d-a743-a94d984122ab",
+   "usuarioId": "43f9cb80-6afc-5eda-9d64-c82198db838e",
+   "email": "valentina@experiencias.demo.zuagroo.test",
+   "rol": "anfitrion",
+   "plan": "esencial",
+   "estado": "activa",
+   "mensajeSolicitud": "",
+   "precioMensual": 19900,
+   "solicitadaHaceDias": 85,
+   "inicioHaceDias": 83,
+   "venceEnDias": 6,
+   "aprobadaHaceDias": 83,
+   "motivo": null,
+   "notaAdmin": "Pago confirmado por el administrador.",
+   "pagos": [
+    {
+     "id": "81bc8897-8f8c-5bc7-9b21-90aada06fbea",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "nequi",
+     "referencia": "NEQ-66377",
+     "pagadoHaceDias": 83,
+     "periodoDesdeEnDias": -83,
+     "periodoHastaEnDias": -54
+    },
+    {
+     "id": "6e749c40-c1e8-5d4a-b825-8d42e9d67d81",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "nequi",
+     "referencia": "NEQ-83276",
+     "pagadoHaceDias": 55,
+     "periodoDesdeEnDias": -53,
+     "periodoHastaEnDias": -24
+    },
+    {
+     "id": "3b02efd9-c64b-5957-a238-703657749c12",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "daviplata",
+     "referencia": "DVP-76459",
+     "pagadoHaceDias": 24,
+     "periodoDesdeEnDias": -23,
+     "periodoHastaEnDias": 6
+    }
+   ]
+  },
+  {
+   "clave": "andres.felipe@demo.zuagroo.test:1",
+   "id": "fabb8024-3b5f-5dea-9793-46c71db7f03d",
+   "usuarioId": "6b92f047-e687-5165-9449-5bb4cf218eec",
+   "email": "andres.felipe@demo.zuagroo.test",
+   "rol": "profesional",
+   "plan": "esencial",
+   "estado": "solicitada",
+   "mensajeSolicitud": "Quiero que mi ficha aparezca en el directorio.",
+   "precioMensual": null,
+   "solicitadaHaceDias": 5,
+   "inicioHaceDias": null,
+   "venceEnDias": null,
+   "aprobadaHaceDias": null,
+   "motivo": null,
+   "notaAdmin": "",
+   "pagos": []
+  },
+  {
+   "clave": "camila@demo.zuagroo.test:1",
+   "id": "bd404fca-49c6-57d9-b0aa-eb8ac4c75fa7",
+   "usuarioId": "d8cd46d8-45f1-59f2-99c6-7374b283517b",
+   "email": "camila@demo.zuagroo.test",
+   "rol": "profesional",
+   "plan": "visible",
+   "estado": "activa",
+   "mensajeSolicitud": "Quiero publicar más productos y mostrar mejores fotos.",
+   "precioMensual": 29900,
+   "solicitadaHaceDias": 112,
+   "inicioHaceDias": 111,
+   "venceEnDias": 98,
+   "aprobadaHaceDias": 111,
+   "motivo": null,
+   "notaAdmin": "",
+   "pagos": [
+    {
+     "id": "edecd048-886b-577c-95a3-ceae0d89cea5",
+     "meses": 1,
+     "monto": 29900,
+     "metodo": "otro",
+     "referencia": "REC-91300",
+     "pagadoHaceDias": 112,
+     "periodoDesdeEnDias": -111,
+     "periodoHastaEnDias": -82
+    },
+    {
+     "id": "6c00eb77-367a-58d6-bb28-e4034309ada8",
+     "meses": 1,
+     "monto": 29900,
+     "metodo": "transferencia",
+     "referencia": "TRF-58114",
+     "pagadoHaceDias": 82,
+     "periodoDesdeEnDias": -81,
+     "periodoHastaEnDias": -52
+    },
+    {
+     "id": "6a6fd665-ce7a-5b8a-9cbd-ddc1102460fa",
+     "meses": 1,
+     "monto": 29900,
+     "metodo": "transferencia",
+     "referencia": "TRF-44483",
+     "pagadoHaceDias": 53,
+     "periodoDesdeEnDias": -51,
+     "periodoHastaEnDias": -22
+    },
+    {
+     "id": "20f433cf-7a4e-50a6-9630-cee0d9e42451",
+     "meses": 4,
+     "monto": 119600,
+     "metodo": "nequi",
+     "referencia": "NEQ-79040",
+     "pagadoHaceDias": 21,
+     "periodoDesdeEnDias": -21,
+     "periodoHastaEnDias": 98
+    }
+   ]
+  },
+  {
+   "clave": "diana.paola@demo.zuagroo.test:1",
+   "id": "34cd3ff9-8ed7-5d5c-be78-914394893537",
+   "usuarioId": "8f107c7b-c506-5e7f-8e78-660d5a9a3085",
+   "email": "diana.paola@demo.zuagroo.test",
+   "rol": "profesional",
+   "plan": "fundador-2026",
+   "estado": "activa",
+   "mensajeSolicitud": "Quiero publicar más productos y mostrar mejores fotos.",
+   "precioMensual": 19900,
+   "solicitadaHaceDias": 291,
+   "inicioHaceDias": 289,
+   "venceEnDias": 70,
+   "aprobadaHaceDias": 289,
+   "motivo": null,
+   "notaAdmin": "Aliado fundador: seis meses de cortesía.",
+   "pagos": [
+    {
+     "id": "93642e9e-41ed-5e50-942e-e8b0b447568f",
+     "meses": 6,
+     "monto": 0,
+     "metodo": "cortesia",
+     "referencia": "",
+     "pagadoHaceDias": 289,
+     "periodoDesdeEnDias": -289,
+     "periodoHastaEnDias": -110
+    },
+    {
+     "id": "b71be8c6-76b9-582b-abc2-0e780cbaaebd",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "otro",
+     "referencia": "REC-85806",
+     "pagadoHaceDias": 109,
+     "periodoDesdeEnDias": -109,
+     "periodoHastaEnDias": -80
+    },
+    {
+     "id": "b7b3d0b1-441a-5729-a667-868c4344f330",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "nequi",
+     "referencia": "NEQ-55500",
+     "pagadoHaceDias": 79,
+     "periodoDesdeEnDias": -79,
+     "periodoHastaEnDias": -50
+    },
+    {
+     "id": "8ee29750-2452-5dc5-848a-7459ae4b9136",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "transferencia",
+     "referencia": "TRF-16181",
+     "pagadoHaceDias": 51,
+     "periodoDesdeEnDias": -49,
+     "periodoHastaEnDias": -20
+    },
+    {
+     "id": "80a809a4-2107-5126-a4aa-4972f5374439",
+     "meses": 3,
+     "monto": 59700,
+     "metodo": "nequi",
+     "referencia": "NEQ-60911",
+     "pagadoHaceDias": 21,
+     "periodoDesdeEnDias": -19,
+     "periodoHastaEnDias": 70
+    }
+   ]
+  },
+  {
+   "clave": "julio.cesar@demo.zuagroo.test:1",
+   "id": "a4cf555d-fef5-5818-a833-5dc951f9e53d",
+   "usuarioId": "ab686313-4efe-57fd-b427-7aba3ba82994",
+   "email": "julio.cesar@demo.zuagroo.test",
+   "rol": "profesional",
+   "plan": "esencial",
+   "estado": "activa",
+   "mensajeSolicitud": "",
+   "precioMensual": 19900,
+   "solicitadaHaceDias": 231,
+   "inicioHaceDias": 228,
+   "venceEnDias": 11,
+   "aprobadaHaceDias": 228,
+   "motivo": null,
+   "notaAdmin": "",
+   "pagos": [
+    {
+     "id": "0a29e3e4-6b3b-5bb2-ab81-3e307b9d6f45",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "nequi",
+     "referencia": "NEQ-86357",
+     "pagadoHaceDias": 230,
+     "periodoDesdeEnDias": -228,
+     "periodoHastaEnDias": -199
+    },
+    {
+     "id": "4c69f8ee-407c-530a-9523-630de742e54f",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "nequi",
+     "referencia": "NEQ-41411",
+     "pagadoHaceDias": 199,
+     "periodoDesdeEnDias": -198,
+     "periodoHastaEnDias": -169
+    },
+    {
+     "id": "4dd7f0fa-6ea3-502d-9d0c-154a671d0a43",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "transferencia",
+     "referencia": "TRF-79715",
+     "pagadoHaceDias": 170,
+     "periodoDesdeEnDias": -168,
+     "periodoHastaEnDias": -139
+    },
+    {
+     "id": "51812860-39db-516d-8320-a3f9f3ee1376",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "transferencia",
+     "referencia": "TRF-79287",
+     "pagadoHaceDias": 139,
+     "periodoDesdeEnDias": -138,
+     "periodoHastaEnDias": -109
+    },
+    {
+     "id": "b1df1d41-83a0-53a8-993c-b7711ca9361e",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "transferencia",
+     "referencia": "TRF-33020",
+     "pagadoHaceDias": 110,
+     "periodoDesdeEnDias": -108,
+     "periodoHastaEnDias": -79
+    },
+    {
+     "id": "4ff96f4f-986e-52ba-ad06-4f95f04eb6dc",
+     "meses": 3,
+     "monto": 59700,
+     "metodo": "transferencia",
+     "referencia": "TRF-31894",
+     "pagadoHaceDias": 78,
+     "periodoDesdeEnDias": -78,
+     "periodoHastaEnDias": 11
+    }
+   ]
+  },
+  {
+   "clave": "marcela.oviedo@demo.zuagroo.test:1",
+   "id": "158d52a4-561b-58e6-be6d-14107fa38260",
+   "usuarioId": "0d175106-faf6-5382-ac84-1e10a37625bb",
+   "email": "marcela.oviedo@demo.zuagroo.test",
+   "rol": "profesional",
+   "plan": "premium",
+   "estado": "activa",
+   "mensajeSolicitud": "Me interesa aparecer entre los primeros resultados.",
+   "precioMensual": 39900,
+   "solicitadaHaceDias": 152,
+   "inicioHaceDias": 149,
+   "venceEnDias": 150,
+   "aprobadaHaceDias": 149,
+   "motivo": null,
+   "notaAdmin": "Pago confirmado por el administrador.",
+   "pagos": [
+    {
+     "id": "03e126c0-ecd8-521d-ae6b-804870a1728f",
+     "meses": 1,
+     "monto": 39900,
+     "metodo": "nequi",
+     "referencia": "NEQ-12342",
+     "pagadoHaceDias": 149,
+     "periodoDesdeEnDias": -149,
+     "periodoHastaEnDias": -120
+    },
+    {
+     "id": "5e78eb15-f26d-5bc1-b0d4-5fddfe7c4575",
+     "meses": 1,
+     "monto": 39900,
+     "metodo": "nequi",
+     "referencia": "NEQ-80783",
+     "pagadoHaceDias": 119,
+     "periodoDesdeEnDias": -119,
+     "periodoHastaEnDias": -90
+    },
+    {
+     "id": "7a5f1930-03ee-5a35-a283-cd3075248f80",
+     "meses": 1,
+     "monto": 39900,
+     "metodo": "nequi",
+     "referencia": "NEQ-38933",
+     "pagadoHaceDias": 90,
+     "periodoDesdeEnDias": -89,
+     "periodoHastaEnDias": -60
+    },
+    {
+     "id": "b4d4eeae-dd49-5a54-9332-6ac8507ce1e8",
+     "meses": 1,
+     "monto": 39900,
+     "metodo": "otro",
+     "referencia": "REC-25298",
+     "pagadoHaceDias": 60,
+     "periodoDesdeEnDias": -59,
+     "periodoHastaEnDias": -30
+    },
+    {
+     "id": "a7d84c0e-1ac3-5449-a36f-b82a7593de79",
+     "meses": 6,
+     "monto": 239400,
+     "metodo": "transferencia",
+     "referencia": "TRF-71071",
+     "pagadoHaceDias": 29,
+     "periodoDesdeEnDias": -29,
+     "periodoHastaEnDias": 150
+    }
+   ]
+  },
+  {
+   "clave": "natalia.pardo@demo.zuagroo.test:1",
+   "id": "f5cc3b78-3475-5782-a7f6-bf39f31baa62",
+   "usuarioId": "47c6e8fb-5640-5511-9f8d-f37d1459fa2f",
+   "email": "natalia.pardo@demo.zuagroo.test",
+   "rol": "profesional",
+   "plan": "esencial",
+   "estado": "activa",
+   "mensajeSolicitud": "Quiero publicar más productos y mostrar mejores fotos.",
+   "precioMensual": 19900,
+   "solicitadaHaceDias": 149,
+   "inicioHaceDias": 146,
+   "venceEnDias": 33,
+   "aprobadaHaceDias": 146,
+   "motivo": null,
+   "notaAdmin": "",
+   "pagos": [
+    {
+     "id": "bc5ff8e8-7eca-51fe-a062-26af0359e49e",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "transferencia",
+     "referencia": "TRF-79844",
+     "pagadoHaceDias": 148,
+     "periodoDesdeEnDias": -146,
+     "periodoHastaEnDias": -117
+    },
+    {
+     "id": "a095f7af-057b-597f-a437-0f3279b2d7b3",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "efectivo",
+     "referencia": "",
+     "pagadoHaceDias": 118,
+     "periodoDesdeEnDias": -116,
+     "periodoHastaEnDias": -87
+    },
+    {
+     "id": "fd67048c-1be1-5afe-b017-3fc12baf9bdd",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "transferencia",
+     "referencia": "TRF-24021",
+     "pagadoHaceDias": 86,
+     "periodoDesdeEnDias": -86,
+     "periodoHastaEnDias": -57
+    },
+    {
+     "id": "19ced9d9-ed04-50c1-bb7d-5cd4338a70f3",
+     "meses": 3,
+     "monto": 59700,
+     "metodo": "transferencia",
+     "referencia": "TRF-70416",
+     "pagadoHaceDias": 56,
+     "periodoDesdeEnDias": -56,
+     "periodoHastaEnDias": 33
+    }
+   ]
+  },
+  {
+   "clave": "amparo.quintana@demo.zuagroo.test:1",
+   "id": "b183d25a-a6f1-5703-9324-ab39a2f52427",
+   "usuarioId": "c8c721cf-ec15-511f-bbb8-b39a91411fc6",
+   "email": "amparo.quintana@demo.zuagroo.test",
+   "rol": "transportador",
+   "plan": "visible",
+   "estado": "activa",
+   "mensajeSolicitud": "Quiero publicar más productos y mostrar mejores fotos.",
+   "precioMensual": 29900,
+   "solicitadaHaceDias": 172,
+   "inicioHaceDias": 171,
+   "venceEnDias": 8,
+   "aprobadaHaceDias": 171,
+   "motivo": null,
+   "notaAdmin": "",
+   "pagos": [
+    {
+     "id": "6a29b807-aaa1-52d8-97f4-7dd1e8d33699",
+     "meses": 1,
+     "monto": 29900,
+     "metodo": "transferencia",
+     "referencia": "TRF-16292",
+     "pagadoHaceDias": 172,
+     "periodoDesdeEnDias": -171,
+     "periodoHastaEnDias": -142
+    },
+    {
+     "id": "2066fb1c-d7d7-5855-86a1-d2999ccc20a3",
+     "meses": 1,
+     "monto": 29900,
+     "metodo": "transferencia",
+     "referencia": "TRF-65630",
+     "pagadoHaceDias": 143,
+     "periodoDesdeEnDias": -141,
+     "periodoHastaEnDias": -112
+    },
+    {
+     "id": "2ec56fe0-ccdf-5640-b45d-fd33ed9b0e64",
+     "meses": 1,
+     "monto": 29900,
+     "metodo": "transferencia",
+     "referencia": "TRF-26482",
+     "pagadoHaceDias": 111,
+     "periodoDesdeEnDias": -111,
+     "periodoHastaEnDias": -82
+    },
+    {
+     "id": "9c580167-4126-5ab1-a956-8f7d831cbf7f",
+     "meses": 1,
+     "monto": 29900,
+     "metodo": "transferencia",
+     "referencia": "TRF-99949",
+     "pagadoHaceDias": 82,
+     "periodoDesdeEnDias": -81,
+     "periodoHastaEnDias": -52
+    },
+    {
+     "id": "43c90370-7d17-59b7-a4e2-a27c7590e526",
+     "meses": 1,
+     "monto": 29900,
+     "metodo": "daviplata",
+     "referencia": "DVP-99920",
+     "pagadoHaceDias": 52,
+     "periodoDesdeEnDias": -51,
+     "periodoHastaEnDias": -22
+    },
+    {
+     "id": "e8e4614a-fe66-5678-abe8-6418f541f90f",
+     "meses": 1,
+     "monto": 29900,
+     "metodo": "transferencia",
+     "referencia": "TRF-58995",
+     "pagadoHaceDias": 23,
+     "periodoDesdeEnDias": -21,
+     "periodoHastaEnDias": 8
+    }
+   ]
+  },
+  {
+   "clave": "fabio.londono@demo.zuagroo.test:1",
+   "id": "6cc4afbd-2f61-5e70-bdbb-7b50f4dbe0e4",
+   "usuarioId": "1a9f39fa-69b2-583f-875c-6553ef2b0e12",
+   "email": "fabio.londono@demo.zuagroo.test",
+   "rol": "transportador",
+   "plan": "visible",
+   "estado": "solicitada",
+   "mensajeSolicitud": "Me interesa el plan Visible para mi empresa de fletes.",
+   "precioMensual": null,
+   "solicitadaHaceDias": 9,
+   "inicioHaceDias": null,
+   "venceEnDias": null,
+   "aprobadaHaceDias": null,
+   "motivo": null,
+   "notaAdmin": "",
+   "pagos": []
+  },
+  {
+   "clave": "rodrigo.trujillo@demo.zuagroo.test:1",
+   "id": "99116bc8-bbe8-515b-8f79-2dc8006b92d8",
+   "usuarioId": "a1241e99-9b1a-5018-a064-62d110d47a22",
+   "email": "rodrigo.trujillo@demo.zuagroo.test",
+   "rol": "transportador",
+   "plan": "esencial",
+   "estado": "activa",
+   "mensajeSolicitud": "Quiero publicar más productos y mostrar mejores fotos.",
+   "precioMensual": 19900,
+   "solicitadaHaceDias": 212,
+   "inicioHaceDias": 209,
+   "venceEnDias": 120,
+   "aprobadaHaceDias": 209,
+   "motivo": null,
+   "notaAdmin": "",
+   "pagos": [
+    {
+     "id": "0405034d-bf94-5b5e-b186-c36629473345",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "transferencia",
+     "referencia": "TRF-43746",
+     "pagadoHaceDias": 209,
+     "periodoDesdeEnDias": -209,
+     "periodoHastaEnDias": -180
+    },
+    {
+     "id": "4247817d-d681-558f-824e-2ad4ac63cfcc",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "nequi",
+     "referencia": "NEQ-66570",
+     "pagadoHaceDias": 180,
+     "periodoDesdeEnDias": -179,
+     "periodoHastaEnDias": -150
+    },
+    {
+     "id": "e5d4931a-b781-5f25-988e-5cb22498fc59",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "transferencia",
+     "referencia": "TRF-10697",
+     "pagadoHaceDias": 151,
+     "periodoDesdeEnDias": -149,
+     "periodoHastaEnDias": -120
+    },
+    {
+     "id": "4fa1875b-f9a5-5893-937b-3e147dc94f61",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "transferencia",
+     "referencia": "TRF-46688",
+     "pagadoHaceDias": 121,
+     "periodoDesdeEnDias": -119,
+     "periodoHastaEnDias": -90
+    },
+    {
+     "id": "e6f91943-695c-523f-80e1-1a64d2f91e16",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "nequi",
+     "referencia": "NEQ-24384",
+     "pagadoHaceDias": 89,
+     "periodoDesdeEnDias": -89,
+     "periodoHastaEnDias": -60
+    },
+    {
+     "id": "f27c9769-8ad8-5f0e-a27e-7d36bea7e9e4",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "transferencia",
+     "referencia": "TRF-64074",
+     "pagadoHaceDias": 60,
+     "periodoDesdeEnDias": -59,
+     "periodoHastaEnDias": -30
+    },
+    {
+     "id": "65f35f81-2a5d-55a9-8735-5735e476adfa",
+     "meses": 5,
+     "monto": 99500,
+     "metodo": "transferencia",
+     "referencia": "TRF-72490",
+     "pagadoHaceDias": 31,
+     "periodoDesdeEnDias": -29,
+     "periodoHastaEnDias": 120
+    }
+   ]
+  },
+  {
+   "clave": "wilmer@demo.zuagroo.test:1",
+   "id": "0984e105-a315-54c9-8416-d0318923449b",
+   "usuarioId": "bc68bbf8-1538-590f-8031-a5aabadd77ea",
+   "email": "wilmer@demo.zuagroo.test",
+   "rol": "transportador",
+   "plan": "premium",
+   "estado": "activa",
+   "mensajeSolicitud": "Me interesa aparecer entre los primeros resultados.",
+   "precioMensual": 39900,
+   "solicitadaHaceDias": 155,
+   "inicioHaceDias": 154,
+   "venceEnDias": 55,
+   "aprobadaHaceDias": 154,
+   "motivo": null,
+   "notaAdmin": "",
+   "pagos": [
+    {
+     "id": "651c110b-bcb1-577a-afb8-cebe77036acc",
+     "meses": 1,
+     "monto": 39900,
+     "metodo": "daviplata",
+     "referencia": "DVP-85595",
+     "pagadoHaceDias": 156,
+     "periodoDesdeEnDias": -154,
+     "periodoHastaEnDias": -125
+    },
+    {
+     "id": "a00efe78-7418-5d54-9d35-1899f3c02375",
+     "meses": 1,
+     "monto": 39900,
+     "metodo": "nequi",
+     "referencia": "NEQ-26425",
+     "pagadoHaceDias": 126,
+     "periodoDesdeEnDias": -124,
+     "periodoHastaEnDias": -95
+    },
+    {
+     "id": "f96e573b-dac5-5602-9316-b8a711941c82",
+     "meses": 1,
+     "monto": 39900,
+     "metodo": "daviplata",
+     "referencia": "DVP-45790",
+     "pagadoHaceDias": 95,
+     "periodoDesdeEnDias": -94,
+     "periodoHastaEnDias": -65
+    },
+    {
+     "id": "59f1f781-6d0e-55a7-9571-23bbc7d007bd",
+     "meses": 1,
+     "monto": 39900,
+     "metodo": "nequi",
+     "referencia": "NEQ-26121",
+     "pagadoHaceDias": 66,
+     "periodoDesdeEnDias": -64,
+     "periodoHastaEnDias": -35
+    },
+    {
+     "id": "fe047f87-ee56-5eb7-afdf-a7d65c548f40",
+     "meses": 1,
+     "monto": 39900,
+     "metodo": "transferencia",
+     "referencia": "TRF-18492",
+     "pagadoHaceDias": 35,
+     "periodoDesdeEnDias": -34,
+     "periodoHastaEnDias": -5
+    },
+    {
+     "id": "5a422110-dcd5-53f2-8945-80d1558e2489",
+     "meses": 2,
+     "monto": 79800,
+     "metodo": "otro",
+     "referencia": "REC-49669",
+     "pagadoHaceDias": 5,
+     "periodoDesdeEnDias": -4,
+     "periodoHastaEnDias": 55
+    }
+   ]
+  },
+  {
+   "clave": "angela@agrovet-oriente.demo.zuagroo.test:1",
+   "id": "3b813a6d-730b-5204-8ebd-1e47b41adc9c",
+   "usuarioId": "716ac623-4cd1-533f-b61a-1720c2f30284",
+   "email": "angela@agrovet-oriente.demo.zuagroo.test",
+   "rol": "vendedor",
+   "plan": "visible",
+   "estado": "activa",
+   "mensajeSolicitud": "Quiero publicar más productos y mostrar mejores fotos.",
+   "precioMensual": 29900,
+   "solicitadaHaceDias": 83,
+   "inicioHaceDias": 80,
+   "venceEnDias": 129,
+   "aprobadaHaceDias": 80,
+   "motivo": null,
+   "notaAdmin": "Pago confirmado por el administrador.",
+   "pagos": [
+    {
+     "id": "899600d9-0006-59ad-ad77-df30b4bf2229",
+     "meses": 1,
+     "monto": 29900,
+     "metodo": "efectivo",
+     "referencia": "",
+     "pagadoHaceDias": 82,
+     "periodoDesdeEnDias": -80,
+     "periodoHastaEnDias": -51
+    },
+    {
+     "id": "0aaf490b-6b61-552e-affb-6665b9b1b575",
+     "meses": 6,
+     "monto": 179400,
+     "metodo": "transferencia",
+     "referencia": "TRF-48782",
+     "pagadoHaceDias": 51,
+     "periodoDesdeEnDias": -50,
+     "periodoHastaEnDias": 129
+    }
+   ]
+  },
+  {
+   "clave": "arnulfo@granja-espinal.demo.zuagroo.test:1",
+   "id": "f510dc4b-fa79-5352-8656-9ee1d340fd29",
+   "usuarioId": "e322c371-5c07-5c08-a4bc-d21880d9ee1d",
+   "email": "arnulfo@granja-espinal.demo.zuagroo.test",
+   "rol": "vendedor",
+   "plan": "esencial",
+   "estado": "activa",
+   "mensajeSolicitud": "",
+   "precioMensual": 19900,
+   "solicitadaHaceDias": 39,
+   "inicioHaceDias": 37,
+   "venceEnDias": 52,
+   "aprobadaHaceDias": 37,
+   "motivo": null,
+   "notaAdmin": "",
+   "pagos": [
+    {
+     "id": "db8462d7-eeb5-5b98-8487-8f8a933b3971",
+     "meses": 3,
+     "monto": 59700,
+     "metodo": "nequi",
+     "referencia": "NEQ-94411",
+     "pagadoHaceDias": 39,
+     "periodoDesdeEnDias": -37,
+     "periodoHastaEnDias": 52
+    }
+   ]
+  },
+  {
+   "clave": "beatriz@piscicola-llanera.demo.zuagroo.test:1",
+   "id": "8139dc8d-b82b-5ccf-83c7-8076bb9503d9",
+   "usuarioId": "0e46584b-e2cf-549e-a33d-826eab0fa780",
+   "email": "beatriz@piscicola-llanera.demo.zuagroo.test",
+   "rol": "vendedor",
+   "plan": "esencial",
+   "estado": "activa",
+   "mensajeSolicitud": "Quiero publicar más productos y mostrar mejores fotos.",
+   "precioMensual": 19900,
+   "solicitadaHaceDias": 200,
+   "inicioHaceDias": 197,
+   "venceEnDias": 72,
+   "aprobadaHaceDias": 197,
+   "motivo": null,
+   "notaAdmin": "",
+   "pagos": [
+    {
+     "id": "69fd1d80-c1de-5210-b7ee-774bf3d78e26",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "nequi",
+     "referencia": "NEQ-53468",
+     "pagadoHaceDias": 197,
+     "periodoDesdeEnDias": -197,
+     "periodoHastaEnDias": -168
+    },
+    {
+     "id": "57785e6b-093f-519b-8839-06fadb7bb43c",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "transferencia",
+     "referencia": "TRF-95467",
+     "pagadoHaceDias": 167,
+     "periodoDesdeEnDias": -167,
+     "periodoHastaEnDias": -138
+    },
+    {
+     "id": "d97adf18-7bf4-5fb0-9624-7b9862f9f4a0",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "transferencia",
+     "referencia": "TRF-75399",
+     "pagadoHaceDias": 139,
+     "periodoDesdeEnDias": -137,
+     "periodoHastaEnDias": -108
+    },
+    {
+     "id": "4371c1f6-5c7a-55d5-9b0f-4559bb27c896",
+     "meses": 6,
+     "monto": 119400,
+     "metodo": "nequi",
+     "referencia": "NEQ-33587",
+     "pagadoHaceDias": 107,
+     "periodoDesdeEnDias": -107,
+     "periodoHastaEnDias": 72
+    }
+   ]
+  },
+  {
+   "clave": "cecilia@veterinaria-la-estrella.demo.zuagroo.test:1",
+   "id": "122ece69-76b0-5ced-b15d-3fe10d2a52ab",
+   "usuarioId": "d904fc2b-3e81-50e7-a87a-c59457ba2809",
+   "email": "cecilia@veterinaria-la-estrella.demo.zuagroo.test",
+   "rol": "vendedor",
+   "plan": "premium",
+   "estado": "rechazada",
+   "mensajeSolicitud": "Quiero el plan más completo para mi veterinaria.",
+   "precioMensual": null,
+   "solicitadaHaceDias": 20,
+   "inicioHaceDias": null,
+   "venceEnDias": null,
+   "aprobadaHaceDias": null,
+   "motivo": "No pudimos validar el comprobante de pago. Vuelve a solicitarla cuando lo tengas.",
+   "notaAdmin": "",
+   "pagos": []
+  },
+  {
+   "clave": "claudia@insumos-sabana.demo.zuagroo.test:1",
+   "id": "d7b9b6e8-9389-57ad-9904-b05bbdffadf2",
+   "usuarioId": "4ae96c67-9095-51a2-89cd-02f295a2cf94",
+   "email": "claudia@insumos-sabana.demo.zuagroo.test",
+   "rol": "vendedor",
+   "plan": "esencial",
+   "estado": "activa",
+   "mensajeSolicitud": "Me interesa aparecer entre los primeros resultados.",
+   "precioMensual": 19900,
+   "solicitadaHaceDias": 171,
+   "inicioHaceDias": 169,
+   "venceEnDias": 10,
+   "aprobadaHaceDias": 169,
+   "motivo": null,
+   "notaAdmin": "",
+   "pagos": [
+    {
+     "id": "56c03138-8a64-5053-a721-d76425f133e1",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "nequi",
+     "referencia": "NEQ-32181",
+     "pagadoHaceDias": 171,
+     "periodoDesdeEnDias": -169,
+     "periodoHastaEnDias": -140
+    },
+    {
+     "id": "fa00674f-fec1-5fd9-867b-847af0dd6c07",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "transferencia",
+     "referencia": "TRF-48603",
+     "pagadoHaceDias": 139,
+     "periodoDesdeEnDias": -139,
+     "periodoHastaEnDias": -110
+    },
+    {
+     "id": "91374841-995c-5876-8f28-27b27396d036",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "efectivo",
+     "referencia": "",
+     "pagadoHaceDias": 111,
+     "periodoDesdeEnDias": -109,
+     "periodoHastaEnDias": -80
+    },
+    {
+     "id": "9c087f8b-a455-5d55-93b2-1ab88a2dfd36",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "efectivo",
+     "referencia": "",
+     "pagadoHaceDias": 81,
+     "periodoDesdeEnDias": -79,
+     "periodoHastaEnDias": -50
+    },
+    {
+     "id": "4868d00e-158a-5201-abd1-9d60699e835b",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "transferencia",
+     "referencia": "TRF-92172",
+     "pagadoHaceDias": 49,
+     "periodoDesdeEnDias": -49,
+     "periodoHastaEnDias": -20
+    },
+    {
+     "id": "15a19651-46a4-5fba-a622-be6b7c19cd8a",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "transferencia",
+     "referencia": "TRF-40246",
+     "pagadoHaceDias": 19,
+     "periodoDesdeEnDias": -19,
+     "periodoHastaEnDias": 10
+    }
+   ]
+  },
+  {
+   "clave": "diana@avicola-almendros.demo.zuagroo.test:1",
+   "id": "99d9c902-b28d-5c86-ae32-136a470b7186",
+   "usuarioId": "b958b9fe-d704-5fa6-8292-4702e4fc4d00",
+   "email": "diana@avicola-almendros.demo.zuagroo.test",
+   "rol": "vendedor",
+   "plan": "premium",
+   "estado": "activa",
+   "mensajeSolicitud": "",
+   "precioMensual": 39900,
+   "solicitadaHaceDias": 97,
+   "inicioHaceDias": 94,
+   "venceEnDias": 325,
+   "aprobadaHaceDias": 94,
+   "motivo": null,
+   "notaAdmin": "",
+   "pagos": [
+    {
+     "id": "dede5802-a71a-594f-b2bd-7786094a6eda",
+     "meses": 1,
+     "monto": 39900,
+     "metodo": "transferencia",
+     "referencia": "TRF-42920",
+     "pagadoHaceDias": 96,
+     "periodoDesdeEnDias": -94,
+     "periodoHastaEnDias": -65
+    },
+    {
+     "id": "a36e7cb1-14ad-51ff-a068-6c3439d9fdb4",
+     "meses": 1,
+     "monto": 39900,
+     "metodo": "daviplata",
+     "referencia": "DVP-30460",
+     "pagadoHaceDias": 64,
+     "periodoDesdeEnDias": -64,
+     "periodoHastaEnDias": -35
+    },
+    {
+     "id": "e4c86122-4f22-56b2-b1bc-a644d13322ec",
+     "meses": 12,
+     "monto": 478800,
+     "metodo": "transferencia",
+     "referencia": "TRF-13369",
+     "pagadoHaceDias": 35,
+     "periodoDesdeEnDias": -34,
+     "periodoHastaEnDias": 325
+    }
+   ]
+  },
+  {
+   "clave": "efrain@ubate-ganadero.demo.zuagroo.test:1",
+   "id": "3fee7d28-f9a5-52b7-9833-683d08bd6666",
+   "usuarioId": "22c30aed-0db0-5c90-a62c-06c273259788",
+   "email": "efrain@ubate-ganadero.demo.zuagroo.test",
+   "rol": "vendedor",
+   "plan": "esencial",
+   "estado": "activa",
+   "mensajeSolicitud": "Me interesa aparecer entre los primeros resultados.",
+   "precioMensual": 19900,
+   "solicitadaHaceDias": 102,
+   "inicioHaceDias": 101,
+   "venceEnDias": 48,
+   "aprobadaHaceDias": 101,
+   "motivo": null,
+   "notaAdmin": "",
+   "pagos": [
+    {
+     "id": "4d918372-69a3-594b-9feb-2ab08aebfd87",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "daviplata",
+     "referencia": "DVP-33864",
+     "pagadoHaceDias": 103,
+     "periodoDesdeEnDias": -101,
+     "periodoHastaEnDias": -72
+    },
+    {
+     "id": "28f9b8ba-e755-5b8b-83b8-9dd99fa0bdba",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "nequi",
+     "referencia": "NEQ-16696",
+     "pagadoHaceDias": 72,
+     "periodoDesdeEnDias": -71,
+     "periodoHastaEnDias": -42
+    },
+    {
+     "id": "a5fbc060-0531-55e3-83bf-308e393e1ede",
+     "meses": 3,
+     "monto": 59700,
+     "metodo": "efectivo",
+     "referencia": "",
+     "pagadoHaceDias": 41,
+     "periodoDesdeEnDias": -41,
+     "periodoHastaEnDias": 48
+    }
+   ]
+  },
+  {
+   "clave": "eliecer@ganadera-sinu.demo.zuagroo.test:1",
+   "id": "22eadbfd-01c1-5cb5-8080-ea6e9b6c558c",
+   "usuarioId": "298b32d5-5474-5dbe-a575-1d3e0549a80d",
+   "email": "eliecer@ganadera-sinu.demo.zuagroo.test",
+   "rol": "vendedor",
+   "plan": "fundador-2026",
+   "estado": "activa",
+   "mensajeSolicitud": "",
+   "precioMensual": 19900,
+   "solicitadaHaceDias": 303,
+   "inicioHaceDias": 301,
+   "venceEnDias": 268,
+   "aprobadaHaceDias": 301,
+   "motivo": null,
+   "notaAdmin": "Aliado fundador: seis meses de cortesía.",
+   "pagos": [
+    {
+     "id": "88ce1f2f-2869-531e-bb17-5027e7041cb8",
+     "meses": 6,
+     "monto": 0,
+     "metodo": "cortesia",
+     "referencia": "",
+     "pagadoHaceDias": 303,
+     "periodoDesdeEnDias": -301,
+     "periodoHastaEnDias": -122
+    },
+    {
+     "id": "aea36f7e-c758-59fa-8429-d7ed9392426b",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "nequi",
+     "referencia": "NEQ-43536",
+     "pagadoHaceDias": 123,
+     "periodoDesdeEnDias": -121,
+     "periodoHastaEnDias": -92
+    },
+    {
+     "id": "10e0b972-6143-5338-a6ac-c7917e70f9ad",
+     "meses": 12,
+     "monto": 238800,
+     "metodo": "daviplata",
+     "referencia": "DVP-12310",
+     "pagadoHaceDias": 92,
+     "periodoDesdeEnDias": -91,
+     "periodoHastaEnDias": 268
+    }
+   ]
+  },
+  {
+   "clave": "fabio@porcicola-la-ceja.demo.zuagroo.test:1",
+   "id": "ac493c16-cf39-5406-bc34-57b789b4d9f9",
+   "usuarioId": "d2911dd7-bea1-53ba-b671-62e80304fa2e",
+   "email": "fabio@porcicola-la-ceja.demo.zuagroo.test",
+   "rol": "vendedor",
+   "plan": "fundador-2026",
+   "estado": "activa",
+   "mensajeSolicitud": "Me interesa aparecer entre los primeros resultados.",
+   "precioMensual": 19900,
+   "solicitadaHaceDias": 229,
+   "inicioHaceDias": 227,
+   "venceEnDias": 132,
+   "aprobadaHaceDias": 227,
+   "motivo": null,
+   "notaAdmin": "Aliado fundador: seis meses de cortesía.",
+   "pagos": [
+    {
+     "id": "41bafe21-d1a3-5ec6-a021-2adb40624b1f",
+     "meses": 6,
+     "monto": 0,
+     "metodo": "cortesia",
+     "referencia": "",
+     "pagadoHaceDias": 227,
+     "periodoDesdeEnDias": -227,
+     "periodoHastaEnDias": -48
+    },
+    {
+     "id": "e709d143-a56b-5ed7-b6f9-3259bf9a0154",
+     "meses": 6,
+     "monto": 119400,
+     "metodo": "nequi",
+     "referencia": "NEQ-68846",
+     "pagadoHaceDias": 47,
+     "periodoDesdeEnDias": -47,
+     "periodoHastaEnDias": 132
+    }
+   ]
+  },
+  {
+   "clave": "gloria@agro-surcolombiana.demo.zuagroo.test:1",
+   "id": "23a956d1-ddd3-51fc-afd0-c800b534cb38",
+   "usuarioId": "b098aab1-e6a7-54dc-9825-9e66375489f5",
+   "email": "gloria@agro-surcolombiana.demo.zuagroo.test",
+   "rol": "vendedor",
+   "plan": "esencial",
+   "estado": "activa",
+   "mensajeSolicitud": "",
+   "precioMensual": 19900,
+   "solicitadaHaceDias": 156,
+   "inicioHaceDias": 155,
+   "venceEnDias": 24,
+   "aprobadaHaceDias": 155,
+   "motivo": null,
+   "notaAdmin": "",
+   "pagos": [
+    {
+     "id": "e328ad0c-33f8-57f7-8343-cc08a605bba7",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "nequi",
+     "referencia": "NEQ-19340",
+     "pagadoHaceDias": 156,
+     "periodoDesdeEnDias": -155,
+     "periodoHastaEnDias": -126
+    },
+    {
+     "id": "891dfa89-e89c-5c91-a128-fc32410747db",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "transferencia",
+     "referencia": "TRF-12965",
+     "pagadoHaceDias": 126,
+     "periodoDesdeEnDias": -125,
+     "periodoHastaEnDias": -96
+    },
+    {
+     "id": "73ba79ba-54f4-5c4a-a6e7-b7e8c1da7324",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "efectivo",
+     "referencia": "",
+     "pagadoHaceDias": 95,
+     "periodoDesdeEnDias": -95,
+     "periodoHastaEnDias": -66
+    },
+    {
+     "id": "3f0be9a2-c82e-55c2-bedb-d89b52568fd5",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "nequi",
+     "referencia": "NEQ-83101",
+     "pagadoHaceDias": 65,
+     "periodoDesdeEnDias": -65,
+     "periodoHastaEnDias": -36
+    },
+    {
+     "id": "0ba1e105-4dfa-546b-9695-c6992421b54f",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "nequi",
+     "referencia": "NEQ-54620",
+     "pagadoHaceDias": 37,
+     "periodoDesdeEnDias": -35,
+     "periodoHastaEnDias": -6
+    },
+    {
+     "id": "a434c887-4333-5739-afc3-cf63c5b54d9c",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "transferencia",
+     "referencia": "TRF-97470",
+     "pagadoHaceDias": 5,
+     "periodoDesdeEnDias": -5,
+     "periodoHastaEnDias": 24
+    }
+   ]
+  },
+  {
+   "clave": "gustavo@agro-capital.demo.zuagroo.test:1",
+   "id": "98bcbfdb-5873-5ffe-a062-9415c1c944be",
+   "usuarioId": "4f5bcf09-c11c-5eb4-8938-e82d87c4eb8c",
+   "email": "gustavo@agro-capital.demo.zuagroo.test",
+   "rol": "vendedor",
+   "plan": "esencial",
+   "estado": "activa",
+   "mensajeSolicitud": "Me interesa aparecer entre los primeros resultados.",
+   "precioMensual": 19900,
+   "solicitadaHaceDias": 285,
+   "inicioHaceDias": 282,
+   "venceEnDias": 167,
+   "aprobadaHaceDias": 282,
+   "motivo": null,
+   "notaAdmin": "",
+   "pagos": [
+    {
+     "id": "259280de-e178-553c-878a-2ff1c820045d",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "nequi",
+     "referencia": "NEQ-52752",
+     "pagadoHaceDias": 284,
+     "periodoDesdeEnDias": -282,
+     "periodoHastaEnDias": -253
+    },
+    {
+     "id": "5ee3c6a0-2a90-55fb-8185-5f6ab15f9262",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "transferencia",
+     "referencia": "TRF-41363",
+     "pagadoHaceDias": 254,
+     "periodoDesdeEnDias": -252,
+     "periodoHastaEnDias": -223
+    },
+    {
+     "id": "76c4e28d-c98f-5973-a642-23cd91c0a007",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "transferencia",
+     "referencia": "TRF-67007",
+     "pagadoHaceDias": 224,
+     "periodoDesdeEnDias": -222,
+     "periodoHastaEnDias": -193
+    },
+    {
+     "id": "234e5a6c-7395-547d-abec-f4efc1c39304",
+     "meses": 12,
+     "monto": 238800,
+     "metodo": "transferencia",
+     "referencia": "TRF-56853",
+     "pagadoHaceDias": 193,
+     "periodoDesdeEnDias": -192,
+     "periodoHastaEnDias": 167
+    }
+   ]
+  },
+  {
+   "clave": "harold@agricola-vallecaucana.demo.zuagroo.test:1",
+   "id": "66ac7c96-9b00-5bc6-8e80-b395821a9d58",
+   "usuarioId": "563b3697-93b7-50c9-a99a-02a1a0ffe25d",
+   "email": "harold@agricola-vallecaucana.demo.zuagroo.test",
+   "rol": "vendedor",
+   "plan": "visible",
+   "estado": "activa",
+   "mensajeSolicitud": "Quiero más visibilidad para mi negocio.",
+   "precioMensual": 29900,
+   "solicitadaHaceDias": 58,
+   "inicioHaceDias": 57,
+   "venceEnDias": 122,
+   "aprobadaHaceDias": 57,
+   "motivo": null,
+   "notaAdmin": "Pago confirmado por el administrador.",
+   "pagos": [
+    {
+     "id": "9e264955-6045-5e19-9d57-2f172a5b538d",
+     "meses": 6,
+     "monto": 179400,
+     "metodo": "transferencia",
+     "referencia": "TRF-56688",
+     "pagadoHaceDias": 57,
+     "periodoDesdeEnDias": -57,
+     "periodoHastaEnDias": 122
+    }
+   ]
+  },
+  {
+   "clave": "hernan@la-cuchilla.demo.zuagroo.test:1",
+   "id": "3f5b6fec-5252-5c97-bafb-bcc472888c58",
+   "usuarioId": "b3db51d8-4e66-5454-8a18-ed343dcb071b",
+   "email": "hernan@la-cuchilla.demo.zuagroo.test",
+   "rol": "vendedor",
+   "plan": "visible",
+   "estado": "activa",
+   "mensajeSolicitud": "Me interesa aparecer entre los primeros resultados.",
+   "precioMensual": 29900,
+   "solicitadaHaceDias": 18,
+   "inicioHaceDias": 17,
+   "venceEnDias": 12,
+   "aprobadaHaceDias": 17,
+   "motivo": null,
+   "notaAdmin": "",
+   "pagos": [
+    {
+     "id": "0ed1d75e-669b-5556-ab05-1658de9f39e2",
+     "meses": 1,
+     "monto": 29900,
+     "metodo": "transferencia",
+     "referencia": "TRF-61904",
+     "pagadoHaceDias": 17,
+     "periodoDesdeEnDias": -17,
+     "periodoHastaEnDias": 12
+    }
+   ]
+  },
+  {
+   "clave": "hernando@agropecuaria-frontera.demo.zuagroo.test:1",
+   "id": "ca380eda-ec8c-53fa-b615-0e25056f086a",
+   "usuarioId": "9e936858-c24d-5d67-840e-ea55c1c9d08e",
+   "email": "hernando@agropecuaria-frontera.demo.zuagroo.test",
+   "rol": "vendedor",
+   "plan": "esencial",
+   "estado": "activa",
+   "mensajeSolicitud": "Quiero publicar más productos y mostrar mejores fotos.",
+   "precioMensual": 19900,
+   "solicitadaHaceDias": 155,
+   "inicioHaceDias": 152,
+   "venceEnDias": -3,
+   "aprobadaHaceDias": 152,
+   "motivo": null,
+   "notaAdmin": "",
+   "pagos": [
+    {
+     "id": "24cfffb8-686b-5e5f-964b-5496725184f4",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "nequi",
+     "referencia": "NEQ-49653",
+     "pagadoHaceDias": 153,
+     "periodoDesdeEnDias": -152,
+     "periodoHastaEnDias": -123
+    },
+    {
+     "id": "400527aa-d766-5c0d-9a8c-af795cdeb94d",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "transferencia",
+     "referencia": "TRF-27518",
+     "pagadoHaceDias": 123,
+     "periodoDesdeEnDias": -122,
+     "periodoHastaEnDias": -93
+    },
+    {
+     "id": "5d0be3d0-6682-5a7a-9317-7cc8891d1a22",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "transferencia",
+     "referencia": "TRF-37966",
+     "pagadoHaceDias": 94,
+     "periodoDesdeEnDias": -92,
+     "periodoHastaEnDias": -63
+    },
+    {
+     "id": "46115b0e-e103-5238-b338-f751e1df73a0",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "nequi",
+     "referencia": "NEQ-31134",
+     "pagadoHaceDias": 62,
+     "periodoDesdeEnDias": -62,
+     "periodoHastaEnDias": -33
+    },
+    {
+     "id": "d824c21a-1e84-50ff-b084-330daeaf692c",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "nequi",
+     "referencia": "NEQ-29111",
+     "pagadoHaceDias": 34,
+     "periodoDesdeEnDias": -32,
+     "periodoHastaEnDias": -3
+    }
+   ]
+  },
+  {
+   "clave": "ivan@maquinaria-pacifico.demo.zuagroo.test:1",
+   "id": "fa76b96e-5d48-5075-abd8-591408b247c8",
+   "usuarioId": "6f289ab1-b9a9-5297-9397-1808b281970a",
+   "email": "ivan@maquinaria-pacifico.demo.zuagroo.test",
+   "rol": "vendedor",
+   "plan": "visible",
+   "estado": "activa",
+   "mensajeSolicitud": "Me interesa aparecer entre los primeros resultados.",
+   "precioMensual": 29900,
+   "solicitadaHaceDias": 43,
+   "inicioHaceDias": 42,
+   "venceEnDias": 167,
+   "aprobadaHaceDias": 42,
+   "motivo": null,
+   "notaAdmin": "",
+   "pagos": [
+    {
+     "id": "286b9b46-5002-5718-a533-195ea46f5343",
+     "meses": 1,
+     "monto": 29900,
+     "metodo": "otro",
+     "referencia": "REC-97137",
+     "pagadoHaceDias": 44,
+     "periodoDesdeEnDias": -42,
+     "periodoHastaEnDias": -13
+    },
+    {
+     "id": "f6780126-4735-523b-a1f5-d9c87dd429f1",
+     "meses": 6,
+     "monto": 179400,
+     "metodo": "transferencia",
+     "referencia": "TRF-24811",
+     "pagadoHaceDias": 13,
+     "periodoDesdeEnDias": -12,
+     "periodoHastaEnDias": 167
+    }
+   ]
+  },
+  {
+   "clave": "jairo@agroinsumos-llanos.demo.zuagroo.test:1",
+   "id": "33f889b1-f3b3-55e1-9253-288d5a2b74b5",
+   "usuarioId": "bfdb4a78-b2cb-5a19-81db-e0ab9c69aaa7",
+   "email": "jairo@agroinsumos-llanos.demo.zuagroo.test",
+   "rol": "vendedor",
+   "plan": "esencial",
+   "estado": "activa",
+   "mensajeSolicitud": "Quiero publicar más productos y mostrar mejores fotos.",
+   "precioMensual": 19900,
+   "solicitadaHaceDias": 89,
+   "inicioHaceDias": 87,
+   "venceEnDias": 62,
+   "aprobadaHaceDias": 87,
+   "motivo": null,
+   "notaAdmin": "",
+   "pagos": [
+    {
+     "id": "b8aacede-be55-5f2d-9285-2534cf666a55",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "transferencia",
+     "referencia": "TRF-45015",
+     "pagadoHaceDias": 89,
+     "periodoDesdeEnDias": -87,
+     "periodoHastaEnDias": -58
+    },
+    {
+     "id": "1a930340-1cf3-58a3-86a0-c259a2fbb550",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "transferencia",
+     "referencia": "TRF-93672",
+     "pagadoHaceDias": 57,
+     "periodoDesdeEnDias": -57,
+     "periodoHastaEnDias": -28
+    },
+    {
+     "id": "abb40ac3-e26a-546b-814b-aacf9d56bfc1",
+     "meses": 3,
+     "monto": 59700,
+     "metodo": "efectivo",
+     "referencia": "",
+     "pagadoHaceDias": 28,
+     "periodoDesdeEnDias": -27,
+     "periodoHastaEnDias": 62
+    }
+   ]
+  },
+  {
+   "clave": "julian@granja-cundi.demo.zuagroo.test:1",
+   "id": "47310367-cca5-5704-aab8-916adeae5501",
+   "usuarioId": "6dfe8879-2b27-57d3-bc2e-e09c1b945856",
+   "email": "julian@granja-cundi.demo.zuagroo.test",
+   "rol": "vendedor",
+   "plan": "esencial",
+   "estado": "activa",
+   "mensajeSolicitud": "Me interesa aparecer entre los primeros resultados.",
+   "precioMensual": 19900,
+   "solicitadaHaceDias": 23,
+   "inicioHaceDias": 20,
+   "venceEnDias": 9,
+   "aprobadaHaceDias": 20,
+   "motivo": null,
+   "notaAdmin": "",
+   "pagos": [
+    {
+     "id": "cd92659e-9078-5e74-974e-d8bc6397c9d7",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "transferencia",
+     "referencia": "TRF-79740",
+     "pagadoHaceDias": 20,
+     "periodoDesdeEnDias": -20,
+     "periodoHastaEnDias": 9
+    }
+   ]
+  },
+  {
+   "clave": "libardo@pecuarios-duitama.demo.zuagroo.test:1",
+   "id": "def576be-cc88-50b2-b5aa-44a56505ee37",
+   "usuarioId": "77e41762-c7df-59ec-8843-a47fee0b7aad",
+   "email": "libardo@pecuarios-duitama.demo.zuagroo.test",
+   "rol": "vendedor",
+   "plan": "premium",
+   "estado": "activa",
+   "mensajeSolicitud": "Quiero publicar más productos y mostrar mejores fotos.",
+   "precioMensual": 39900,
+   "solicitadaHaceDias": 8,
+   "inicioHaceDias": 5,
+   "venceEnDias": 84,
+   "aprobadaHaceDias": 5,
+   "motivo": null,
+   "notaAdmin": "",
+   "pagos": [
+    {
+     "id": "90dde046-8b39-53f4-9f84-1ee79d403988",
+     "meses": 3,
+     "monto": 119700,
+     "metodo": "transferencia",
+     "referencia": "TRF-15889",
+     "pagadoHaceDias": 7,
+     "periodoDesdeEnDias": -5,
+     "periodoHastaEnDias": 84
+    }
+   ]
+  },
+  {
+   "clave": "liliana@insumos-eje.demo.zuagroo.test:1",
+   "id": "1567d900-1f79-5bee-9d44-b91c56186396",
+   "usuarioId": "95d5755d-cf73-51c0-800f-25cd69b18810",
+   "email": "liliana@insumos-eje.demo.zuagroo.test",
+   "rol": "vendedor",
+   "plan": "visible",
+   "estado": "activa",
+   "mensajeSolicitud": "Quiero más visibilidad para mi negocio.",
+   "precioMensual": 29900,
+   "solicitadaHaceDias": 58,
+   "inicioHaceDias": 55,
+   "venceEnDias": 334,
+   "aprobadaHaceDias": 55,
+   "motivo": null,
+   "notaAdmin": "",
+   "pagos": [
+    {
+     "id": "4f2c5d0c-91ea-5682-9c89-f128df818dcc",
+     "meses": 1,
+     "monto": 29900,
+     "metodo": "transferencia",
+     "referencia": "TRF-39070",
+     "pagadoHaceDias": 56,
+     "periodoDesdeEnDias": -55,
+     "periodoHastaEnDias": -26
+    },
+    {
+     "id": "b281567e-79f3-5b68-bba8-43c455fb0eea",
+     "meses": 12,
+     "monto": 358800,
+     "metodo": "nequi",
+     "referencia": "NEQ-25713",
+     "pagadoHaceDias": 25,
+     "periodoDesdeEnDias": -25,
+     "periodoHastaEnDias": 334
+    }
+   ]
+  },
+  {
+   "clave": "marlen@truchas-altiplano.demo.zuagroo.test:1",
+   "id": "b8d837ac-deb1-5650-ae75-bc326f83769e",
+   "usuarioId": "878a941b-3624-5c92-aebc-814cab804d38",
+   "email": "marlen@truchas-altiplano.demo.zuagroo.test",
+   "rol": "vendedor",
+   "plan": "esencial",
+   "estado": "activa",
+   "mensajeSolicitud": "Me interesa aparecer entre los primeros resultados.",
+   "precioMensual": 19900,
+   "solicitadaHaceDias": 51,
+   "inicioHaceDias": 50,
+   "venceEnDias": -21,
+   "aprobadaHaceDias": 50,
+   "motivo": null,
+   "notaAdmin": "",
+   "pagos": [
+    {
+     "id": "f06a6aa4-e419-52f1-91c5-4c461fa53194",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "transferencia",
+     "referencia": "TRF-55587",
+     "pagadoHaceDias": 51,
+     "periodoDesdeEnDias": -50,
+     "periodoHastaEnDias": -21
+    }
+   ]
+  },
+  {
+   "clave": "mauricio@agrocentro-boyaca.demo.zuagroo.test:1",
+   "id": "c7ae1fe9-73a5-5439-bfe0-603a668444ea",
+   "usuarioId": "a0270bf1-c209-5ce4-b4cc-d6d71f2cc8c5",
+   "email": "mauricio@agrocentro-boyaca.demo.zuagroo.test",
+   "rol": "vendedor",
+   "plan": "fundador-2026",
+   "estado": "activa",
+   "mensajeSolicitud": "",
+   "precioMensual": 19900,
+   "solicitadaHaceDias": 328,
+   "inicioHaceDias": 327,
+   "venceEnDias": 32,
+   "aprobadaHaceDias": 327,
+   "motivo": null,
+   "notaAdmin": "Aliado fundador: seis meses de cortesía.",
+   "pagos": [
+    {
+     "id": "95fe422a-f0c8-5650-88da-a53d698bc80b",
+     "meses": 6,
+     "monto": 0,
+     "metodo": "cortesia",
+     "referencia": "",
+     "pagadoHaceDias": 328,
+     "periodoDesdeEnDias": -327,
+     "periodoHastaEnDias": -148
+    },
+    {
+     "id": "6c98c9d4-8814-528a-b2f3-c13155572b1c",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "transferencia",
+     "referencia": "TRF-72973",
+     "pagadoHaceDias": 148,
+     "periodoDesdeEnDias": -147,
+     "periodoHastaEnDias": -118
+    },
+    {
+     "id": "ab72067a-d43a-52cd-a2a6-b2225d639034",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "transferencia",
+     "referencia": "TRF-50920",
+     "pagadoHaceDias": 117,
+     "periodoDesdeEnDias": -117,
+     "periodoHastaEnDias": -88
+    },
+    {
+     "id": "f8cb1e7f-fb4b-5a82-9b07-4671c9f828a1",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "transferencia",
+     "referencia": "TRF-55768",
+     "pagadoHaceDias": 88,
+     "periodoDesdeEnDias": -87,
+     "periodoHastaEnDias": -58
+    },
+    {
+     "id": "aa31bdb0-2591-51b3-aa90-7621c0a2ae06",
+     "meses": 3,
+     "monto": 59700,
+     "metodo": "daviplata",
+     "referencia": "DVP-18358",
+     "pagadoHaceDias": 59,
+     "periodoDesdeEnDias": -57,
+     "periodoHastaEnDias": 32
+    }
+   ]
+  },
+  {
+   "clave": "nelson@maquirepuestos-quindio.demo.zuagroo.test:1",
+   "id": "d884769b-ae0d-5361-95d8-bf62a8e2997c",
+   "usuarioId": "0cc7b6bd-3b7c-581d-bb5b-11fd7325d68f",
+   "email": "nelson@maquirepuestos-quindio.demo.zuagroo.test",
+   "rol": "vendedor",
+   "plan": "esencial",
+   "estado": "activa",
+   "mensajeSolicitud": "Quiero más visibilidad para mi negocio.",
+   "precioMensual": 19900,
+   "solicitadaHaceDias": 197,
+   "inicioHaceDias": 194,
+   "venceEnDias": -45,
+   "aprobadaHaceDias": 194,
+   "motivo": null,
+   "notaAdmin": "",
+   "pagos": [
+    {
+     "id": "b5caad7f-580a-56ca-bdc4-63a4682ee028",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "transferencia",
+     "referencia": "TRF-94669",
+     "pagadoHaceDias": 194,
+     "periodoDesdeEnDias": -194,
+     "periodoHastaEnDias": -165
+    },
+    {
+     "id": "ea58ee31-911d-5122-9286-62ae884b00a3",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "nequi",
+     "referencia": "NEQ-16441",
+     "pagadoHaceDias": 165,
+     "periodoDesdeEnDias": -164,
+     "periodoHastaEnDias": -135
+    },
+    {
+     "id": "25ab653a-842d-5c04-9c0b-b8792bb873de",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "nequi",
+     "referencia": "NEQ-46135",
+     "pagadoHaceDias": 136,
+     "periodoDesdeEnDias": -134,
+     "periodoHastaEnDias": -105
+    },
+    {
+     "id": "1aaa8596-d291-5bf6-8d10-96343075db47",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "efectivo",
+     "referencia": "",
+     "pagadoHaceDias": 105,
+     "periodoDesdeEnDias": -104,
+     "periodoHastaEnDias": -75
+    },
+    {
+     "id": "cdf8c271-99fc-5404-9630-f8c8f677627a",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "otro",
+     "referencia": "REC-97712",
+     "pagadoHaceDias": 74,
+     "periodoDesdeEnDias": -74,
+     "periodoHastaEnDias": -45
+    }
+   ]
+  },
+  {
+   "clave": "nestor@avicola-sabana-fresca.demo.zuagroo.test:1",
+   "id": "ba9eef78-3bc1-546e-b82c-ac320a2a0be7",
+   "usuarioId": "fa5df388-ff1e-5d30-af95-0153e884e6fc",
+   "email": "nestor@avicola-sabana-fresca.demo.zuagroo.test",
+   "rol": "vendedor",
+   "plan": "esencial",
+   "estado": "activa",
+   "mensajeSolicitud": "Quiero más visibilidad para mi negocio.",
+   "precioMensual": 19900,
+   "solicitadaHaceDias": 397,
+   "inicioHaceDias": 395,
+   "venceEnDias": 54,
+   "aprobadaHaceDias": 395,
+   "motivo": null,
+   "notaAdmin": "",
+   "pagos": [
+    {
+     "id": "e810909a-22a1-557c-95d3-6f149674745a",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "transferencia",
+     "referencia": "TRF-81275",
+     "pagadoHaceDias": 396,
+     "periodoDesdeEnDias": -395,
+     "periodoHastaEnDias": -366
+    },
+    {
+     "id": "4ae8d1f2-5dcd-584e-8c2d-5c8877e7f767",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "daviplata",
+     "referencia": "DVP-74239",
+     "pagadoHaceDias": 365,
+     "periodoDesdeEnDias": -365,
+     "periodoHastaEnDias": -336
+    },
+    {
+     "id": "cdf3cbea-ead0-5f57-82a7-1aa831195f65",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "nequi",
+     "referencia": "NEQ-60723",
+     "pagadoHaceDias": 336,
+     "periodoDesdeEnDias": -335,
+     "periodoHastaEnDias": -306
+    },
+    {
+     "id": "ce959ed1-c438-5bd5-a86b-ac055ae4e561",
+     "meses": 12,
+     "monto": 238800,
+     "metodo": "efectivo",
+     "referencia": "",
+     "pagadoHaceDias": 305,
+     "periodoDesdeEnDias": -305,
+     "periodoHastaEnDias": 54
+    }
+   ]
+  },
+  {
+   "clave": "nubia@campo-verde.demo.zuagroo.test:1",
+   "id": "76febb61-6895-5e58-90ab-be866bcb125b",
+   "usuarioId": "d6f9fb55-d8f6-5de6-ad9d-3259c90089a2",
+   "email": "nubia@campo-verde.demo.zuagroo.test",
+   "rol": "vendedor",
+   "plan": "visible",
+   "estado": "solicitada",
+   "mensajeSolicitud": "Acabo de abrir mi tienda y quiero salir bien posicionada desde el inicio.",
+   "precioMensual": null,
+   "solicitadaHaceDias": 2,
+   "inicioHaceDias": null,
+   "venceEnDias": null,
+   "aprobadaHaceDias": null,
+   "motivo": null,
+   "notaAdmin": "",
+   "pagos": []
+  },
+  {
+   "clave": "oscar@maquiagro.demo.zuagroo.test:1",
+   "id": "a4b0f5bd-be73-5662-ac7a-772a36bffe6c",
+   "usuarioId": "77d36125-cee8-5245-8a60-92e509f5f021",
+   "email": "oscar@maquiagro.demo.zuagroo.test",
+   "rol": "vendedor",
+   "plan": "visible",
+   "estado": "activa",
+   "mensajeSolicitud": "Quiero más visibilidad para mi negocio.",
+   "precioMensual": 29900,
+   "solicitadaHaceDias": 132,
+   "inicioHaceDias": 129,
+   "venceEnDias": 200,
+   "aprobadaHaceDias": 129,
+   "motivo": null,
+   "notaAdmin": "",
+   "pagos": [
+    {
+     "id": "27b353c0-cb8e-5b6f-ab01-cb9e64683403",
+     "meses": 1,
+     "monto": 29900,
+     "metodo": "transferencia",
+     "referencia": "TRF-17599",
+     "pagadoHaceDias": 131,
+     "periodoDesdeEnDias": -129,
+     "periodoHastaEnDias": -100
+    },
+    {
+     "id": "d721484e-ed11-5f14-ba07-bbc8a3af4fcb",
+     "meses": 1,
+     "monto": 29900,
+     "metodo": "transferencia",
+     "referencia": "TRF-30978",
+     "pagadoHaceDias": 99,
+     "periodoDesdeEnDias": -99,
+     "periodoHastaEnDias": -70
+    },
+    {
+     "id": "f22b916a-ce03-5c81-a61c-42e8f5e4f4b7",
+     "meses": 1,
+     "monto": 29900,
+     "metodo": "transferencia",
+     "referencia": "TRF-53197",
+     "pagadoHaceDias": 71,
+     "periodoDesdeEnDias": -69,
+     "periodoHastaEnDias": -40
+    },
+    {
+     "id": "a4e9f05c-9b4c-5b5d-9ca3-dbe7b42dcf63",
+     "meses": 1,
+     "monto": 29900,
+     "metodo": "efectivo",
+     "referencia": "",
+     "pagadoHaceDias": 40,
+     "periodoDesdeEnDias": -39,
+     "periodoHastaEnDias": -10
+    },
+    {
+     "id": "ec434f94-ea79-5fc4-b098-a9f64f16e0be",
+     "meses": 7,
+     "monto": 209300,
+     "metodo": "transferencia",
+     "referencia": "TRF-29399",
+     "pagadoHaceDias": 10,
+     "periodoDesdeEnDias": -9,
+     "periodoHastaEnDias": 200
+    }
+   ]
+  },
+  {
+   "clave": "oswaldo@distribuciones-ibague.demo.zuagroo.test:1",
+   "id": "af6f4685-bb9b-50af-9448-be1f5bb2840b",
+   "usuarioId": "c76f75c2-3e42-5cd2-b931-dd0824562893",
+   "email": "oswaldo@distribuciones-ibague.demo.zuagroo.test",
+   "rol": "vendedor",
+   "plan": "visible",
+   "estado": "activa",
+   "mensajeSolicitud": "",
+   "precioMensual": 29900,
+   "solicitadaHaceDias": 100,
+   "inicioHaceDias": 97,
+   "venceEnDias": 82,
+   "aprobadaHaceDias": 97,
+   "motivo": null,
+   "notaAdmin": "",
+   "pagos": [
+    {
+     "id": "08fa2fea-2e3c-5670-bb34-38705cff7dec",
+     "meses": 6,
+     "monto": 179400,
+     "metodo": "efectivo",
+     "referencia": "",
+     "pagadoHaceDias": 99,
+     "periodoDesdeEnDias": -97,
+     "periodoHastaEnDias": 82
+    }
+   ]
+  },
+  {
+   "clave": "patricia@la-esperanza.demo.zuagroo.test:1",
+   "id": "7b9675df-0d5a-52b7-8e3c-83cb7a8bbf1b",
+   "usuarioId": "c5daa390-94c6-5ad9-b97d-b722404a07ed",
+   "email": "patricia@la-esperanza.demo.zuagroo.test",
+   "rol": "vendedor",
+   "plan": "visible",
+   "estado": "activa",
+   "mensajeSolicitud": "Me interesa aparecer entre los primeros resultados.",
+   "precioMensual": 29900,
+   "solicitadaHaceDias": 58,
+   "inicioHaceDias": 55,
+   "venceEnDias": 64,
+   "aprobadaHaceDias": 55,
+   "motivo": null,
+   "notaAdmin": "",
+   "pagos": [
+    {
+     "id": "6c44a266-1a95-5e71-b84c-9aac0b28f6af",
+     "meses": 1,
+     "monto": 29900,
+     "metodo": "nequi",
+     "referencia": "NEQ-66689",
+     "pagadoHaceDias": 55,
+     "periodoDesdeEnDias": -55,
+     "periodoHastaEnDias": -26
+    },
+    {
+     "id": "8f1df546-ce7d-54fe-90a9-84cb00927889",
+     "meses": 3,
+     "monto": 89700,
+     "metodo": "daviplata",
+     "referencia": "DVP-90979",
+     "pagadoHaceDias": 26,
+     "periodoDesdeEnDias": -25,
+     "periodoHastaEnDias": 64
+    }
+   ]
+  },
+  {
+   "clave": "rafael@agropecuaria-caribe.demo.zuagroo.test:1",
+   "id": "645a2d25-cb60-52c2-90f2-3017809e099d",
+   "usuarioId": "d05c72a9-388a-5b65-b20a-cfbf27ae09c1",
+   "email": "rafael@agropecuaria-caribe.demo.zuagroo.test",
+   "rol": "vendedor",
+   "plan": "esencial",
+   "estado": "activa",
+   "mensajeSolicitud": "",
+   "precioMensual": 19900,
+   "solicitadaHaceDias": 65,
+   "inicioHaceDias": 63,
+   "venceEnDias": 176,
+   "aprobadaHaceDias": 63,
+   "motivo": null,
+   "notaAdmin": "",
+   "pagos": [
+    {
+     "id": "2ac0bdac-54f9-5f85-80aa-90ea2935435f",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "efectivo",
+     "referencia": "",
+     "pagadoHaceDias": 64,
+     "periodoDesdeEnDias": -63,
+     "periodoHastaEnDias": -34
+    },
+    {
+     "id": "158726bb-dcbb-5218-bdd5-80a603bcd7cc",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "transferencia",
+     "referencia": "TRF-86507",
+     "pagadoHaceDias": 35,
+     "periodoDesdeEnDias": -33,
+     "periodoHastaEnDias": -4
+    },
+    {
+     "id": "88b9dab1-2f95-5e97-a74a-dc61cc7570af",
+     "meses": 6,
+     "monto": 119400,
+     "metodo": "transferencia",
+     "referencia": "TRF-54392",
+     "pagadoHaceDias": 3,
+     "periodoDesdeEnDias": -3,
+     "periodoHastaEnDias": 176
+    }
+   ]
+  },
+  {
+   "clave": "ricardo@san-isidro.demo.zuagroo.test:1",
+   "id": "3bb815cb-2905-51b4-8a99-14fe2a1b2653",
+   "usuarioId": "60170934-84ae-5e17-9eba-a1deab364f03",
+   "email": "ricardo@san-isidro.demo.zuagroo.test",
+   "rol": "vendedor",
+   "plan": "premium",
+   "estado": "activa",
+   "mensajeSolicitud": "Quiero más visibilidad para mi negocio.",
+   "precioMensual": 39900,
+   "solicitadaHaceDias": 40,
+   "inicioHaceDias": 38,
+   "venceEnDias": 21,
+   "aprobadaHaceDias": 38,
+   "motivo": null,
+   "notaAdmin": "",
+   "pagos": [
+    {
+     "id": "0c0460e4-8bd4-5e61-b4f9-62a81133ca02",
+     "meses": 1,
+     "monto": 39900,
+     "metodo": "nequi",
+     "referencia": "NEQ-85524",
+     "pagadoHaceDias": 39,
+     "periodoDesdeEnDias": -38,
+     "periodoHastaEnDias": -9
+    },
+    {
+     "id": "bba92a00-4c59-55a8-a0cb-3806918bcaea",
+     "meses": 1,
+     "monto": 39900,
+     "metodo": "daviplata",
+     "referencia": "DVP-81692",
+     "pagadoHaceDias": 9,
+     "periodoDesdeEnDias": -8,
+     "periodoHastaEnDias": 21
+    }
+   ]
+  },
+  {
+   "clave": "rosalba@agro-tequendama.demo.zuagroo.test:1",
+   "id": "35fb18b7-7b4f-5682-8312-981d0768c1ae",
+   "usuarioId": "75760584-23cd-5c8a-bbc2-bcb9124d12c3",
+   "email": "rosalba@agro-tequendama.demo.zuagroo.test",
+   "rol": "vendedor",
+   "plan": "esencial",
+   "estado": "activa",
+   "mensajeSolicitud": "",
+   "precioMensual": 19900,
+   "solicitadaHaceDias": 70,
+   "inicioHaceDias": 68,
+   "venceEnDias": -9,
+   "aprobadaHaceDias": 68,
+   "motivo": null,
+   "notaAdmin": "Pago confirmado por el administrador.",
+   "pagos": [
+    {
+     "id": "0033ec8b-4b64-59d8-9c87-6e6204f7377a",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "nequi",
+     "referencia": "NEQ-58442",
+     "pagadoHaceDias": 68,
+     "periodoDesdeEnDias": -68,
+     "periodoHastaEnDias": -39
+    },
+    {
+     "id": "af55dbde-16f2-554c-999e-483f7318118d",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "transferencia",
+     "referencia": "TRF-97586",
+     "pagadoHaceDias": 40,
+     "periodoDesdeEnDias": -38,
+     "periodoHastaEnDias": -9
+    }
+   ]
+  },
+  {
+   "clave": "sandra@agroavicola-giron.demo.zuagroo.test:1",
+   "id": "eb37babc-9235-5781-8e24-236c0231725b",
+   "usuarioId": "86fd5785-565c-5ad8-a8b6-66083218fd99",
+   "email": "sandra@agroavicola-giron.demo.zuagroo.test",
+   "rol": "vendedor",
+   "plan": "visible",
+   "estado": "activa",
+   "mensajeSolicitud": "Quiero publicar más productos y mostrar mejores fotos.",
+   "precioMensual": 29900,
+   "solicitadaHaceDias": 44,
+   "inicioHaceDias": 41,
+   "venceEnDias": 138,
+   "aprobadaHaceDias": 41,
+   "motivo": null,
+   "notaAdmin": "",
+   "pagos": [
+    {
+     "id": "c50fb12a-a388-5454-b177-50b163943dd7",
+     "meses": 6,
+     "monto": 179400,
+     "metodo": "daviplata",
+     "referencia": "DVP-51096",
+     "pagadoHaceDias": 43,
+     "periodoDesdeEnDias": -41,
+     "periodoHastaEnDias": 138
+    }
+   ]
+  },
+  {
+   "clave": "sandra@rio-bravo.demo.zuagroo.test:1",
+   "id": "efe86a9c-6949-5974-afa2-1de67545d4ec",
+   "usuarioId": "d68e5864-ad76-594b-b30f-6d4045b5cc62",
+   "email": "sandra@rio-bravo.demo.zuagroo.test",
+   "rol": "vendedor",
+   "plan": "premium",
+   "estado": "activa",
+   "mensajeSolicitud": "",
+   "precioMensual": 39900,
+   "solicitadaHaceDias": 190,
+   "inicioHaceDias": 189,
+   "venceEnDias": 140,
+   "aprobadaHaceDias": 189,
+   "motivo": null,
+   "notaAdmin": "",
+   "pagos": [
+    {
+     "id": "0804271d-359a-519a-87c3-03bd3ce1a460",
+     "meses": 1,
+     "monto": 39900,
+     "metodo": "transferencia",
+     "referencia": "TRF-16783",
+     "pagadoHaceDias": 190,
+     "periodoDesdeEnDias": -189,
+     "periodoHastaEnDias": -160
+    },
+    {
+     "id": "9d556209-f934-5c6c-ab88-fb7f2a915825",
+     "meses": 1,
+     "monto": 39900,
+     "metodo": "nequi",
+     "referencia": "NEQ-43359",
+     "pagadoHaceDias": 160,
+     "periodoDesdeEnDias": -159,
+     "periodoHastaEnDias": -130
+    },
+    {
+     "id": "a0b462b3-2d9e-5eb0-9c56-123e91ee23c8",
+     "meses": 1,
+     "monto": 39900,
+     "metodo": "nequi",
+     "referencia": "NEQ-14113",
+     "pagadoHaceDias": 130,
+     "periodoDesdeEnDias": -129,
+     "periodoHastaEnDias": -100
+    },
+    {
+     "id": "5910b4c9-c23d-5c76-bb4b-4ac5c4f00729",
+     "meses": 1,
+     "monto": 39900,
+     "metodo": "transferencia",
+     "referencia": "TRF-95330",
+     "pagadoHaceDias": 99,
+     "periodoDesdeEnDias": -99,
+     "periodoHastaEnDias": -70
+    },
+    {
+     "id": "31dcfa44-c5df-53d4-813a-57d44bcfbebd",
+     "meses": 1,
+     "monto": 39900,
+     "metodo": "transferencia",
+     "referencia": "TRF-18223",
+     "pagadoHaceDias": 70,
+     "periodoDesdeEnDias": -69,
+     "periodoHastaEnDias": -40
+    },
+    {
+     "id": "a6db8de5-857b-5a25-aa65-790dd08e98e9",
+     "meses": 1,
+     "monto": 39900,
+     "metodo": "transferencia",
+     "referencia": "TRF-47592",
+     "pagadoHaceDias": 39,
+     "periodoDesdeEnDias": -39,
+     "periodoHastaEnDias": -10
+    },
+    {
+     "id": "6a74af79-78d9-5724-8cd2-2f258b78c87e",
+     "meses": 5,
+     "monto": 199500,
+     "metodo": "otro",
+     "referencia": "REC-31944",
+     "pagadoHaceDias": 11,
+     "periodoDesdeEnDias": -9,
+     "periodoHastaEnDias": 140
+    }
+   ]
+  },
+  {
+   "clave": "segundo@agroinsumos-narino.demo.zuagroo.test:1",
+   "id": "ae02f22f-cc8c-5f5d-8c62-801bc893b448",
+   "usuarioId": "5bf43221-351a-595f-a02d-226cf772585e",
+   "email": "segundo@agroinsumos-narino.demo.zuagroo.test",
+   "rol": "vendedor",
+   "plan": "visible",
+   "estado": "activa",
+   "mensajeSolicitud": "Quiero más visibilidad para mi negocio.",
+   "precioMensual": 29900,
+   "solicitadaHaceDias": 97,
+   "inicioHaceDias": 95,
+   "venceEnDias": 174,
+   "aprobadaHaceDias": 95,
+   "motivo": null,
+   "notaAdmin": "",
+   "pagos": [
+    {
+     "id": "14d695d6-d13b-5bcc-aff0-4675f5b50203",
+     "meses": 1,
+     "monto": 29900,
+     "metodo": "nequi",
+     "referencia": "NEQ-88974",
+     "pagadoHaceDias": 97,
+     "periodoDesdeEnDias": -95,
+     "periodoHastaEnDias": -66
+    },
+    {
+     "id": "e3468b43-8402-5bc7-a8d3-8854cff6746f",
+     "meses": 1,
+     "monto": 29900,
+     "metodo": "nequi",
+     "referencia": "NEQ-30918",
+     "pagadoHaceDias": 66,
+     "periodoDesdeEnDias": -65,
+     "periodoHastaEnDias": -36
+    },
+    {
+     "id": "f1b9db11-8d31-53e9-b2ab-a3b7dcc31099",
+     "meses": 1,
+     "monto": 29900,
+     "metodo": "daviplata",
+     "referencia": "DVP-62930",
+     "pagadoHaceDias": 37,
+     "periodoDesdeEnDias": -35,
+     "periodoHastaEnDias": -6
+    },
+    {
+     "id": "eed8ce2c-896c-5a29-8c13-cf6844e29d6d",
+     "meses": 6,
+     "monto": 179400,
+     "metodo": "nequi",
+     "referencia": "NEQ-87562",
+     "pagadoHaceDias": 6,
+     "periodoDesdeEnDias": -5,
+     "periodoHastaEnDias": 174
+    }
+   ]
+  },
+  {
+   "clave": "teresa@agro-socorro.demo.zuagroo.test:1",
+   "id": "af05422e-8002-5f53-9636-8e6b8f10d1db",
+   "usuarioId": "7ec0f478-0815-5c19-8d37-46a7b9a60397",
+   "email": "teresa@agro-socorro.demo.zuagroo.test",
+   "rol": "vendedor",
+   "plan": "visible",
+   "estado": "cancelada",
+   "mensajeSolicitud": "Quiero empezar a mostrar mis productos.",
+   "precioMensual": 29900,
+   "solicitadaHaceDias": 300,
+   "inicioHaceDias": 298,
+   "venceEnDias": -179,
+   "aprobadaHaceDias": 298,
+   "motivo": "Cambio de nivel",
+   "notaAdmin": "Pasó al plan Premium.",
+   "pagos": [
+    {
+     "id": "f998d16b-4094-51c2-b76e-9806471ece48",
+     "meses": 1,
+     "monto": 29900,
+     "metodo": "nequi",
+     "referencia": "NEQ-99979",
+     "pagadoHaceDias": 298,
+     "periodoDesdeEnDias": -298,
+     "periodoHastaEnDias": -269
+    },
+    {
+     "id": "f7ad3f76-d4e0-55e2-be35-7e3a0452cedc",
+     "meses": 1,
+     "monto": 29900,
+     "metodo": "transferencia",
+     "referencia": "TRF-87632",
+     "pagadoHaceDias": 268,
+     "periodoDesdeEnDias": -268,
+     "periodoHastaEnDias": -239
+    },
+    {
+     "id": "76f38f02-1744-50e0-85c5-992ad5952f46",
+     "meses": 1,
+     "monto": 29900,
+     "metodo": "transferencia",
+     "referencia": "TRF-97691",
+     "pagadoHaceDias": 238,
+     "periodoDesdeEnDias": -238,
+     "periodoHastaEnDias": -209
+    },
+    {
+     "id": "fac45ea9-8c23-5da8-b8d5-d3c06a7c8645",
+     "meses": 1,
+     "monto": 29900,
+     "metodo": "transferencia",
+     "referencia": "TRF-65851",
+     "pagadoHaceDias": 208,
+     "periodoDesdeEnDias": -208,
+     "periodoHastaEnDias": -179
+    }
+   ]
+  },
+  {
+   "clave": "teresa@agro-socorro.demo.zuagroo.test:2",
+   "id": "6450e528-ac97-51f0-b914-79b7a0e5af10",
+   "usuarioId": "7ec0f478-0815-5c19-8d37-46a7b9a60397",
+   "email": "teresa@agro-socorro.demo.zuagroo.test",
+   "rol": "vendedor",
+   "plan": "premium",
+   "estado": "activa",
+   "mensajeSolicitud": "",
+   "precioMensual": 39900,
+   "solicitadaHaceDias": 181,
+   "inicioHaceDias": 178,
+   "venceEnDias": 31,
+   "aprobadaHaceDias": 178,
+   "motivo": null,
+   "notaAdmin": "Pago confirmado por el administrador.",
+   "pagos": [
+    {
+     "id": "eea5eddd-a49e-53bd-b602-96732899bc28",
+     "meses": 1,
+     "monto": 39900,
+     "metodo": "daviplata",
+     "referencia": "DVP-40944",
+     "pagadoHaceDias": 179,
+     "periodoDesdeEnDias": -178,
+     "periodoHastaEnDias": -149
+    },
+    {
+     "id": "baa8cfd5-b947-5f25-aded-ff9ab9704907",
+     "meses": 1,
+     "monto": 39900,
+     "metodo": "transferencia",
+     "referencia": "TRF-50542",
+     "pagadoHaceDias": 148,
+     "periodoDesdeEnDias": -148,
+     "periodoHastaEnDias": -119
+    },
+    {
+     "id": "3be48bf4-2c50-5103-b15f-526205f0cbc1",
+     "meses": 1,
+     "monto": 39900,
+     "metodo": "nequi",
+     "referencia": "NEQ-47859",
+     "pagadoHaceDias": 120,
+     "periodoDesdeEnDias": -118,
+     "periodoHastaEnDias": -89
+    },
+    {
+     "id": "cf035acf-4b61-5f29-adbd-710168d1191e",
+     "meses": 1,
+     "monto": 39900,
+     "metodo": "transferencia",
+     "referencia": "TRF-22590",
+     "pagadoHaceDias": 90,
+     "periodoDesdeEnDias": -88,
+     "periodoHastaEnDias": -59
+    },
+    {
+     "id": "9505a2cd-b0b9-5c77-a182-ce78ea869786",
+     "meses": 1,
+     "monto": 39900,
+     "metodo": "transferencia",
+     "referencia": "TRF-71013",
+     "pagadoHaceDias": 59,
+     "periodoDesdeEnDias": -58,
+     "periodoHastaEnDias": -29
+    },
+    {
+     "id": "8f2a76e6-51fa-524c-8ef2-83a38a07c08d",
+     "meses": 2,
+     "monto": 79800,
+     "metodo": "otro",
+     "referencia": "REC-32300",
+     "pagadoHaceDias": 30,
+     "periodoDesdeEnDias": -28,
+     "periodoHastaEnDias": 31
+    }
+   ]
+  },
+  {
+   "clave": "wilson@piscicola-magdalena.demo.zuagroo.test:1",
+   "id": "705ac735-464a-5a21-9ba3-7c72ba9d3306",
+   "usuarioId": "6ce1ef2a-845a-5294-b057-fe5f78ffa05c",
+   "email": "wilson@piscicola-magdalena.demo.zuagroo.test",
+   "rol": "vendedor",
+   "plan": "visible",
+   "estado": "activa",
+   "mensajeSolicitud": "Me interesa aparecer entre los primeros resultados.",
+   "precioMensual": 29900,
+   "solicitadaHaceDias": 48,
+   "inicioHaceDias": 47,
+   "venceEnDias": 312,
+   "aprobadaHaceDias": 47,
+   "motivo": null,
+   "notaAdmin": "",
+   "pagos": [
+    {
+     "id": "2284af4d-6371-5e9f-aabe-084516c42e14",
+     "meses": 12,
+     "monto": 358800,
+     "metodo": "transferencia",
+     "referencia": "TRF-71331",
+     "pagadoHaceDias": 49,
+     "periodoDesdeEnDias": -47,
+     "periodoHastaEnDias": 312
+    }
+   ]
+  },
+  {
+   "clave": "yolanda@agro-cucuta.demo.zuagroo.test:1",
+   "id": "19e00597-4dc3-52e6-8699-dcab734f25e2",
+   "usuarioId": "203e569e-fdc1-5bfc-b8d1-a7c3d228041a",
+   "email": "yolanda@agro-cucuta.demo.zuagroo.test",
+   "rol": "vendedor",
+   "plan": "visible",
+   "estado": "activa",
+   "mensajeSolicitud": "Quiero más visibilidad para mi negocio.",
+   "precioMensual": 29900,
+   "solicitadaHaceDias": 167,
+   "inicioHaceDias": 166,
+   "venceEnDias": 103,
+   "aprobadaHaceDias": 166,
+   "motivo": null,
+   "notaAdmin": "",
+   "pagos": [
+    {
+     "id": "671827d1-2883-565a-a5cc-3dbcb89cb366",
+     "meses": 1,
+     "monto": 29900,
+     "metodo": "otro",
+     "referencia": "REC-57643",
+     "pagadoHaceDias": 166,
+     "periodoDesdeEnDias": -166,
+     "periodoHastaEnDias": -137
+    },
+    {
+     "id": "3dc23ebe-4b16-5ef3-aa7e-253db3f41447",
+     "meses": 1,
+     "monto": 29900,
+     "metodo": "transferencia",
+     "referencia": "TRF-62475",
+     "pagadoHaceDias": 136,
+     "periodoDesdeEnDias": -136,
+     "periodoHastaEnDias": -107
+    },
+    {
+     "id": "29f2d131-d5b8-5f92-ab35-4dd2455d13a2",
+     "meses": 1,
+     "monto": 29900,
+     "metodo": "daviplata",
+     "referencia": "DVP-26924",
+     "pagadoHaceDias": 107,
+     "periodoDesdeEnDias": -106,
+     "periodoHastaEnDias": -77
+    },
+    {
+     "id": "20773a49-a7fd-523b-9b8f-317f72091f28",
+     "meses": 6,
+     "monto": 179400,
+     "metodo": "nequi",
+     "referencia": "NEQ-13183",
+     "pagadoHaceDias": 77,
+     "periodoDesdeEnDias": -76,
+     "periodoHastaEnDias": 103
+    }
+   ]
+  },
+  {
+   "clave": "zoila@agricola-cerete.demo.zuagroo.test:1",
+   "id": "a74ed1be-26ef-5ad0-b605-f01716644df3",
+   "usuarioId": "418723cb-8efa-54f9-9693-4703e88e7e30",
+   "email": "zoila@agricola-cerete.demo.zuagroo.test",
+   "rol": "vendedor",
+   "plan": "esencial",
+   "estado": "activa",
+   "mensajeSolicitud": "Quiero más visibilidad para mi negocio.",
+   "precioMensual": 19900,
+   "solicitadaHaceDias": 150,
+   "inicioHaceDias": 148,
+   "venceEnDias": 91,
+   "aprobadaHaceDias": 148,
+   "motivo": null,
+   "notaAdmin": "",
+   "pagos": [
+    {
+     "id": "7934f921-a53c-568a-90bd-bd0f50561b47",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "transferencia",
+     "referencia": "TRF-50810",
+     "pagadoHaceDias": 148,
+     "periodoDesdeEnDias": -148,
+     "periodoHastaEnDias": -119
+    },
+    {
+     "id": "c9bc0170-aba0-52c8-a778-84b739d521b4",
+     "meses": 1,
+     "monto": 19900,
+     "metodo": "transferencia",
+     "referencia": "TRF-36227",
+     "pagadoHaceDias": 118,
+     "periodoDesdeEnDias": -118,
+     "periodoHastaEnDias": -89
+    },
+    {
+     "id": "5bedd6ad-8cb7-54f6-9ba2-0a435c14f4c1",
+     "meses": 6,
+     "monto": 119400,
+     "metodo": "transferencia",
+     "referencia": "TRF-50091",
+     "pagadoHaceDias": 89,
+     "periodoDesdeEnDias": -88,
+     "periodoHastaEnDias": 91
+    }
+   ]
+  }
+ ]
+}

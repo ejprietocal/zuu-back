@@ -1,9 +1,5 @@
-import type {
-  Especialidad,
-  EstadoComision,
-  EstadoFichaProfesional,
-  EstadoPedido,
-} from '../../../common/types/dominio.js';
+import type { ResumenAdminMembresiasDto } from '../../membresias/dto/membresias-respuestas.dto.js';
+import type { Especialidad, EstadoFichaProfesional, EstadoPedido } from '../../../common/types/dominio.js';
 import type { Rol } from '../../../common/types/rol.js';
 import { AliadoDto } from '../../aliados/dto/aliado.dto.js';
 import { PedidoEventoDto } from '../../pedidos/dto/pedido.dto.js';
@@ -21,7 +17,7 @@ import { UsuarioDto } from '../../usuarios/dto/usuario.dto.js';
 
 /**
  * Fila de una agregación de ventas. «Venta» = pedido confirmado, entregado o en reclamación (el pago o el acuerdo ya se
- * confirmó); se cuenta el subtotal de productos, sin transporte, que es la base de la comisión.
+ * confirmó); se cuenta el subtotal de productos, sin transporte.
  */
 export class FilaVentasDto {
   /** Clave estable: `YYYY-MM` (periodo), id del aliado o id de la categoría. */
@@ -29,26 +25,12 @@ export class FilaVentasDto {
   etiqueta: string;
   pedidos: number;
   ventas: number;
-  /** Comisión de Zu-Agroo sobre esas ventas. */
-  comisiones: number;
-  /** Lo que reciben los aliados: ventas − comisiones. */
-  netoAliados: number;
 }
 
 export class TotalesVentasDto {
   pedidos: number;
   ventas: number;
-  comisiones: number;
-  netoAliados: number;
   ticketPromedio: number;
-}
-
-export class FilaComisionEstadoDto {
-  estado: EstadoComision;
-  cantidad: number;
-  /** Suma de la base (venta) sobre la que se calculó. */
-  base: number;
-  valor: number;
 }
 
 export class ConteoEstadoPedidoDto {
@@ -73,12 +55,6 @@ export class ResumenAdminVentasDto {
   pedidosEnTramite: number;
 }
 
-export class ResumenAdminComisionesDto {
-  /** Total generado: todas las comisiones salvo las anuladas. */
-  generadas: number;
-  porEstado: FilaComisionEstadoDto[];
-}
-
 export class ResumenAdminUsuariosDto {
   total: number;
   activos: number;
@@ -93,33 +69,29 @@ export class ResumenAdminAliadosDto {
   total: number;
 }
 
-export class CantidadValorDto {
-  cantidad: number;
-  valor: number;
-}
-
 export class ResumenAdminAtencionDto {
   aliadosPorAprobar: number;
   /** Fichas de profesionales «en revisión»: completas, activas, sin verificar, de usuarios activos con el rol vigente. */
   profesionalesPorVerificar: number;
   /** Experiencias: establecimientos «pendientes» de aprobación (si tienen dueño, debe estar activo). */
   establecimientosPorAprobar: number;
+  /** Membresías: solicitudes abiertas de usuarios activos esperando aprobación. */
+  membresiasPorAprobar: number;
   reclamacionesAbiertas: number;
-  comisionesPorLiquidar: CantidadValorDto;
-  liquidacionesPorPagar: number;
 }
 
 /** `GET /admin/resumen`: todo lo que muestra el panel general. */
 export class ResumenAdminDto {
   generadoEn: string;
   ventas: ResumenAdminVentasDto;
-  comisiones: ResumenAdminComisionesDto;
   pedidosPorEstado: ConteoEstadoPedidoDto[];
   usuarios: ResumenAdminUsuariosDto;
   aliados: ResumenAdminAliadosDto;
   ventasPorPeriodo: FilaVentasDto[];
   ventasPorAliado: FilaVentasDto[];
   ventasPorCategoria: FilaVentasDto[];
+  /** Membresías: el único ingreso de Zu-Agroo (no hay comisión por pedido). */
+  membresias: ResumenAdminMembresiasDto;
   atencion: ResumenAdminAtencionDto;
 }
 
@@ -133,18 +105,6 @@ export class ReporteVentasDto {
   porPeriodo: FilaVentasDto[];
   porAliado: FilaVentasDto[];
   porCategoria: FilaVentasDto[];
-}
-
-/** `GET /admin/reportes/comisiones` */
-export class ReporteComisionesDto {
-  desde?: string;
-  hasta?: string;
-  /** Todo lo generado (sin anuladas). */
-  totalGenerado: number;
-  /** Confirmadas y ajustadas que aún no se pagan. */
-  porPagar: number;
-  pagado: number;
-  porEstado: FilaComisionEstadoDto[];
 }
 
 // ───────────── usuarios ─────────────
@@ -182,7 +142,6 @@ export class AliadoAdminDto extends AliadoDto {
   numPedidos: number;
   /** Ventas de productos (pedidos confirmados, entregados o en reclamación). */
   ventas: number;
-  comisionesGeneradas: number;
 }
 
 // ───────────── operaciones ─────────────

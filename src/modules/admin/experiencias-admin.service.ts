@@ -13,7 +13,7 @@ import {
 import { armarAdmin } from '../experiencias/domain/mapeo.js';
 import type {
   CambiosEstablecimientoDto,
-  CambiosExperienciaAdminDto,
+  CambiosExperienciaDto,
   CambiosSolicitudDto,
   ControlEstablecimientoDto,
   FiltroEstablecimientosAdminDto,
@@ -30,8 +30,8 @@ import { ExperienciasRepository } from '../experiencias/experiencias.repository.
 import { GestionExperienciasService } from '../experiencias/gestion-experiencias.service.js';
 
 /**
- * Administración de Experiencias (`/admin/experiencias/*`): lista, crea, edita, publica, suspende, verifica, destaca y
- * asigna plan, tienda y dueño a los establecimientos; gestiona sus experiencias y la bandeja global de solicitudes. La
+ * Administración de Experiencias (`/admin/experiencias/*`): lista, crea, edita, publica, suspende, verifica y asigna
+ * tienda y dueño a los establecimientos (el plan y el destacado salen de la membresía del dueño); gestiona sus experiencias y la bandeja global de solicitudes. La
  * edición reutiliza `GestionExperienciasService` (la misma que el panel del anfitrión), así que cumple la invariante I1.
  */
 @Injectable()
@@ -49,9 +49,7 @@ export class ExperienciasAdminService {
         q: filtro.q,
         estado: filtro.estado,
         tipo: filtro.tipo,
-        plan: filtro.plan,
         verificado: filtro.verificado,
-        destacado: filtro.destacado,
         departamentoId: filtro.departamentoId,
         sinPropietario: filtro.sinPropietario,
       },
@@ -75,16 +73,14 @@ export class ExperienciasAdminService {
   /**
    * M5: un único PATCH con los controles del admin (al menos un campo). Todo o nada, con el establecimiento bloqueado:
    *  - `estado: 'publicado'` exige el perfil completo (`PERFIL_INCOMPLETO`); `estado: 'suspendido'` exige `motivo`;
-   *  - `verificado` fija o limpia `verificadoEn`; `plan` y `destacado` son etiquetas sin cobro;
+   *  - `verificado` fija o limpia `verificadoEn`;
    *  - `aliadoId` debe ser una tienda aprobada (`ALIADO_NO_ENCONTRADO`) y `usuarioId` un usuario activo con rol
    *    `anfitrion` sin otro establecimiento (`PROPIETARIO_NO_VALIDO`); `null` en cualquiera de los dos los suelta.
    * `motivo` solo tiene sentido junto con `estado`: sin él no cuenta como cambio.
    */
   async controlar(id: string, dto: ControlEstablecimientoDto): Promise<EstablecimientoGestionDto> {
     if (!esUuid(id)) throw ErroresExperiencias.establecimientoNoEncontrado();
-    const hayCambio = [dto.estado, dto.verificado, dto.destacado, dto.plan, dto.aliadoId, dto.usuarioId].some(
-      (v) => v !== undefined,
-    );
+    const hayCambio = [dto.estado, dto.verificado, dto.aliadoId, dto.usuarioId].some((v) => v !== undefined);
     if (!hayCambio) throw ErroresExperiencias.sinCambios();
 
     const motivo = limpiar(dto.motivo);
@@ -120,8 +116,6 @@ export class ExperienciasAdminService {
         estado: dto.estado,
         motivo,
         verificado: dto.verificado,
-        destacado: dto.destacado,
-        plan: dto.plan,
         aliadoId: dto.aliadoId,
         usuarioId: dto.usuarioId,
       });
@@ -131,12 +125,12 @@ export class ExperienciasAdminService {
 
   // ───────────── experiencias ─────────────
 
-  crearExperiencia(establecimientoId: string, dto: CambiosExperienciaAdminDto): Promise<ExperienciaDto> {
-    return this.gestion.crearExperiencia(establecimientoId, dto, true);
+  crearExperiencia(establecimientoId: string, dto: CambiosExperienciaDto): Promise<ExperienciaDto> {
+    return this.gestion.crearExperiencia(establecimientoId, dto);
   }
 
-  guardarExperiencia(id: string, dto: CambiosExperienciaAdminDto): Promise<ExperienciaDto> {
-    return this.gestion.guardarExperiencia(id, dto, {}, true);
+  guardarExperiencia(id: string, dto: CambiosExperienciaDto): Promise<ExperienciaDto> {
+    return this.gestion.guardarExperiencia(id, dto, {});
   }
 
   eliminarExperiencia(id: string): Promise<void> {

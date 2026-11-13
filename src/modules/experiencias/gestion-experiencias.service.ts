@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { ErroresMembresia, limitesDe, publicacionesActivas, superaLimite } from '../../common/membresias/limites.js';
 import { armarPagina, resolverPagina, type Pagina } from '../../common/utils/paginacion.js';
 import { esUuid } from '../../common/utils/texto.js';
 import type { Consulta } from '../../database/consulta.js';
@@ -12,17 +13,16 @@ import {
   validarEstablecimiento,
 } from './domain/establecimiento.js';
 import { normalizarExperiencia, validarExperiencia } from './domain/experiencia.js';
-import { armarExperiencia, armarGestion, armarSolicitud } from './domain/mapeo.js';
+import { armarExperiencia, armarGestion, armarSolicitud, type FilaExperiencia } from './domain/mapeo.js';
 import { NOTA_MAX } from './domain/solicitud.js';
-import type {
-  CambiosEstablecimientoDto,
-  CambiosExperienciaAdminDto,
-  CambiosExperienciaDto,
-  CambiosSolicitudDto,
-} from './dto/experiencias.dto.js';
+import type { CambiosEstablecimientoDto, CambiosExperienciaDto, CambiosSolicitudDto } from './dto/experiencias.dto.js';
 import type { EstablecimientoGestionDto, ExperienciaDto, SolicitudDto } from './dto/experiencias-respuestas.dto.js';
 import { ErroresExperiencias } from './experiencias.errores.js';
-import { ExperienciasRepository, type FiltroSolicitudesRepo } from './experiencias.repository.js';
+import {
+  ExperienciasRepository,
+  type BaseDeCompletitud,
+  type FiltroSolicitudesRepo,
+} from './experiencias.repository.js';
 
 /** Quién llama: el dueño solo toca lo de su establecimiento; el admin (`establecimientoId` ausente) toca todo. */
 export interface Alcance {
@@ -34,6 +34,10 @@ export interface Alcance {
  * (`/admin/experiencias/*`): leer, guardar el perfil, CRUD de experiencias y bandeja de solicitudes. Cada escritura es una
  * transacción con el establecimiento bloqueado y, al final, comprueba la invariante I1 (contrato §3.2): un establecimiento
  * `publicado` siempre queda completo; si no, `PERFIL_INCOMPLETO` y se deshace todo.
+ *
+ * Los límites de la membresía del dueño (contrato de membresías, R7) se aplican aquí para los dos paneles: publicaciones
+ * activas, fotos de galería y video. Un establecimiento sin dueño (lo administra Zu-Agroo) no tiene límites, y bajar de
+ * plan nunca quita nada: solo frena lo que AGREGA.
  */
 @Injectable()
 export class GestionExperienciasService {
@@ -70,6 +74,7 @@ export class GestionExperienciasService {
       if (!errores['municipioId'] && !(await this.repo.municipioExiste(entrada.municipioId, tx)))
         errores['municipioId'] = 'Ese municipio no existe';
       if (Object.keys(errores).length) throw ErroresExperiencias.validacion(errores);
+      await this.exigirMedios(tx, base.usuarioId, { galeria: entrada.galeria, previa: base.galeria });
       await this.repo.actualizar(tx, id, entrada);
       await this.exigirCompleto(tx, id);
     });
@@ -102,11 +107,7 @@ export class GestionExperienciasService {
 
   // ───────────── experiencias ─────────────
 
-  async crearExperiencia(
-    establecimientoId: string,
-    dto: CambiosExperienciaDto | CambiosExperienciaAdminDto,
-    admin: boolean,
-  ): Promise<ExperienciaDto> {
+  async crearExperiencia(establecimientoId: string, dto: CambiosExperienciaDto): Promise<ExperienciaDto> {
     if (!esUuid(establecimientoId)) throw ErroresExperiencias.establecimientoNoEncontrado();
     const entrada = normalizarExperiencia(dto);
     const errores = validarExperiencia(entrada);
@@ -114,33 +115,41 @@ export class GestionExperienciasService {
     const id = await this.db.transaccion(async (tx) => {
       const base = await this.repo.bloquear(tx, establecimientoId);
       if (!base) throw ErroresExperiencias.establecimientoNoEncontrado();
-      return this.repo.insertarExperiencia(
-        tx,
-        establecimientoId,
-        entrada,
-        admin && 'destacada' in dto ? dto.destacada : false,
-      );
+      if (entrada.activa) await this.exigirCupo(tx, base.usuarioId);
+      await this.exigirMedios(tx, base.usuarioId, {
+        galeria: entrada.galeria,
+        previa: [],
+        videoUrl: entrada.videoUrl,
+        videoPrevio: null,
+      });
+      return this.repo.insertarExperiencia(tx, establecimientoId, entrada);
     });
     return this.experiencia(id);
   }
 
-  async guardarExperiencia(
-    id: string,
-    dto: CambiosExperienciaDto | CambiosExperienciaAdminDto,
-    alcance: Alcance,
-    admin: boolean,
-  ): Promise<ExperienciaDto> {
+  async guardarExperiencia(id: string, dto: CambiosExperienciaDto, alcance: Alcance): Promise<ExperienciaDto> {
     const entrada = normalizarExperiencia(dto);
     const errores = validarExperiencia(entrada);
-    await this.sobreExperiencia(id, alcance, async (tx) => {
+    await this.sobreExperiencia(id, alcance, async (tx, { base, previa }) => {
       if (Object.keys(errores).length) throw ErroresExperiencias.validacion(errores);
-      await this.repo.actualizarExperiencia(tx, id, entrada, admin && 'destacada' in dto ? dto.destacada : undefined);
+      // Mostrar una experiencia que estaba oculta cuenta como una publicación nueva; editar una activa, no.
+      if (entrada.activa && !previa.activa) await this.exigirCupo(tx, base.usuarioId);
+      await this.exigirMedios(tx, base.usuarioId, {
+        galeria: entrada.galeria,
+        previa: previa.galeria,
+        videoUrl: entrada.videoUrl,
+        videoPrevio: previa.videoUrl,
+      });
+      await this.repo.actualizarExperiencia(tx, id, entrada);
     });
     return this.experiencia(id);
   }
 
   async activarExperiencia(id: string, activa: boolean, alcance: Alcance): Promise<ExperienciaDto> {
-    await this.sobreExperiencia(id, alcance, (tx) => this.repo.activarExperiencia(tx, id, activa));
+    await this.sobreExperiencia(id, alcance, async (tx, { base, previa }) => {
+      if (activa && !previa.activa) await this.exigirCupo(tx, base.usuarioId);
+      await this.repo.activarExperiencia(tx, id, activa);
+    });
     return this.experiencia(id);
   }
 
@@ -156,7 +165,7 @@ export class GestionExperienciasService {
   private async sobreExperiencia(
     id: string,
     alcance: Alcance,
-    escribir: (tx: Consulta) => Promise<void>,
+    escribir: (tx: Consulta, contexto: { base: BaseDeCompletitud; previa: FilaExperiencia }) => Promise<void>,
   ): Promise<void> {
     if (!esUuid(id)) throw ErroresExperiencias.experienciaNoEncontrada();
     const previa = await this.repo.experienciaPorId(id);
@@ -168,9 +177,48 @@ export class GestionExperienciasService {
       const exp = await this.repo.bloquearExperiencia(tx, id);
       if (!exp || exp.establecimientoId !== previa.establecimientoId)
         throw ErroresExperiencias.experienciaNoEncontrada();
-      await escribir(tx);
+      await escribir(tx, { base, previa });
       await this.exigirCompleto(tx, previa.establecimientoId);
     });
+  }
+
+  /**
+   * Límite de publicaciones de la membresía del dueño: agregar una experiencia activa más no puede pasar el máximo del plan
+   * vigente. Sin dueño, sin membresía vigente o sin exigir membresía no se restringe nada.
+   */
+  private async exigirCupo(tx: Consulta, usuarioId: string | null): Promise<void> {
+    if (!usuarioId) return;
+    const { publicaciones } = await limitesDe(tx, usuarioId);
+    if (publicaciones === null) return;
+    if (superaLimite(await publicacionesActivas(tx, usuarioId, 'anfitrion'), publicaciones)) {
+      throw ErroresMembresia.limitePublicaciones(publicaciones);
+    }
+  }
+
+  /**
+   * Fotos de galería y video según el plan vigente del dueño. Solo frena lo que AGREGA: la galería nueva no puede pasar el
+   * límite a menos que ya fuera igual de larga, y el video solo se rechaza si antes no había uno.
+   */
+  private async exigirMedios(
+    tx: Consulta,
+    usuarioId: string | null,
+    medios: {
+      galeria: readonly string[];
+      previa: readonly string[];
+      videoUrl?: string | null;
+      videoPrevio?: string | null;
+    },
+  ): Promise<void> {
+    if (!usuarioId) return;
+    const limites = await limitesDe(tx, usuarioId);
+    if (
+      limites.fotos !== null &&
+      medios.galeria.length > limites.fotos &&
+      medios.galeria.length > medios.previa.length
+    ) {
+      throw ErroresMembresia.limiteFotos(limites.fotos);
+    }
+    if (!limites.video && medios.videoUrl && !medios.videoPrevio) throw ErroresMembresia.sinVideo();
   }
 
   private async experiencia(id: string): Promise<ExperienciaDto> {

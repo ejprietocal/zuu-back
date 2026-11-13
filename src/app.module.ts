@@ -12,10 +12,10 @@ import { AdminModule } from './modules/admin/admin.module.js';
 import { AliadosModule } from './modules/aliados/aliados.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { CatalogoModule } from './modules/catalogo/catalogo.module.js';
-import { ComisionesModule } from './modules/comisiones/comisiones.module.js';
 import { CotizacionesModule } from './modules/cotizaciones/cotizaciones.module.js';
 import { ExperienciasModule } from './modules/experiencias/experiencias.module.js';
 import { FavoritosModule } from './modules/favoritos/favoritos.module.js';
+import { MembresiasModule } from './modules/membresias/membresias.module.js';
 import { MiTiendaModule } from './modules/mi-tienda/mi-tienda.module.js';
 import { PedidosModule } from './modules/pedidos/pedidos.module.js';
 import { ProfesionalesModule } from './modules/profesionales/profesionales.module.js';
@@ -39,12 +39,12 @@ import { UsuariosModule } from './modules/usuarios/usuarios.module.js';
     AliadosModule,
     ProductosModule,
     PedidosModule,
-    ComisionesModule,
     CotizacionesModule,
     FavoritosModule,
     MiTiendaModule,
     ProfesionalesModule,
     ExperienciasModule,
+    MembresiasModule,
     AdminModule,
     SaludModule,
   ],

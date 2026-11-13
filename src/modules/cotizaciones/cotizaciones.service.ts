@@ -21,7 +21,7 @@ export class CotizacionesService {
 
   /**
    * Crea la cotización y, en la MISMA transacción, el pedido en «Creado» (origen `cotizacion`, pago por acuerdo
-   * comercial, comisión de la operación «cotizacion»). Código `CT-AAAA-NNNN`, vigente 7 días.
+   * comercial). Código `CT-AAAA-NNNN`, vigente 7 días.
    */
   async crear(usuario: UsuarioAutenticado, dto: NuevaCotizacionDto): Promise<CotizacionDto> {
     const notas = dto.notas?.trim() || undefined;

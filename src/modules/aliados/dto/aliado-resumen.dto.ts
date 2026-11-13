@@ -13,4 +13,6 @@ export class AliadoResumenDto {
   /** Promedio de calificaciones, 0 a 5. */
   calificacion: number;
   numCalificaciones: number;
+  /** Insignia «Destacado»: se deriva de la membresía vigente del dueño (plan con `destacado`); no se edita a mano. */
+  destacado: boolean;
 }

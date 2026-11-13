@@ -20,9 +20,9 @@ import { esMigracionDeDatosDemo, ejecutarMigraciones } from '../src/database/mig
 import { crearBaseVacia } from './helpers/bases-migraciones.js';
 import { consultar } from './helpers/profesionales.js';
 
-// Este archivo prueba SOLO la Entrega 2A: las migraciones de Experiencias (0004 y 0102) se dejan fuera en todos los escenarios
-// (las prueba `migraciones-experiencias.e2e-spec.ts`).
-const EXPERIENCIAS = (a: string): boolean => /^(0004|0102)_/.test(a);
+// Este archivo prueba SOLO la Entrega 2A: las migraciones de Experiencias (0004 y 0102) y el retiro de comisiones (0103) se dejan
+// fuera en todos los escenarios (las prueban `migraciones-experiencias.e2e-spec.ts` y `migraciones-comisiones.e2e-spec.ts`).
+const EXPERIENCIAS = (a: string): boolean => /^(0004|0005|0102|0103|0104|0105)_/.test(a);
 const SIN_2A = (a: string): boolean => /^(0003|0101)_/.test(a) || EXPERIENCIAS(a); // = rama main hoy: 0001, 0002, 0100
 const SIN_0101 = (a: string): boolean => a.startsWith('0101_') || EXPERIENCIAS(a); // 0001, 0002, 0003, 0100
 const SIN_DEMO = (a: string): boolean => esMigracionDeDatosDemo(a) || EXPERIENCIAS(a); // 0001, 0002, 0003
@@ -382,14 +382,16 @@ describe.skipIf(!A || !B || !C)('Migraciones de profesionales (e2e, bases desech
       );
       expect(await contar(pool, 'SELECT count(*) AS n FROM profesional_contactos')).toBe(1);
 
-      // La `0100.down` hace TRUNCATE también de las tablas de Experiencias (0004): sin ellas fallaría. Por eso en la cadena se aplica
-      // antes la 0004 (sin su demostración, 0102) y se revierte entre la 0100 y la 0003.
-      await migrar(pool, 'up', (a) => a.startsWith('0102_'));
-      expect(await versiones(pool)).toEqual(['0001', '0002', '0003', '0004', '0100', '0101']);
+      // La `0100.down` hace TRUNCATE también de las tablas de Experiencias (0004) y de membresías (0005): sin ellas fallaría. Por eso en
+      // la cadena se aplican antes la 0004 y la 0005 (sin sus demostraciones, 0102 y 0104) y se revierten entre la 0100 y la 0003.
+      await migrar(pool, 'up', (a) => /^(0102|0103|0104|0105)_/.test(a));
+      expect(await versiones(pool)).toEqual(['0001', '0002', '0003', '0004', '0005', '0100', '0101']);
 
-      // la versión más alta registrada se revierte primero: 0101 (no hace nada), 0100 (vacía los datos de negocio), 0004 y 0003
+      // la versión más alta registrada se revierte primero: 0101 (no hace nada), 0100 (vacía los datos de negocio), 0005, 0004 y 0003
       await migrar(pool, 'down', () => false);
-      expect(await versiones(pool)).toEqual(['0001', '0002', '0003', '0004', '0100']);
+      expect(await versiones(pool)).toEqual(['0001', '0002', '0003', '0004', '0005', '0100']);
+      await migrar(pool, 'down', () => false);
+      expect(await versiones(pool)).toEqual(['0001', '0002', '0003', '0004', '0005']);
       await migrar(pool, 'down', () => false);
       expect(await versiones(pool)).toEqual(['0001', '0002', '0003', '0004']);
       await migrar(pool, 'down', () => false);

@@ -47,7 +47,6 @@ const CLAVES_RESUMEN = [
   'unidadPrecioDesde',
   'numExperiencias',
   'conPromocion',
-  'plan',
   'destacado',
   'verificado',
 ];
@@ -96,7 +95,6 @@ const CLAVES_EXPERIENCIA = [
   'promocion',
   'promocionHasta',
   'activa',
-  'destacada',
   'orden',
   'creadaEn',
   'actualizadaEn',
@@ -128,7 +126,6 @@ interface Resumen {
   unidadPrecioDesde: string | null;
   numExperiencias: number;
   conPromocion: boolean;
-  plan: string;
   destacado: boolean;
   verificado: boolean;
 }
@@ -144,7 +141,6 @@ interface ExperienciaApi {
   promocion: string | null;
   promocionHasta: string | null;
   activa: boolean;
-  destacada: boolean;
   orden: number;
   dias: string[];
 }
@@ -154,7 +150,6 @@ interface Gestion {
   nombre: string;
   tipo: string;
   estado: string;
-  plan: string;
   verificado: boolean;
   destacado: boolean;
   whatsapp: string | null;
@@ -221,11 +216,10 @@ describe.skipIf(!base)('Experiencias (e2e, base desechable)', () => {
     ] as const)
       tokens[clave] = await iniciarSesion(app, email);
 
-    // Catálogo: relevancia esperada = glamping (destacado), aurora (plan básico y validada), fogón, mirador.
+    // Catálogo: relevancia esperada (sin membresías, prioridad 0) = validados primero y más recientes antes: aurora, glamping, fogón, mirador.
     est.aurora = await crearEstablecimiento(pool, {
       nombre: 'Finca La Aurora',
       usuarioId: ids.ana,
-      plan: 'basico',
       verificado: true,
       diasAtras: 5,
       municipio: 'Rionegro',
@@ -235,8 +229,6 @@ describe.skipIf(!base)('Experiencias (e2e, base desechable)', () => {
     est.glamping = await crearEstablecimiento(pool, {
       nombre: 'Glamping Montaña',
       tipo: 'hospedaje_rural',
-      plan: 'premium',
-      destacado: true,
       verificado: true,
       diasAtras: 10,
       municipio: 'Bucaramanga',
@@ -365,11 +357,11 @@ describe.skipIf(!base)('Experiencias (e2e, base desechable)', () => {
   // ───────────────────────── catálogo público ─────────────────────────
 
   describe('GET /experiencias/establecimientos', () => {
-    it('es público y solo lista los publicados, por relevancia (destacado, plan, validado, reciente)', async () => {
+    it('es público y solo lista los publicados, por relevancia (prioridad del plan, validado, reciente)', async () => {
       const r = await catalogo();
       expect(r.data.map((e) => e.slug)).toEqual([
-        'glamping-montana',
         'finca-la-aurora',
+        'glamping-montana',
         'restaurante-el-fogon',
         'mirador-los-pinos',
       ]);
@@ -388,7 +380,7 @@ describe.skipIf(!base)('Experiencias (e2e, base desechable)', () => {
         unidadPrecioDesde: 'persona',
         numExperiencias: 3,
         conPromocion: true,
-        plan: 'basico',
+        destacado: false,
         verificado: true,
       });
       expect(aurora.categorias).toEqual(['recorrido_finca', 'cabalgata', 'gastronomia']); // el taller está inactivo
@@ -396,8 +388,7 @@ describe.skipIf(!base)('Experiencias (e2e, base desechable)', () => {
       expect(glamping).toMatchObject({
         precioDesde: 30_000,
         unidadPrecioDesde: 'persona',
-        destacado: true,
-        plan: 'premium',
+        destacado: false, // sin membresía no hay insignia (el destacado ya no se pone a mano)
       });
       expect(glamping.categorias).toEqual(['hospedaje', 'camping']);
       const mirador = r.data.find((e) => e.slug === 'mirador-los-pinos')!;
@@ -442,7 +433,7 @@ describe.skipIf(!base)('Experiencias (e2e, base desechable)', () => {
         'restaurante-el-fogon',
         'mirador-los-pinos',
       ]);
-      expect(await slugs('?destacado=true')).toEqual(['glamping-montana']);
+      expect(await slugs('?destacado=true')).toEqual([]); // el destacado sale de la membresía del dueño (ver membresias-efectos)
       expect((await slugs('?destacado=false')).length).toBe(4);
     });
 
@@ -507,7 +498,7 @@ describe.skipIf(!base)('Experiencias (e2e, base desechable)', () => {
         nombre: 'Finca La Aurora',
         whatsapp: '573001234567',
         verificado: true,
-        plan: 'basico',
+        destacado: false,
       });
       expect(d.experiencias.map((e) => e.titulo)).toEqual([
         'Recorrido cafetero',
@@ -525,14 +516,14 @@ describe.skipIf(!base)('Experiencias (e2e, base desechable)', () => {
       expect(cabalgata).toMatchObject({ promocion: null, promocionHasta: null });
     });
 
-    it('las experiencias salen con las destacadas primero y luego por orden', async () => {
-      await sql('UPDATE experiencias SET destacada = true WHERE id = $1', [exp.almuerzo]);
+    it('las experiencias salen por orden y luego por título (no hay destacadas manuales)', async () => {
+      await sql('UPDATE experiencias SET orden = 0 WHERE id = $1', [exp.almuerzo]);
       expect((await detalle('finca-la-aurora')).experiencias.map((e) => e.titulo)).toEqual([
         'Almuerzo campesino',
         'Recorrido cafetero',
         'Cabalgata al mirador',
       ]);
-      await sql('UPDATE experiencias SET destacada = false WHERE id = $1', [exp.almuerzo]);
+      await sql('UPDATE experiencias SET orden = 3 WHERE id = $1', [exp.almuerzo]);
     });
 
     it('muestra la tienda vinculada solo si está aprobada', async () => {
@@ -726,7 +717,6 @@ describe.skipIf(!base)('Experiencias (e2e, base desechable)', () => {
         id: est.aurora,
         slug: 'finca-la-aurora',
         estado: 'publicado',
-        plan: 'basico',
         verificado: true,
         motivoSuspension: null,
         emailContacto: null,
@@ -791,7 +781,6 @@ describe.skipIf(!base)('Experiencias (e2e, base desechable)', () => {
         estado: 'pendiente',
         municipioId: mun.Rionegro,
         telefono: '+57 300 555 0100',
-        plan: 'gratis',
         verificado: false,
         experiencias: [],
         propietario: { id: ids.sin, nombre: 'Sin Casa', email: 'sin@demo.zuagroo.test' },
@@ -856,7 +845,7 @@ describe.skipIf(!base)('Experiencias (e2e, base desechable)', () => {
       );
     });
 
-    it('nunca cambia estado, plan, validación, destacado, tienda ni dueño, aunque se envíen', async () => {
+    it('nunca cambia estado, validación, tienda ni dueño, aunque se envíen (plan y destacado ya no existen: se ignoran)', async () => {
       const r = await guardar(
         'ana',
         cuerpoEstablecimiento(mun.Rionegro, {
@@ -871,12 +860,12 @@ describe.skipIf(!base)('Experiencias (e2e, base desechable)', () => {
       ).expect(200);
       expect(r.body).toMatchObject({
         estado: 'publicado',
-        plan: 'basico',
         verificado: true,
-        destacado: false,
+        destacado: false, // derivado de la membresía: enviarlo no lo cambia
         slug: 'finca-la-aurora',
         propietario: { id: ids.ana },
       });
+      expect(r.body).not.toHaveProperty('plan');
       expect(r.body.aliado).toMatchObject({ slug: 'san-isidro' });
     });
 
@@ -1010,7 +999,6 @@ describe.skipIf(!base)('Experiencias (e2e, base desechable)', () => {
         incluye: ['Caña'],
         precio: null,
         activa: true,
-        destacada: false,
         orden: 4,
         establecimientoId: est.aurora,
         horaInicio: '08:00',
@@ -1019,9 +1007,9 @@ describe.skipIf(!base)('Experiencias (e2e, base desechable)', () => {
       nueva = r.body.id;
     });
 
-    it('el dueño no puede destacar: `destacada` en el cuerpo se ignora', async () => {
+    it('`destacada` ya no existe: si llega en el cuerpo se ignora y la respuesta no la trae', async () => {
       const r = await crear('ana', cuerpoExperiencia({ titulo: 'Intento destacar', destacada: true })).expect(201);
-      expect(r.body.destacada).toBe(false);
+      expect(r.body).not.toHaveProperty('destacada');
       await borrar('ana', r.body.id).expect(204);
     });
 
@@ -1279,9 +1267,7 @@ describe.skipIf(!base)('Experiencias (e2e, base desechable)', () => {
         estado: 'pendiente',
         municipio_id: mun.Bucaramanga,
         telefono: '+57 311 555 0199',
-        plan: 'gratis',
         verificado: false,
-        destacado: false,
       });
       const g = (
         await http

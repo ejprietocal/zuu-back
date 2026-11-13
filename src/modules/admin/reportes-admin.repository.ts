@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { DatabaseService } from '../../database/database.service.js';
 import type { EstadoAliado } from '../../common/types/dominio.js';
 import { ESTADOS_VENTA } from './domain/agregaciones.js';
-import type { ConteoEstadoPedido, ConteoRol, FilaComisionEstado, PedidoVenta } from './domain/agregaciones.js';
+import type { ConteoEstadoPedido, ConteoRol, PedidoVenta } from './domain/agregaciones.js';
 
 /** Rango de meses `YYYY-MM` inclusivos; sin valores = todo el histórico. */
 export interface RangoMeses {
@@ -16,7 +16,6 @@ interface FilaVenta {
   aliadoId: string;
   aliadoNombre: string;
   subtotal: number;
-  comision: number;
   categoriaId: string;
   categoriaNombre: string;
   itemSubtotal: number;
@@ -32,15 +31,14 @@ export class ReportesAdminRepository {
 
   /**
    * Pedidos que cuentan como venta (confirmados, entregados o en reclamación) creados en el rango de meses, con sus
-   * ítems por categoría. La comisión es la de la tabla de comisiones (0 si el pedido no tiene).
+   * ítems por categoría.
    */
   async pedidosVenta(rango: RangoMeses = {}): Promise<PedidoVenta[]> {
     const filas = await this.db.filas<FilaVenta>(
       `SELECT pe.id AS pedido_id, ${mesDe('pe.created_at')} AS mes, pe.aliado_id, a.nombre AS aliado_nombre, pe.subtotal,
-              COALESCE(c.valor, 0) AS comision, pr.categoria_id, ca.nombre AS categoria_nombre, it.subtotal AS item_subtotal
+              pr.categoria_id, ca.nombre AS categoria_nombre, it.subtotal AS item_subtotal
          FROM pedidos pe
          JOIN aliados a ON a.id = pe.aliado_id
-         LEFT JOIN comisiones c ON c.pedido_id = pe.id
          JOIN pedido_items it ON it.pedido_id = pe.id
          JOIN productos pr ON pr.id = it.producto_id
          JOIN categorias ca ON ca.id = pr.categoria_id
@@ -61,7 +59,6 @@ export class ReportesAdminRepository {
           aliadoId: f.aliadoId,
           aliadoNombre: f.aliadoNombre,
           subtotal: f.subtotal,
-          comision: f.comision,
           items: [],
         };
         pedidos.set(f.pedidoId, pedido);
@@ -75,18 +72,6 @@ export class ReportesAdminRepository {
   pedidosPorEstado(): Promise<ConteoEstadoPedido[]> {
     return this.db.filas<ConteoEstadoPedido>(
       'SELECT estado, count(*) AS cantidad, COALESCE(sum(subtotal), 0) AS valor FROM pedidos GROUP BY estado',
-    );
-  }
-
-  /** Comisiones por estado, opcionalmente solo las creadas en el rango de meses (solo los estados que existen). */
-  comisionesPorEstado(rango: RangoMeses = {}): Promise<FilaComisionEstado[]> {
-    return this.db.filas<FilaComisionEstado>(
-      `SELECT estado, count(*) AS cantidad, COALESCE(sum(base), 0) AS base, COALESCE(sum(valor), 0) AS valor
-         FROM comisiones
-        WHERE ($1::text IS NULL OR ${mesDe('created_at')} >= $1::text)
-          AND ($2::text IS NULL OR ${mesDe('created_at')} <= $2::text)
-        GROUP BY estado`,
-      [rango.desde ?? null, rango.hasta ?? null],
     );
   }
 
@@ -134,11 +119,6 @@ export class ReportesAdminRepository {
           AND EXISTS (SELECT 1 FROM usuarios_roles ur JOIN roles r ON r.id = ur.rol_id
                        WHERE ur.usuario_id = u.id AND r.codigo = 'profesional')`,
     );
-    return fila?.n ?? 0;
-  }
-
-  async liquidacionesPorPagar(): Promise<number> {
-    const fila = await this.db.fila<{ n: number }>(`SELECT count(*) AS n FROM liquidaciones WHERE estado <> 'pagada'`);
     return fila?.n ?? 0;
   }
 }

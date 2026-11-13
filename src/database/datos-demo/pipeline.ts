@@ -17,7 +17,7 @@ import {
   conexionA,
   contarTablas,
   eliminarBase,
-  esMigracionDatosDemo,
+  excluirDelEsquemaDeDemo,
   recrearBase,
   tablasDeNegocio,
   tiposDeColumnas,
@@ -74,7 +74,7 @@ export async function generarSqlDemo(op: OpcionesGenerar): Promise<ResultadoGene
     baseCreada = true;
     const pool = conexionA(entorno, BASE_TEMPORAL);
     try {
-      await ejecutarMigraciones(pool, 'up', { excluir: esMigracionDatosDemo });
+      await ejecutarMigraciones(pool, 'up', { excluir: excluirDelEsquemaDeDemo });
       const { rows: ver } = await pool.query<{ migraciones: string }>(
         `SELECT string_agg(version, '+' ORDER BY version) AS migraciones FROM schema_migrations`,
       );

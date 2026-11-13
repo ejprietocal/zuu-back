@@ -30,12 +30,6 @@ export type CategoriaExperiencia = (typeof CATEGORIAS_EXPERIENCIA)[number];
 export const UNIDADES_PRECIO_EXPERIENCIA = ['persona', 'noche', 'grupo'] as const;
 export type UnidadPrecioExperiencia = (typeof UNIDADES_PRECIO_EXPERIENCIA)[number];
 
-export const PLANES_ESTABLECIMIENTO = ['gratis', 'basico', 'premium'] as const;
-export type PlanEstablecimiento = (typeof PLANES_ESTABLECIMIENTO)[number];
-
-/** Peso del plan en el orden por relevancia del catálogo (premium 3 > básico 2 > gratis 1). */
-export const PESO_PLAN: Record<PlanEstablecimiento, number> = { gratis: 1, basico: 2, premium: 3 };
-
 export const ESTADOS_ESTABLECIMIENTO = ['pendiente', 'publicado', 'suspendido'] as const;
 export type EstadoEstablecimiento = (typeof ESTADOS_ESTABLECIMIENTO)[number];
 

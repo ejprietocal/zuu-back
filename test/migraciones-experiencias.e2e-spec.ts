@@ -20,10 +20,14 @@ import { ejecutarMigraciones, esMigracionDeDatosDemo } from '../src/database/mig
 import { crearBaseVacia } from './helpers/bases-migraciones.js';
 import { consultar } from './helpers/profesionales.js';
 
-const SIN_EXPERIENCIAS = (a: string): boolean => /^(0004|0102)_/.test(a); // = 0001, 0002, 0003, 0100, 0101
-const SIN_0102 = (a: string): boolean => a.startsWith('0102_'); // 0001 a 0004, 0100, 0101
-const SIN_DEMO = (a: string): boolean => esMigracionDeDatosDemo(a); // 0001 a 0004
-const TODAS = (): boolean => false;
+// Lo posterior a Experiencias se deja fuera en todos los escenarios: la 0103 (retiro de comisiones, con su propia prueba en
+// migraciones-comisiones.e2e-spec.ts; borra tablas que la `0100.down` necesita para su TRUNCATE) y la 0005 (membresías), 0104 (su
+// demostración) y 0105 (Experiencias sin plan fijo), que quitan columnas y tablas que la 0102 todavía usa.
+const RETIRO_COMISIONES = (a: string): boolean => /^(0005|0103|0104|0105)_/.test(a);
+const SIN_EXPERIENCIAS = (a: string): boolean => /^(0004|0005|0102|0103|0104|0105)_/.test(a); // = 0001, 0002, 0003, 0100, 0101
+const SIN_0102 = (a: string): boolean => /^(0005|0102|0103|0104|0105)_/.test(a); // 0001 a 0004, 0100, 0101
+const SIN_DEMO = (a: string): boolean => esMigracionDeDatosDemo(a) || RETIRO_COMISIONES(a); // 0001 a 0004
+const TODAS = RETIRO_COMISIONES; // 0001 a 0102
 
 const A = await crearBaseVacia('expdesplegada');
 const B = await crearBaseVacia('expnueva');
@@ -321,10 +325,14 @@ describe.skipIf(!A || !B || !C)('Migraciones de Experiencias (e2e, bases desecha
       expect(despues > antes).toBe(true);
     });
 
-    it('revertir la cadena (0102, 0101, 0100 y 0004) deja la base sin Experiencias ni el rol y el CHECK de roles como antes', async () => {
-      for (const esperada of ['0102', '0101', '0100', '0004']) {
+    it('revertir la cadena (0102, 0101, 0100, 0005 y 0004) deja la base sin Experiencias ni el rol y el CHECK de roles como antes', async () => {
+      // La `0100.down` hace TRUNCATE también de las tablas de membresías (0005): sin ellas fallaría. Se aplica antes (solo ella)
+      // y la cadena la revierte entre la 0100 y la 0004.
+      await migrar(B!.pool, 'up', (a) => !a.startsWith('0005_'));
+      for (const esperada of ['0102', '0101', '0100', '0005', '0004']) {
         const antes = await versiones(B!.pool);
-        await migrar(B!.pool, 'down', TODAS);
+        // `TODAS` oculta la 0005 y el migrador no puede revertir una migración que no ve: aquí solo se ocultan las posteriores.
+        await migrar(B!.pool, 'down', (a) => /^(0103|0104|0105)_/.test(a));
         expect(antes.at(-1)).toBe(esperada);
         expect(await versiones(B!.pool)).toEqual(antes.slice(0, -1));
       }

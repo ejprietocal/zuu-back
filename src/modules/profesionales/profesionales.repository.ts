@@ -53,7 +53,8 @@ export class ProfesionalesRepository {
   // ───────────── directorio público (E1) ─────────────
 
   /**
-   * Fichas publicadas con sus servicios y municipios de atención (3 consultas, sin N+1). `visitanteId` es el usuario de
+   * Fichas publicadas (y con membresía vigente) con sus servicios y municipios de atención (3 consultas, sin N+1); la
+   * prioridad del plan ordena primero. `visitanteId` es el usuario de
    * la sesión o `null`: el teléfono y el correo solo se leen de la base si ese usuario existe y está ACTIVO (un usuario
    * desactivado con token vigente se trata como visitante).
    */
@@ -82,11 +83,13 @@ export class ProfesionalesRepository {
       `WITH visitante AS (SELECT EXISTS (SELECT 1 FROM usuarios v WHERE v.id = ${idVisitante}::uuid AND v.activo) AS ve)
        SELECT ${COLUMNAS_FICHA},
               CASE WHEN vi.ve THEN p.telefono END AS telefono,
-              CASE WHEN vi.ve THEN u.email END AS email
+              CASE WHEN vi.ve THEN u.email END AS email,
+              membresia_destacada(p.usuario_id) AS destacado
          ${DESDE_FICHA}
         CROSS JOIN visitante vi
         WHERE ${donde.join(' AND ')}
-        ORDER BY p.calificacion DESC, p.num_calificaciones DESC, unaccent(lower(u.nombre)), p.id
+        ORDER BY membresia_prioridad(p.usuario_id) DESC, p.calificacion DESC, p.num_calificaciones DESC,
+                 unaccent(lower(u.nombre)), p.id
         LIMIT ${TOPE_DIRECTORIO}`,
       parametros,
     );

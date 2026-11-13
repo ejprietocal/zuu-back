@@ -45,12 +45,12 @@ const CLAVES_ADMIN = [
   'unidadPrecioDesde',
   'numExperiencias',
   'conPromocion',
-  'plan',
   'destacado',
   'verificado',
   'estado',
   'motivoSuspension',
   'propietario',
+  'planVigente',
   'solicitudesNuevas',
   'creadoEn',
 ];
@@ -70,7 +70,6 @@ const CLAVES_GESTION = [
   'unidadPrecioDesde',
   'numExperiencias',
   'conPromocion',
-  'plan',
   'destacado',
   'verificado',
   'descripcion',
@@ -102,10 +101,10 @@ interface FilaAdmin {
   slug: string;
   nombre: string;
   estado: string;
-  plan: string;
   verificado: boolean;
   destacado: boolean;
   propietario: { id: string; nombre: string; email: string } | null;
+  planVigente?: string | null;
   solicitudesNuevas: number;
   motivoSuspension: string | null;
 }
@@ -113,7 +112,7 @@ interface Gestion extends FilaAdmin {
   aliado: { slug: string } | null;
   verificadoEn: string | null;
   completitud: { completo: boolean; faltantes: string[] };
-  experiencias: { id: string; titulo: string; activa: boolean; destacada: boolean; orden: number }[];
+  experiencias: { id: string; titulo: string; activa: boolean; orden: number }[];
   municipioId: string;
   tipo: string;
 }
@@ -186,7 +185,6 @@ describe.skipIf(!base)('Administración de Experiencias (e2e, base desechable)',
     est.aurora = await crearEstablecimiento(pool, {
       nombre: 'Finca La Aurora',
       usuarioId: ids.ana,
-      plan: 'basico',
       verificado: true,
       diasAtras: 5,
       municipio: 'Rionegro',
@@ -194,8 +192,6 @@ describe.skipIf(!base)('Administración de Experiencias (e2e, base desechable)',
     est.glamping = await crearEstablecimiento(pool, {
       nombre: 'Glamping Montaña',
       tipo: 'hospedaje_rural',
-      plan: 'premium',
-      destacado: true,
       diasAtras: 10,
       municipio: 'Bucaramanga',
       bioseguridad: '',
@@ -345,7 +341,7 @@ describe.skipIf(!base)('Administración de Experiencias (e2e, base desechable)',
       const aurora = r.data.find((e) => e.slug === 'finca-la-aurora')!;
       expect(aurora).toMatchObject({
         estado: 'publicado',
-        plan: 'basico',
+        planVigente: null, // sin membresía
         verificado: true,
         solicitudesNuevas: 1,
         motivoSuspension: null,
@@ -353,8 +349,8 @@ describe.skipIf(!base)('Administración de Experiencias (e2e, base desechable)',
       });
       expect(r.data.find((e) => e.slug === 'glamping-montana')).toMatchObject({
         propietario: null,
-        destacado: true,
-        plan: 'premium',
+        destacado: false, // el destacado sale de la membresía del dueño
+        planVigente: null,
         solicitudesNuevas: 1,
       });
       expect(r.data.find((e) => e.slug === 'hacienda-vieja')).toMatchObject({
@@ -363,7 +359,7 @@ describe.skipIf(!base)('Administración de Experiencias (e2e, base desechable)',
       });
     });
 
-    it('filtra por estado, tipo, plan, validación, destacado, departamento y sin dueño', async () => {
+    it('filtra por estado, tipo, validación, departamento y sin dueño (el plan y el destacado ya no son filtros)', async () => {
       expect(await nombres('?estado=pendiente')).toEqual([
         'Finca Incompleta',
         'Posada El Roble',
@@ -371,10 +367,8 @@ describe.skipIf(!base)('Administración de Experiencias (e2e, base desechable)',
       ]);
       expect(await nombres('?estado=suspendido')).toEqual(['Hacienda Vieja']);
       expect(await nombres('?tipo=hospedaje_rural')).toEqual(['Posada El Roble', 'Glamping Montaña']);
-      expect(await nombres('?plan=premium')).toEqual(['Glamping Montaña']);
       expect(await nombres('?verificado=true')).toEqual(['Finca La Aurora']);
       expect((await lista('?verificado=false')).meta.total).toBe(5);
-      expect(await nombres('?destacado=true')).toEqual(['Glamping Montaña']);
       expect(await nombres('?sinPropietario=true')).toEqual(['Finca Incompleta', 'Glamping Montaña', 'Hacienda Vieja']);
       const [{ departamento_id: dep }] = await sql<{ departamento_id: string }>(
         'SELECT departamento_id FROM municipios WHERE id = $1',
@@ -398,7 +392,6 @@ describe.skipIf(!base)('Administración de Experiencias (e2e, base desechable)',
       expect(p.meta).toEqual({ page: 3, perPage: 2, total: 6, totalPages: 3 });
       for (const q of [
         '?estado=borrador',
-        '?plan=oro',
         '?tipo=hotel',
         '?departamentoId=abc',
         '?verificado=quizas',
@@ -461,7 +454,6 @@ describe.skipIf(!base)('Administración de Experiencias (e2e, base desechable)',
         slug: 'hacienda-nueva',
         estado: 'pendiente',
         propietario: null,
-        plan: 'gratis',
         verificado: false,
         destacado: false,
         whatsapp: '573001234567',
@@ -500,7 +492,7 @@ describe.skipIf(!base)('Administración de Experiencias (e2e, base desechable)',
       expect(await cuenta('SELECT count(*) AS n FROM establecimientos')).toBe(antes);
     });
 
-    it('M4 reemplaza los campos editables y no toca estado, plan, validación, destacado, tienda ni dueño', async () => {
+    it('M4 reemplaza los campos editables y no toca estado, validación, tienda ni dueño (plan y destacado se ignoran)', async () => {
       const r = await http
         .put(`${API}/admin/experiencias/establecimientos/${est.aurora}`)
         .set(conToken('admin'))
@@ -519,11 +511,11 @@ describe.skipIf(!base)('Administración de Experiencias (e2e, base desechable)',
         slug: 'finca-la-aurora',
         municipioId: mun.Medellín,
         estado: 'publicado',
-        plan: 'basico',
         verificado: true,
         destacado: false,
         propietario: { id: ids.ana },
       });
+      expect(r.body).not.toHaveProperty('plan');
     });
 
     it('M4 sobre un publicado que quedaría incompleto es 409 PERFIL_INCOMPLETO y no guarda nada', async () => {
@@ -563,13 +555,12 @@ describe.skipIf(!base)('Administración de Experiencias (e2e, base desechable)',
 
     it('un id inexistente o inválido es 404 y los valores fuera del vocabulario son 400', async () => {
       for (const id of ['00000000-0000-4000-8000-000000000000', 'no-es-uuid'])
-        expect((await controlar(id, { destacado: true }).expect(404)).body.codigo).toBe(
+        expect((await controlar(id, { verificado: true }).expect(404)).body.codigo).toBe(
           'ESTABLECIMIENTO_NO_ENCONTRADO',
         );
       for (const cuerpo of [
         { estado: 'pendiente' },
         { estado: 'borrador' },
-        { plan: 'oro' },
         { verificado: 'si' },
         { aliadoId: 'abc' },
         { usuarioId: 'abc' },
@@ -594,18 +585,8 @@ describe.skipIf(!base)('Administración de Experiencias (e2e, base desechable)',
     });
 
     it('todo o nada: si publicar falla, tampoco se aplican los demás controles de la misma petición', async () => {
-      await controlar(est.incompleto, {
-        estado: 'publicado',
-        plan: 'premium',
-        destacado: true,
-        verificado: true,
-      }).expect(409);
-      expect(await ver(est.incompleto)).toMatchObject({
-        estado: 'pendiente',
-        plan: 'gratis',
-        destacado: false,
-        verificado: false,
-      });
+      await controlar(est.incompleto, { estado: 'publicado', verificado: true }).expect(409);
+      expect(await ver(est.incompleto)).toMatchObject({ estado: 'pendiente', verificado: false });
     });
 
     it('publica un perfil completo: aparece en el catálogo y no queda motivo', async () => {
@@ -652,29 +633,17 @@ describe.skipIf(!base)('Administración de Experiencias (e2e, base desechable)',
       await controlar(est.hacienda, { estado: 'publicado' }).expect(200);
     });
 
-    it('verificado fija y limpia verificadoEn; plan y destacado cambian sin más', async () => {
+    it('verificado fija y limpia verificadoEn; un campo desconocido (plan, destacado) no cuenta como cambio', async () => {
       const v = (await controlar(est.glamping, { verificado: true }).expect(200)).body;
       expect(v.verificado).toBe(true);
       expect(typeof v.verificadoEn).toBe('string');
       const primera = v.verificadoEn;
       expect((await controlar(est.glamping, { verificado: true }).expect(200)).body.verificadoEn).toBe(primera); // idempotente
-      const q = (await controlar(est.glamping, { verificado: false, plan: 'basico', destacado: false }).expect(200))
-        .body;
-      expect(q).toMatchObject({ verificado: false, verificadoEn: null, plan: 'basico', destacado: false });
-      await controlar(est.glamping, { plan: 'premium', destacado: true }).expect(200);
-    });
-
-    it('un plan o un destacado cambia el orden del catálogo', async () => {
-      const slugs = async () =>
-        ((await http.get(`${API}/experiencias/establecimientos`).expect(200)).body.data as { slug: string }[]).map(
-          (e) => e.slug,
-        );
-      expect((await slugs())[0]).toBe('glamping-montana'); // destacado y premium
-      await controlar(est.glamping, { destacado: false, plan: 'gratis' }).expect(200);
-      expect((await slugs())[0]).toBe('finca-la-aurora'); // plan básico y validada
-      await controlar(est.glamping, { plan: 'premium' }).expect(200);
-      expect((await slugs())[0]).toBe('glamping-montana'); // el plan premium pesa más que el básico
-      await controlar(est.glamping, { destacado: true }).expect(200);
+      const q = (await controlar(est.glamping, { verificado: false }).expect(200)).body;
+      expect(q).toMatchObject({ verificado: false, verificadoEn: null });
+      // `plan` y `destacado` ya no existen: la petición queda sin campos válidos.
+      expect((await controlar(est.glamping, { plan: 'premium', destacado: true }).expect(400)).body.codigo).toBe('SIN_CAMBIOS');
+      await controlar(est.glamping, { verificado: true }).expect(200);
     });
 
     it('aliadoId: solo una tienda aprobada; `null` la desvincula', async () => {
@@ -744,7 +713,7 @@ describe.skipIf(!base)('Administración de Experiencias (e2e, base desechable)',
       http.put(`${API}/admin/experiencias/experiencias/${id}`).set(conToken('admin')).send(cuerpo);
     const borrar = (id: string) => http.delete(`${API}/admin/experiencias/experiencias/${id}`).set(conToken('admin'));
 
-    it('M6 crea una experiencia en cualquier establecimiento (201), con `destacada` si el admin la manda', async () => {
+    it('M6 crea una experiencia en cualquier establecimiento (201); `destacada` ya no existe y se ignora', async () => {
       const r = await crear(
         est.glamping,
         cuerpoExperiencia({ titulo: 'Fogata', categoria: 'camping', destacada: true }),
@@ -752,43 +721,33 @@ describe.skipIf(!base)('Administración de Experiencias (e2e, base desechable)',
       expect(r.body).toMatchObject({
         titulo: 'Fogata',
         establecimientoId: est.glamping,
-        destacada: true,
         orden: 1,
         activa: true,
       });
+      expect(r.body).not.toHaveProperty('destacada');
       creada = r.body.id;
-      const sinDestacada = await crear(est.glamping, cuerpoExperiencia({ titulo: 'Sin destacar' })).expect(400);
-      expect(sinDestacada.body.detalles.destacada).toBeDefined();
     });
 
     it('M6 sobre un establecimiento inexistente es 404 y con datos inválidos es 400 sin crear nada', async () => {
-      await crear('00000000-0000-4000-8000-000000000000', cuerpoExperiencia({ destacada: false })).expect(404);
+      await crear('00000000-0000-4000-8000-000000000000', cuerpoExperiencia()).expect(404);
       const antes = await cuenta('SELECT count(*) AS n FROM experiencias');
-      const r = await crear(est.glamping, cuerpoExperiencia({ destacada: false, titulo: 'ab', precio: -1 })).expect(
-        400,
-      );
+      const r = await crear(est.glamping, cuerpoExperiencia({ titulo: 'ab', precio: -1 })).expect(400);
       expect(Object.keys(r.body.detalles).sort()).toEqual(['precio', 'titulo']);
       expect(await cuenta('SELECT count(*) AS n FROM experiencias')).toBe(antes);
     });
 
-    it('M7 reemplaza todos los campos, incluida `destacada`', async () => {
+    it('M7 reemplaza todos los campos editables', async () => {
       const r = await guardar(
         creada,
-        cuerpoExperiencia({
-          titulo: 'Fogata y estrellas',
-          categoria: 'camping',
-          precio: 35_000,
-          destacada: false,
-          activa: true,
-        }),
+        cuerpoExperiencia({ titulo: 'Fogata y estrellas', categoria: 'camping', precio: 35_000, activa: true }),
       ).expect(200);
-      expect(r.body).toMatchObject({ titulo: 'Fogata y estrellas', precio: 35_000, destacada: false });
-      expect((await guardar(creada, cuerpoExperiencia({ destacada: true })).expect(200)).body.destacada).toBe(true);
+      expect(r.body).toMatchObject({ titulo: 'Fogata y estrellas', precio: 35_000 });
+      expect(r.body).not.toHaveProperty('destacada');
     });
 
     it('M7 y M8 sobre una experiencia inexistente son 404 EXPERIENCIA_NO_ENCONTRADA', async () => {
       for (const id of ['00000000-0000-4000-8000-000000000000', 'no-es-uuid']) {
-        expect((await guardar(id, cuerpoExperiencia({ destacada: false })).expect(404)).body.codigo).toBe(
+        expect((await guardar(id, cuerpoExperiencia()).expect(404)).body.codigo).toBe(
           'EXPERIENCIA_NO_ENCONTRADA',
         );
         expect((await borrar(id).expect(404)).body.codigo).toBe('EXPERIENCIA_NO_ENCONTRADA');
@@ -797,8 +756,8 @@ describe.skipIf(!base)('Administración de Experiencias (e2e, base desechable)',
 
     it('I1: el admin tampoco puede dejar sin experiencias activas a un establecimiento publicado', async () => {
       // glamping (publicado) tiene «Noche en domo» y la nueva fogata
-      await guardar(creada, cuerpoExperiencia({ destacada: false, activa: false })).expect(200); // queda el domo activo
-      const r1 = await guardar(exp.domo, cuerpoExperiencia({ destacada: false, activa: false })).expect(409);
+      await guardar(creada, cuerpoExperiencia({ activa: false })).expect(200); // queda el domo activo
+      const r1 = await guardar(exp.domo, cuerpoExperiencia({ activa: false })).expect(409);
       expect(r1.body).toMatchObject({
         codigo: 'PERFIL_INCOMPLETO',
         detalles: { experiencias: 'Publica al menos una experiencia activa' },
@@ -889,7 +848,6 @@ describe.skipIf(!base)('Administración de Experiencias (e2e, base desechable)',
         tipo: 'finca_productiva',
         estado: 'pendiente',
         telefono: '+57 300 555 0100',
-        plan: 'gratis',
       });
     });
 

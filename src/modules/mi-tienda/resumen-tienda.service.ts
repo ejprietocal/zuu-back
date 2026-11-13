@@ -18,17 +18,15 @@ export class ResumenTiendaService {
     const rango = rangoDe(periodo, ahora);
     const previo = rangoAnterior(rango);
 
-    const [tienda, ventasDias, pedidosRecibidos, contadores, comisiones, alertasCrudas, pedidosPorAceptar] =
-      await Promise.all([
-        this.repo.tienda(aliadoId),
-        // Una sola consulta cubre el periodo y el anterior (contiguos): se reparte en memoria.
-        this.repo.ventasPorDia(aliadoId, previo.desde, rango.hasta),
-        this.repo.pedidosRecibidos(aliadoId, rango.desde, rango.hasta),
-        this.repo.contadores(aliadoId),
-        this.repo.comisiones(aliadoId),
-        this.repo.alertasInventario(aliadoId),
-        this.repo.pedidosPorAceptar(aliadoId, PEDIDOS_EN_ATENCION),
-      ]);
+    const [tienda, ventasDias, pedidosRecibidos, contadores, alertasCrudas, pedidosPorAceptar] = await Promise.all([
+      this.repo.tienda(aliadoId),
+      // Una sola consulta cubre el periodo y el anterior (contiguos): se reparte en memoria.
+      this.repo.ventasPorDia(aliadoId, previo.desde, rango.hasta),
+      this.repo.pedidosRecibidos(aliadoId, rango.desde, rango.hasta),
+      this.repo.contadores(aliadoId),
+      this.repo.alertasInventario(aliadoId),
+      this.repo.pedidosPorAceptar(aliadoId, PEDIDOS_EN_ATENCION),
+    ]);
     if (!tienda) throw ErroresTienda.tiendaNoEncontrada();
 
     const actual = totalEnRango(ventasDias, rango);
@@ -66,7 +64,6 @@ export class ResumenTiendaService {
         agotados: alertas.filter((a) => a.estado === 'agotado').length,
         bajos: alertas.filter((a) => a.estado === 'bajo').length,
       },
-      comisiones,
       visitas: { periodo: visitasEstimadas(tienda.visitas, tienda.creadoEn, ahora, rango.dias), total: tienda.visitas },
       ventasPorDia: serieDiaria(ventasDias, rango),
       atencion: { pedidos: pedidosPorAceptar, inventario: alertas.slice(0, ALERTAS_EN_ATENCION) },

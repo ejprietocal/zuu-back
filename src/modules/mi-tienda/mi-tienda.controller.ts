@@ -39,7 +39,7 @@ import { TiendaActual } from './tienda-actual.decorator.js';
 /**
  * Panel del aliado vendedor. TODO se limita a la tienda del usuario de la sesión (sale del token, nunca de la URL):
  * un vendedor no puede ver ni tocar datos de otra tienda, y cualquier otro rol recibe `SIN_PERMISO`.
- * Los pedidos y comisiones del vendedor se consultan en `/pedidos`, `/comisiones` y `/liquidaciones`, que ya filtran por su tienda.
+ * Los pedidos del vendedor se consultan en `/pedidos`, que ya filtra por su tienda.
  */
 @ApiTags('Mi tienda (vendedor)')
 @ApiBearerAuth()

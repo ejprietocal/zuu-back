@@ -296,7 +296,6 @@ describe.skipIf(!base)('API Zu-Agroo (e2e)', () => {
       estado: string;
       aliadoNombre: string;
       compradorNombre: string;
-      comision?: Record<string, number | string>;
     };
 
     it('el administrador ve los 10 pedidos', async () => {
@@ -331,10 +330,10 @@ describe.skipIf(!base)('API Zu-Agroo (e2e)', () => {
       await http.get(`${API}/pedidos`).expect(401);
     });
 
-    it('ZA-2026-0002: venta $2.000.000, comisión 3 % = $60.000, neto $1.940.000', async () => {
+    it('ZA-2026-0002: venta de $2.000.000, entregada, sin ningún dato de comisión', async () => {
       const res = await http.get(`${API}/pedidos/ZA-2026-0002`).set(conToken('admin')).expect(200);
       expect(res.body).toMatchObject({ codigo: 'ZA-2026-0002', subtotal: 2000000, estado: 'entregado' });
-      expect(res.body.comision).toMatchObject({ porcentaje: 3, valor: 60000, netoAliado: 1940000 });
+      expect(res.body).not.toHaveProperty('comision');
       expect(res.body.items.length).toBeGreaterThan(0);
     });
 
@@ -420,34 +419,24 @@ describe.skipIf(!base)('API Zu-Agroo (e2e)', () => {
     });
   });
 
-  describe('comisiones y liquidaciones', () => {
-    it('el administrador ve las 10 comisiones', async () => {
-      const res = await http.get(`${API}/comisiones?perPage=100`).set(conToken('admin')).expect(200);
-      expect(res.body.meta.total).toBe(10);
-      const c = res.body.data.find((x: { pedidoCodigo: string }) => x.pedidoCodigo === 'ZA-2026-0002');
-      expect(c).toMatchObject({ base: 2000000, porcentaje: 3, valor: 60000, netoAliado: 1940000 });
+  describe('comisiones y liquidaciones (retiradas)', () => {
+    // Zu-Agroo ya no cobra comisión por pedido (migración 0103): ni las rutas ni las tablas existen.
+    it('las rutas de comisiones y liquidaciones ya no existen', async () => {
+      for (const ruta of ['/comisiones', '/liquidaciones', '/admin/comisiones/config', '/admin/reportes/comisiones']) {
+        await http.get(`${API}${ruta}`).set(conToken('admin')).expect(404);
+      }
+      await http.put(`${API}/admin/comisiones/config`).set(conToken('admin')).send({}).expect(404);
+      await http.patch(`${API}/admin/liquidaciones/algo/pagar`).set(conToken('admin')).expect(404);
     });
 
-    it('el vendedor ve solo las de su tienda; filtra por estado y periodo', async () => {
-      const res = await http.get(`${API}/comisiones?perPage=100`).set(conToken('vendedor')).expect(200);
-      for (const c of res.body.data) expect(c.aliadoNombre).toBe('Avícola San Isidro');
-      const anuladas = await http.get(`${API}/comisiones?estado=anulada`).set(conToken('admin')).expect(200);
-      for (const c of anuladas.body.data) expect(c.estado).toBe('anulada');
-      await http.get(`${API}/comisiones?periodo=2026-13`).set(conToken('admin')).expect(400);
-    });
-
-    it('GET /liquidaciones', async () => {
-      const admin = await http.get(`${API}/liquidaciones`).set(conToken('admin')).expect(200);
-      expect(admin.body).toHaveLength(2);
-      const propia = await http.get(`${API}/liquidaciones`).set(conToken('vendedor')).expect(200);
-      expect(propia.body).toHaveLength(1);
-      expect(propia.body[0].aliadoNombre).toBe('Avícola San Isidro');
-    });
-
-    it('el comprador no tiene acceso', async () => {
-      const res = await http.get(`${API}/comisiones`).set(conToken('comprador')).expect(403);
-      expect(res.body.codigo).toBe('SIN_PERMISO');
-      await http.get(`${API}/liquidaciones`).set(conToken('comprador')).expect(403);
+    it('la base ya no tiene las tablas de comisiones ni sus permisos', async () => {
+      const pool = base!.pool;
+      const tablas = await pool.query(
+        `SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename IN ('comisiones', 'liquidaciones', 'comision_config')`,
+      );
+      expect(tablas.rows).toEqual([]);
+      const permisos = await pool.query(`SELECT codigo FROM permisos WHERE codigo LIKE 'comisiones.%'`);
+      expect(permisos.rows).toEqual([]);
     });
   });
 

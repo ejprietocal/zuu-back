@@ -1,15 +1,13 @@
 /**
- * Pruebas e2e de administración (`/admin/*`) y de los cambios en comisiones/liquidaciones. Aprueban y suspenden
- * tiendas, desactivan usuarios, editan reglas de comisión y pagan liquidaciones, así que corren contra una BASE
- * DESECHABLE (ver `helpers/base-desechable.ts`): se crea y se siembra al empezar y se elimina al terminar; los datos de
- * desarrollo no se tocan. Las cifras esperadas son las de los datos de demostración (p. ej. ZA-2026-0002: venta
- * $2.000.000, comisión 3 % = $60.000) y, donde se puede, se cruzan con consultas SQL independientes.
+ * Pruebas e2e de administración (`/admin/*`). Aprueban y suspenden tiendas y desactivan usuarios, así que corren contra
+ * una BASE DESECHABLE (ver `helpers/base-desechable.ts`): se crea y se siembra al empezar y se elimina al terminar; los
+ * datos de desarrollo no se tocan. Las cifras esperadas son las de los datos de demostración y, donde se puede, se
+ * cruzan con consultas SQL independientes. Zu-Agroo ya no cobra comisión por pedido (migración 0103).
  *
  *   docker compose up -d && npm run test:e2e
  */
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
-import { ComisionesService } from '../src/modules/comisiones/comisiones.service.js';
 import { API, CLAVE_DEMO, iniciarSesion, levantarApp } from './helpers/app-e2e.js';
 import { crearBaseDesechable } from './helpers/base-desechable.js';
 
@@ -24,8 +22,6 @@ interface Fila {
   etiqueta: string;
   pedidos: number;
   ventas: number;
-  comisiones: number;
-  netoAliados: number;
 }
 interface AliadoAdmin {
   id: string;
@@ -44,17 +40,6 @@ interface AliadoAdmin {
   numProductosActivos: number;
   numPedidos: number;
   ventas: number;
-  comisionesGeneradas: number;
-}
-interface Regla {
-  id: string;
-  alcance: string;
-  aliadoId?: string;
-  categoriaId?: string;
-  tipoOperacion?: string;
-  porcentaje: number;
-  activo: boolean;
-  actualizadoEn: string;
 }
 interface Evento {
   id: string;
@@ -83,7 +68,7 @@ describe.skipIf(!base)('Administración (e2e, base desechable)', () => {
   const cuenta = async (texto: string, parametros: unknown[] = []): Promise<number> =>
     Number((await sql<{ n: string }>(texto, parametros))[0].n);
   const get = (ruta: string, quien = 'admin') => http.get(`${API}${ruta}`).set(conToken(quien));
-  const sumar = (filas: Fila[], campo: 'ventas' | 'comisiones') => filas.reduce((s, f) => s + f[campo], 0);
+  const sumar = (filas: Fila[]) => filas.reduce((s, f) => s + f.ventas, 0);
 
   beforeAll(async () => {
     app = await levantarApp(base!.nombre);
@@ -122,11 +107,7 @@ describe.skipIf(!base)('Administración (e2e, base desechable)', () => {
       ['patch', '/admin/aliados/algo/suspender'],
       ['patch', '/admin/aliados/algo/reactivar'],
       ['get', '/admin/operaciones'],
-      ['get', '/admin/comisiones/config'],
-      ['put', '/admin/comisiones/config'],
-      ['patch', '/admin/liquidaciones/algo/pagar'],
       ['get', '/admin/reportes/ventas'],
-      ['get', '/admin/reportes/comisiones'],
     ];
     const llamar = (metodo: string, ruta: string) =>
       (http as unknown as Record<string, (r: string) => request.Test>)[metodo](`${API}${ruta}`);
@@ -143,14 +124,11 @@ describe.skipIf(!base)('Administración (e2e, base desechable)', () => {
       }
     });
 
-    it('los permisos se aplican antes que cualquier efecto: un vendedor no puede aprobar ni pagar', async () => {
+    it('los permisos se aplican antes que cualquier efecto: un vendedor no puede aprobar una tienda', async () => {
       await http.patch(`${API}/admin/aliados/${ids['campo-verde']}/aprobar`).set(conToken('nubia')).expect(403);
       expect(
         await cuenta(`SELECT count(*) AS n FROM aliados WHERE slug = 'campo-verde' AND estado = 'pendiente'`),
       ).toBe(1);
-      const abierta = (await sql<{ id: string }>(`SELECT id FROM liquidaciones WHERE estado = 'abierta'`))[0].id;
-      await http.patch(`${API}/admin/liquidaciones/${abierta}/pagar`).set(conToken('ricardo')).expect(403);
-      expect(await cuenta(`SELECT count(*) AS n FROM liquidaciones WHERE estado = 'abierta'`)).toBe(1);
     });
   });
 
@@ -160,7 +138,6 @@ describe.skipIf(!base)('Administración (e2e, base desechable)', () => {
     type Resumen = {
       generadoEn: string;
       ventas: { total: number; pedidos: number; enTramite: number; pedidosEnTramite: number };
-      comisiones: { generadas: number; porEstado: { estado: string; cantidad: number; base: number; valor: number }[] };
       pedidosPorEstado: { estado: string; cantidad: number; valor: number }[];
       usuarios: {
         total: number;
@@ -172,13 +149,13 @@ describe.skipIf(!base)('Administración (e2e, base desechable)', () => {
       ventasPorPeriodo: Fila[];
       ventasPorAliado: Fila[];
       ventasPorCategoria: Fila[];
+      membresias: { activas: number; porVencer: number; solicitudes: number; ingresosMes: number; mrr: number };
       atencion: {
         aliadosPorAprobar: number;
         profesionalesPorVerificar: number;
         establecimientosPorAprobar: number;
+        membresiasPorAprobar: number;
         reclamacionesAbiertas: number;
-        comisionesPorLiquidar: { cantidad: number; valor: number };
-        liquidacionesPorPagar: number;
       };
     };
     let r: Resumen;
@@ -203,62 +180,28 @@ describe.skipIf(!base)('Administración (e2e, base desechable)', () => {
       );
       expect(r.ventas.total).toBe(Number(venta.total));
       expect(r.ventas.pedidos).toBe(Number(venta.n));
-      const [comision] = await sql<{ total: string }>(
-        `SELECT COALESCE(sum(valor), 0) AS total FROM comisiones WHERE estado <> 'anulada'`,
-      );
-      expect(r.comisiones.generadas).toBe(Number(comision.total));
-      expect(r.comisiones.generadas).toBe(685_150);
       for (const e of r.pedidosPorEstado) {
         expect(e.cantidad).toBe(await cuenta(`SELECT count(*) AS n FROM pedidos WHERE estado = $1`, [e.estado]));
       }
       expect(r.pedidosPorEstado.reduce((s, e) => s + e.cantidad, 0)).toBe(10);
     });
 
-    it('el caso del plan: ZA-2026-0002 → venta $2.000.000, comisión 3 % = $60.000, neto $1.940.000', async () => {
+    it('el resumen ya no trae comisiones ni liquidaciones', async () => {
+      expect(r).not.toHaveProperty('comisiones');
+      expect(r.atencion).not.toHaveProperty('comisionesPorLiquidar');
+      expect(r.atencion).not.toHaveProperty('liquidacionesPorPagar');
       const sanIsidro = r.ventasPorAliado.find((f) => f.clave === ids['san-isidro'])!;
-      expect(sanIsidro).toMatchObject({
+      expect(sanIsidro).toEqual({
+        clave: ids['san-isidro'],
         etiqueta: 'Avícola San Isidro',
         pedidos: 1,
         ventas: 2_000_000,
-        comisiones: 60_000,
-        netoAliados: 1_940_000,
       });
       const pedido = (await get('/pedidos/ZA-2026-0002').expect(200)).body;
-      expect(pedido).toMatchObject({
-        subtotal: 2_000_000,
-        comision: { porcentaje: 3, valor: 60_000, netoAliado: 1_940_000 },
-      });
+      expect(pedido).toMatchObject({ subtotal: 2_000_000 });
+      expect(pedido).not.toHaveProperty('comision');
       const avicultura = r.ventasPorCategoria.find((f) => f.clave === ids.avicultura)!;
-      expect(avicultura).toMatchObject({ etiqueta: 'Avicultura', pedidos: 1, ventas: 2_000_000, comisiones: 60_000 });
-    });
-
-    it('comisiones por estado: siempre los cinco, con cantidad, base y valor', () => {
-      expect(r.comisiones.porEstado.map((c) => c.estado)).toEqual([
-        'pendiente',
-        'confirmada',
-        'ajustada',
-        'pagada',
-        'anulada',
-      ]);
-      expect(r.comisiones.porEstado.find((c) => c.estado === 'confirmada')).toEqual({
-        estado: 'confirmada',
-        cantidad: 1,
-        base: 2_000_000,
-        valor: 60_000,
-      });
-      expect(r.comisiones.porEstado.find((c) => c.estado === 'ajustada')).toEqual({
-        estado: 'ajustada',
-        cantidad: 1,
-        base: 864_000,
-        valor: 25_920,
-      });
-      expect(r.comisiones.porEstado.find((c) => c.estado === 'pagada')).toEqual({
-        estado: 'pagada',
-        cantidad: 1,
-        base: 7_226_000,
-        valor: 216_780,
-      });
-      expect(r.comisiones.porEstado.find((c) => c.estado === 'anulada')).toMatchObject({ cantidad: 2, valor: 0 });
+      expect(avicultura).toEqual({ clave: ids.avicultura, etiqueta: 'Avicultura', pedidos: 1, ventas: 2_000_000 });
     });
 
     it('pedidos por estado en el orden del panel, con los ocho estados', () => {
@@ -297,17 +240,20 @@ describe.skipIf(!base)('Administración (e2e, base desechable)', () => {
         aliadosPorAprobar: 1,
         profesionalesPorVerificar: 0,
         establecimientosPorAprobar: 0,
+        membresiasPorAprobar: 0,
         reclamacionesAbiertas: 1,
-        comisionesPorLiquidar: { cantidad: 2, valor: 60_000 + 25_920 },
-        liquidacionesPorPagar: 1,
       });
+    });
+
+    it('membresías: la base desechable no trae ninguna (el detalle está en membresias.e2e-spec.ts)', () => {
+      expect(r.membresias).toEqual({ activas: 0, porVencer: 0, solicitudes: 0, ingresosMes: 0, mrr: 0 });
+      // Ya no hay comisiones en el panel general.
+      expect(r).not.toHaveProperty('comisiones');
     });
 
     it('ventas por periodo, aliado y categoría suman lo mismo que el total', () => {
       for (const filas of [r.ventasPorPeriodo, r.ventasPorAliado, r.ventasPorCategoria]) {
-        expect(sumar(filas, 'ventas')).toBe(r.ventas.total);
-        expect(sumar(filas, 'comisiones')).toBe(216_780 + 60_000 + 156_800 + 123_420);
-        for (const f of filas) expect(f.netoAliados).toBe(f.ventas - f.comisiones);
+        expect(sumar(filas)).toBe(r.ventas.total);
       }
       expect(r.ventasPorPeriodo.map((f) => [f.clave, f.etiqueta, f.pedidos])).toEqual([
         ['2026-09', 'sep 2026', 1],
@@ -502,7 +448,6 @@ describe.skipIf(!base)('Administración (e2e, base desechable)', () => {
         numProductosActivos: 5,
         numPedidos: 2,
         ventas: 2_000_000, // solo ZA-2026-0002 cuenta como venta (ZA-2026-0009 está devuelto)
-        comisionesGeneradas: 60_000 + 25_920,
         municipioNombre: 'Rionegro',
         departamentoNombre: 'Antioquia',
       });
@@ -860,53 +805,32 @@ describe.skipIf(!base)('Administración (e2e, base desechable)', () => {
     type Ventas = {
       desde?: string;
       hasta?: string;
-      totales: { pedidos: number; ventas: number; comisiones: number; netoAliados: number; ticketPromedio: number };
+      totales: { pedidos: number; ventas: number; ticketPromedio: number };
       porPeriodo: Fila[];
       porAliado: Fila[];
       porCategoria: Fila[];
     };
-    type Comisiones = {
-      desde?: string;
-      hasta?: string;
-      totalGenerado: number;
-      porPagar: number;
-      pagado: number;
-      porEstado: { estado: string; cantidad: number; base: number; valor: number }[];
-    };
     const ventas = async (consulta = ''): Promise<Ventas> =>
       (await get(`/admin/reportes/ventas${consulta}`).expect(200)).body;
-    const comisiones = async (consulta = ''): Promise<Comisiones> =>
-      (await get(`/admin/reportes/comisiones${consulta}`).expect(200)).body;
 
     it('ventas de todo el histórico: totales, ticket promedio y desglose por periodo, aliado y categoría', async () => {
       const r = await ventas();
       expect(r.desde).toBeUndefined();
       expect(r.hasta).toBeUndefined();
-      expect(r.totales).toEqual({
-        pedidos: 4,
-        ventas: 17_260_000,
-        comisiones: 557_000,
-        netoAliados: 16_703_000,
-        ticketPromedio: 4_315_000,
-      });
+      expect(r.totales).toEqual({ pedidos: 4, ventas: 17_260_000, ticketPromedio: 4_315_000 });
       for (const filas of [r.porPeriodo, r.porAliado, r.porCategoria]) {
-        expect(sumar(filas, 'ventas')).toBe(r.totales.ventas);
-        expect(sumar(filas, 'comisiones')).toBe(r.totales.comisiones);
+        expect(sumar(filas)).toBe(r.totales.ventas);
       }
-      expect(r.porPeriodo.map((f) => [f.clave, f.pedidos, f.ventas, f.comisiones, f.netoAliados])).toEqual([
-        ['2026-09', 1, 7_226_000, 216_780, 7_009_220],
-        ['2026-10', 3, 10_034_000, 340_220, 9_693_780],
+      expect(r.porPeriodo.map((f) => [f.clave, f.pedidos, f.ventas])).toEqual([
+        ['2026-09', 1, 7_226_000],
+        ['2026-10', 3, 10_034_000],
       ]);
       expect(r.porAliado.map((f) => f.etiqueta)).toEqual([
         'Maquiagro Santander',
         'Alimentos y Granja Cundi',
         'Avícola San Isidro',
       ]);
-      expect(r.porAliado[0]).toMatchObject({
-        pedidos: 2,
-        ventas: 3_920_000 + 4_114_000,
-        comisiones: 156_800 + 123_420,
-      });
+      expect(r.porAliado[0]).toMatchObject({ pedidos: 2, ventas: 3_920_000 + 4_114_000 });
       expect(r.porCategoria.map((f) => f.etiqueta)).toEqual([
         'Porcicultura',
         'Agricultura',
@@ -918,7 +842,7 @@ describe.skipIf(!base)('Administración (e2e, base desechable)', () => {
     it('ventas entre dos meses (inclusivos) y con un solo extremo', async () => {
       const octubre = await ventas('?desde=2026-10&hasta=2026-10');
       expect(octubre).toMatchObject({ desde: '2026-10', hasta: '2026-10' });
-      expect(octubre.totales).toMatchObject({ pedidos: 3, ventas: 10_034_000, comisiones: 340_220 });
+      expect(octubre.totales).toMatchObject({ pedidos: 3, ventas: 10_034_000 });
       expect(octubre.porPeriodo.map((f) => f.clave)).toEqual(['2026-10']);
       expect((await ventas('?desde=2026-09&hasta=2026-09')).totales).toMatchObject({ pedidos: 1, ventas: 7_226_000 });
       expect((await ventas('?desde=2026-10')).totales.pedidos).toBe(3);
@@ -929,15 +853,15 @@ describe.skipIf(!base)('Administración (e2e, base desechable)', () => {
     it('un periodo sin ventas da todo en cero (sin dividir entre cero)', async () => {
       for (const consulta of ['?desde=2027-01', '?hasta=2026-08', '?desde=2026-11&hasta=2026-11']) {
         const r = await ventas(consulta);
-        expect(r.totales).toEqual({ pedidos: 0, ventas: 0, comisiones: 0, netoAliados: 0, ticketPromedio: 0 });
+        expect(r.totales).toEqual({ pedidos: 0, ventas: 0, ticketPromedio: 0 });
         expect(r.porPeriodo).toEqual([]);
         expect(r.porAliado).toEqual([]);
         expect(r.porCategoria).toEqual([]);
       }
     });
 
-    it('ventas por categoría: un pedido con ítems de varias categorías reparte la comisión en proporción y la suma cuadra', async () => {
-      // Pedido de prueba de Maquiagro: urea (agricultura) $600.000 + motobomba (maquinaria) $400.000, comisión $33.333.
+    it('ventas por categoría: un pedido con ítems de varias categorías aporta a cada una su subtotal y la suma cuadra', async () => {
+      // Pedido de prueba de Maquiagro: urea (agricultura) $600.000 + motobomba (maquinaria) $400.000.
       const [urea] = await sql<{ id: string; unidad: string; categoria: string }>(
         `SELECT p.id, u.id AS unidad, p.categoria_id AS categoria FROM productos p JOIN producto_unidades u ON u.producto_id = p.id WHERE p.slug LIKE 'urea-46%'`,
       );
@@ -956,25 +880,16 @@ describe.skipIf(!base)('Administración (e2e, base desechable)', () => {
            VALUES ($1, 0, $2, $3, 'Urea 46 %', 'Bulto 50 kg', 6, 100000, 600000), ($1, 1, $4, $5, 'Motobomba', 'Unidad', 1, 400000, 400000)`,
           [pedido.id, urea.id, urea.unidad, motobomba.id, motobomba.unidad],
         );
-        await sql(
-          `INSERT INTO comisiones (pedido_id, aliado_id, categoria_id, base, porcentaje, valor, neto_aliado, estado)
-           VALUES ($1, $2, $3, 1000000, 3.33, 33333, 966667, 'pendiente')`,
-          [pedido.id, ids.maquiagro, urea.categoria],
-        );
         const nuevo = await ventas();
         expect(nuevo.totales.ventas).toBe(17_260_000 + 1_000_000);
-        expect(nuevo.totales.comisiones).toBe(557_000 + 33_333);
         const agricultura = nuevo.porCategoria.find((f) => f.clave === urea.categoria)!;
         const maquinaria = nuevo.porCategoria.find((f) => f.clave === motobomba.categoria)!;
-        // 33.333 × 600.000 / 1.000.000 = 19.999,8 → $20.000 para la urea; al último ítem le queda lo que falta ($13.333)
-        expect(agricultura).toMatchObject({ ventas: 4_114_000 + 600_000, comisiones: 123_420 + 20_000, pedidos: 2 });
-        expect(maquinaria).toMatchObject({ ventas: 3_920_000 + 400_000, comisiones: 156_800 + 13_333, pedidos: 2 });
+        expect(agricultura).toMatchObject({ ventas: 4_114_000 + 600_000, pedidos: 2 });
+        expect(maquinaria).toMatchObject({ ventas: 3_920_000 + 400_000, pedidos: 2 });
         for (const filas of [nuevo.porPeriodo, nuevo.porAliado, nuevo.porCategoria]) {
-          expect(sumar(filas, 'ventas')).toBe(nuevo.totales.ventas);
-          expect(sumar(filas, 'comisiones')).toBe(nuevo.totales.comisiones);
+          expect(sumar(filas)).toBe(nuevo.totales.ventas);
         }
       } finally {
-        await sql(`DELETE FROM comisiones WHERE pedido_id = $1`, [pedido.id]);
         await sql(`DELETE FROM pedido_items WHERE pedido_id = $1`, [pedido.id]);
         await sql(`DELETE FROM pedidos WHERE id = $1`, [pedido.id]);
       }
@@ -998,11 +913,9 @@ describe.skipIf(!base)('Administración (e2e, base desechable)', () => {
     });
 
     it('valida el formato y el orden de los meses: PERIODO_INVALIDO', async () => {
-      for (const ruta of ['ventas', 'comisiones']) {
-        for (const consulta of ['?desde=2026-13', '?hasta=octubre', '?desde=2026-1', '?desde=2026-11&hasta=2026-09']) {
-          const res = await get(`/admin/reportes/${ruta}${consulta}`).expect(400);
-          expect(res.body.codigo).toBe('PERIODO_INVALIDO');
-        }
+      for (const consulta of ['?desde=2026-13', '?hasta=octubre', '?desde=2026-1', '?desde=2026-11&hasta=2026-09']) {
+        const res = await get(`/admin/reportes/ventas${consulta}`).expect(400);
+        expect(res.body.codigo).toBe('PERIODO_INVALIDO');
       }
       expect((await get('/admin/reportes/ventas?desde=2026-13').expect(400)).body.mensaje).toBe(
         'El periodo debe tener el formato AAAA-MM.',
@@ -1012,397 +925,8 @@ describe.skipIf(!base)('Administración (e2e, base desechable)', () => {
       );
     });
 
-    it('comisiones: los cinco estados, lo generado (sin anuladas), lo por pagar y lo pagado', async () => {
-      const r = await comisiones();
-      expect(r.porEstado.map((e) => e.estado)).toEqual(['pendiente', 'confirmada', 'ajustada', 'pagada', 'anulada']);
-      expect(r.totalGenerado).toBe(685_150);
-      expect(r.porPagar).toBe(60_000 + 25_920);
-      expect(r.pagado).toBe(216_780);
-      expect(r.porEstado.find((e) => e.estado === 'anulada')).toMatchObject({ cantidad: 2, valor: 0 });
-      for (const e of r.porEstado) {
-        expect(e.cantidad).toBe(await cuenta(`SELECT count(*) AS n FROM comisiones WHERE estado = $1`, [e.estado]));
-      }
-    });
-
-    it('comisiones por mes de creación', async () => {
-      const septiembre = await comisiones('?desde=2026-09&hasta=2026-09');
-      expect(septiembre).toMatchObject({
-        desde: '2026-09',
-        hasta: '2026-09',
-        totalGenerado: 216_780,
-        porPagar: 0,
-        pagado: 216_780,
-      });
-      expect(septiembre.porEstado).toHaveLength(5);
-      const noviembre = await comisiones('?desde=2026-11');
-      expect(noviembre.totalGenerado).toBe(63_050 + 20_280 + 18_900); // ZA-2026-0004, 0005 y 0006
-      expect(noviembre.pagado).toBe(0);
-      const vacio = await comisiones('?desde=2027-01');
-      expect(vacio).toMatchObject({ totalGenerado: 0, porPagar: 0, pagado: 0 });
-      expect(vacio.porEstado).toHaveLength(5);
-    });
-  });
-
-  // ───────────────────────── reglas de comisión ─────────────────────────
-
-  describe('configuración de comisiones', () => {
-    const reglas = async (): Promise<Regla[]> => (await get('/admin/comisiones/config').expect(200)).body;
-    const guardar = (cuerpo: object) => http.put(`${API}/admin/comisiones/config`).set(conToken('admin')).send(cuerpo);
-    const calcular = (aliadoId: string, categoriaId: string, origen: 'carrito' | 'cotizacion' = 'carrito') =>
-      app.get(ComisionesService, { strict: false }).calcularParaVenta(2_000_000, { aliadoId, categoriaId, origen });
-    let reglaRioBravo: Regla;
-
-    it('lista todas las reglas, activas e inactivas, de la más general a la más específica', async () => {
-      const lista = await reglas();
-      expect(lista.map((r) => r.alcance)).toEqual(['global', 'operacion', 'categoria', 'aliado']);
-      expect(lista[0]).toEqual({
-        id: expect.any(String),
-        alcance: 'global',
-        porcentaje: 3,
-        activo: true,
-        actualizadoEn: expect.any(String),
-      });
-      expect(lista[1]).toMatchObject({ alcance: 'operacion', tipoOperacion: 'cotizacion', porcentaje: 3.5 });
-      expect(lista[2]).toMatchObject({ alcance: 'categoria', categoriaId: ids.maquinaria, porcentaje: 4 });
-      expect(lista[3]).toMatchObject({ alcance: 'aliado', porcentaje: 2.5 });
-      expect(lista[0].aliadoId).toBeUndefined();
-    });
-
-    it('crea una regla por aliado (sin `id`) y se aplica a las ventas nuevas de ese aliado', async () => {
-      // antes: Río Bravo cae en la regla global (3 %) → $2.000.000 × 3 % = $60.000
-      expect(await calcular(ids['rio-bravo'], ids.avicultura)).toMatchObject({
-        porcentaje: 3,
-        valor: 60_000,
-        netoAliado: 1_940_000,
-      });
-      const res = await guardar({
-        alcance: 'aliado',
-        aliadoId: ids['rio-bravo'],
-        porcentaje: 1.5,
-        activo: true,
-      }).expect(200);
-      reglaRioBravo = res.body;
-      expect(reglaRioBravo).toEqual({
-        id: expect.any(String),
-        alcance: 'aliado',
-        aliadoId: ids['rio-bravo'],
-        porcentaje: 1.5,
-        activo: true,
-        actualizadoEn: expect.any(String),
-      });
-      expect(await reglas()).toHaveLength(5);
-      expect(await calcular(ids['rio-bravo'], ids.avicultura)).toMatchObject({
-        porcentaje: 1.5,
-        valor: 30_000,
-        netoAliado: 1_970_000,
-      });
-      // los demás siguen igual
-      expect((await calcular(ids['san-isidro'], ids.avicultura)).porcentaje).toBe(3);
-      expect((await calcular(ids['san-isidro'], ids.maquinaria)).porcentaje).toBe(4);
-    });
-
-    it('una sola regla ACTIVA por alcance y objetivo: la segunda es REGLA_DUPLICADA', async () => {
-      const dup = await guardar({ alcance: 'aliado', aliadoId: ids['rio-bravo'], porcentaje: 5, activo: true }).expect(
-        409,
-      );
-      expect(dup.body.codigo).toBe('REGLA_DUPLICADA');
-      expect((await guardar({ alcance: 'global', porcentaje: 1, activo: true }).expect(409)).body.codigo).toBe(
-        'REGLA_DUPLICADA',
-      );
-      expect(
-        (await guardar({ alcance: 'operacion', tipoOperacion: 'cotizacion', porcentaje: 1, activo: true }).expect(409))
-          .body.codigo,
-      ).toBe('REGLA_DUPLICADA');
-      expect(
-        (await guardar({ alcance: 'categoria', categoriaId: ids.maquinaria, porcentaje: 1, activo: true }).expect(409))
-          .body.codigo,
-      ).toBe('REGLA_DUPLICADA');
-      expect(await reglas()).toHaveLength(5);
-    });
-
-    it('una regla inactiva sí puede existir, pero no se puede reactivar mientras la otra siga activa', async () => {
-      const inactiva = (
-        await guardar({ alcance: 'aliado', aliadoId: ids['rio-bravo'], porcentaje: 5, activo: false }).expect(200)
-      ).body as Regla;
-      expect(inactiva.activo).toBe(false);
-      expect((await guardar({ ...inactiva, activo: true }).expect(409)).body.codigo).toBe('REGLA_DUPLICADA');
-      // la inactiva no se usa al calcular
-      expect((await calcular(ids['rio-bravo'], ids.avicultura)).porcentaje).toBe(1.5);
-      // desactivar la primera libera el objetivo: ahora sí se puede activar la otra
-      await guardar({ ...reglaRioBravo, activo: false }).expect(200);
-      expect((await calcular(ids['rio-bravo'], ids.avicultura)).porcentaje).toBe(3); // sin regla activa del aliado → global
-      const activada = await guardar({ ...inactiva, activo: true }).expect(200);
-      expect(activada.body).toMatchObject({ id: inactiva.id, porcentaje: 5, activo: true });
-      expect((await calcular(ids['rio-bravo'], ids.avicultura)).porcentaje).toBe(5);
-      // se deja la configuración como estaba para las siguientes pruebas
-      await guardar({ ...activada.body, activo: false }).expect(200);
-      await guardar({ ...reglaRioBravo, activo: true }).expect(200);
-    });
-
-    it('el porcentaje va de 0 a 100 (extremos incluidos)', async () => {
-      for (const porcentaje of [-1, -0.01, 100.01, 150]) {
-        const res = await guardar({ ...reglaRioBravo, porcentaje }).expect(400);
-        expect(res.body).toEqual({
-          codigo: 'PORCENTAJE_INVALIDO',
-          mensaje: 'El porcentaje debe estar entre 0 y 100.',
-          detalles: { porcentaje: 'Entre 0 y 100' },
-        });
-      }
-      expect((await guardar({ ...reglaRioBravo, porcentaje: 100 }).expect(200)).body.porcentaje).toBe(100);
-      expect((await guardar({ ...reglaRioBravo, porcentaje: 0 }).expect(200)).body.porcentaje).toBe(0);
-      expect((await guardar({ ...reglaRioBravo, porcentaje: 2.456 }).expect(200)).body.porcentaje).toBe(2.46);
-      expect((await guardar({ ...reglaRioBravo, porcentaje: 1.5 }).expect(200)).body.porcentaje).toBe(1.5);
-      const forma = await guardar({ ...reglaRioBravo, porcentaje: 'mucho', activo: 'si' }).expect(400);
-      expect(forma.body.codigo).toBe('VALIDACION_FALLIDA');
-      expect(Object.keys(forma.body.detalles).sort()).toEqual(['activo', 'porcentaje']);
-    });
-
-    it('cada alcance exige su objetivo y este debe existir', async () => {
-      const casos: [object, string][] = [
-        [{ alcance: 'aliado', porcentaje: 2, activo: true }, 'aliadoId'],
-        [{ alcance: 'categoria', porcentaje: 2, activo: true }, 'categoriaId'],
-        [{ alcance: 'operacion', porcentaje: 2, activo: true }, 'tipoOperacion'],
-        [
-          { alcance: 'aliado', aliadoId: '00000000-0000-4000-8000-000000000000', porcentaje: 2, activo: true },
-          'aliadoId',
-        ],
-        [{ alcance: 'categoria', categoriaId: 'no-existe', porcentaje: 2, activo: true }, 'categoriaId'],
-      ];
-      for (const [cuerpo, campo] of casos) {
-        const res = await guardar(cuerpo).expect(400);
-        expect(res.body.codigo).toBe('OBJETIVO_REQUERIDO');
-        expect(res.body.detalles).toEqual({ [campo]: 'Obligatorio' });
-      }
-      const alcance = await guardar({ alcance: 'inventado', porcentaje: 2, activo: true }).expect(400);
-      expect(alcance.body.codigo).toBe('VALIDACION_FALLIDA');
-      expect(alcance.body.detalles).toHaveProperty('alcance');
-      const tipo = await guardar({
-        alcance: 'operacion',
-        tipoOperacion: 'trueque',
-        porcentaje: 2,
-        activo: true,
-      }).expect(400);
-      expect(tipo.body.detalles).toHaveProperty('tipoOperacion');
-    });
-
-    it('editar una regla que no existe es REGLA_NO_ENCONTRADA', async () => {
-      for (const id of ['00000000-0000-4000-8000-000000000000', 'no-existe']) {
-        const res = await guardar({ id, alcance: 'global', porcentaje: 3, activo: true }).expect(404);
-        expect(res.body).toEqual({ codigo: 'REGLA_NO_ENCONTRADA', mensaje: 'No encontramos esa regla.' });
-      }
-    });
-
-    it('al cambiar de alcance la regla queda limpia del objetivo anterior', async () => {
-      const res = await guardar({
-        id: reglaRioBravo.id,
-        alcance: 'operacion',
-        tipoOperacion: 'carrito',
-        porcentaje: 2.5,
-        activo: true,
-      }).expect(200);
-      expect(res.body).toEqual({
-        id: reglaRioBravo.id,
-        alcance: 'operacion',
-        tipoOperacion: 'carrito',
-        porcentaje: 2.5,
-        activo: true,
-        actualizadoEn: expect.any(String),
-      });
-      const [fila] = await sql<{ aliado_id: string | null; categoria_id: string | null }>(
-        `SELECT aliado_id, categoria_id FROM comision_config WHERE id = $1`,
-        [reglaRioBravo.id],
-      );
-      expect(fila).toEqual({ aliado_id: null, categoria_id: null });
-      expect((await calcular(ids['rio-bravo'], ids.avicultura, 'carrito')).porcentaje).toBe(2.5);
-      expect((await calcular(ids['rio-bravo'], ids.avicultura, 'cotizacion')).porcentaje).toBe(3.5);
-      // se quita de en medio para no alterar las pruebas siguientes
-      await guardar({ ...res.body, activo: false }).expect(200);
-    });
-
-    it('siempre debe quedar una regla global activa', async () => {
-      const global = (await reglas()).find((r) => r.alcance === 'global')!;
-      const desactivar = await guardar({ ...global, activo: false }).expect(409);
-      expect(desactivar.body).toMatchObject({ codigo: 'GLOBAL_REQUERIDA' });
-      const cambiarAlcance = await guardar({
-        id: global.id,
-        alcance: 'operacion',
-        tipoOperacion: 'carrito',
-        porcentaje: 3,
-        activo: true,
-      }).expect(409);
-      expect(cambiarAlcance.body.codigo).toBe('GLOBAL_REQUERIDA');
-      // editar su porcentaje sí se puede (y se aplica a las ventas nuevas sin regla más específica)
-      expect((await guardar({ ...global, porcentaje: 4 }).expect(200)).body.porcentaje).toBe(4);
-      expect((await calcular(ids['granja-cundi'], ids.avicultura)).porcentaje).toBe(4);
-      await guardar({ ...global, porcentaje: 3 }).expect(200);
-      expect((await reglas()).find((r) => r.alcance === 'global')).toMatchObject({ activo: true, porcentaje: 3 });
-    });
-
-    it('las comisiones ya calculadas no cambian al editar las reglas', async () => {
-      const antes = await sql(
-        `SELECT codigo, porcentaje, valor FROM comisiones c JOIN pedidos p ON p.id = c.pedido_id ORDER BY codigo`,
-      );
-      const global = (await reglas()).find((r) => r.alcance === 'global')!;
-      await guardar({ ...global, porcentaje: 10 }).expect(200);
-      expect(
-        await sql(
-          `SELECT codigo, porcentaje, valor FROM comisiones c JOIN pedidos p ON p.id = c.pedido_id ORDER BY codigo`,
-        ),
-      ).toEqual(antes);
-      await guardar({ ...global, porcentaje: 3 }).expect(200);
-    });
-  });
-
-  // ───────────────────────── comisiones y liquidaciones (alcance) ─────────────────────────
-
-  describe('comisiones y liquidaciones: filtro por tienda y por periodo', () => {
-    it('el administrador filtra las comisiones por `aliadoId` (y por el nombre anterior `aliado`)', async () => {
-      const todas = (await get('/comisiones?perPage=100').expect(200)).body;
-      expect(todas.meta.total).toBe(10);
-      const deOscar = (await get(`/comisiones?aliadoId=${ids.maquiagro}&perPage=100`).expect(200)).body;
-      expect(deOscar.meta.total).toBe(2); // ZA-2026-0003 y ZA-2026-0010
-      expect(deOscar.data.every((c: { aliadoId: string }) => c.aliadoId === ids.maquiagro)).toBe(true);
-      expect((await get(`/comisiones?aliado=${ids.maquiagro}`).expect(200)).body.meta.total).toBe(2);
-      expect((await get(`/comisiones?aliadoId=${ids.maquiagro}&estado=pagada`).expect(200)).body.meta.total).toBe(0);
-      expect((await get('/comisiones?periodo=2026-09&perPage=100').expect(200)).body.meta.total).toBe(1);
-      expect((await get('/comisiones?aliadoId=nada').expect(400)).body.detalles).toHaveProperty('aliadoId');
-    });
-
-    it('el vendedor ve siempre su tienda: un `aliadoId` ajeno se ignora', async () => {
-      const propias = (await get('/comisiones?perPage=100', 'ricardo').expect(200)).body;
-      expect(propias.meta.total).toBe(2);
-      const conAjeno = (await get(`/comisiones?aliadoId=${ids.maquiagro}&perPage=100`, 'ricardo').expect(200)).body;
-      expect(conAjeno.data.map((c: { id: string }) => c.id).sort()).toEqual(
-        propias.data.map((c: { id: string }) => c.id).sort(),
-      );
-      const liquidaciones = (await get(`/liquidaciones?aliadoId=${ids['granja-cundi']}`, 'ricardo').expect(200)).body;
-      expect(liquidaciones.map((l: { aliadoNombre: string }) => l.aliadoNombre)).toEqual(['Avícola San Isidro']);
-    });
-
-    it('`perPage` llega hasta 500 en /comisiones', async () => {
-      const res = await get('/comisiones?perPage=500').expect(200);
-      expect(res.body.meta).toMatchObject({ perPage: 500, total: 10, totalPages: 1 });
-      const mucho = await get('/comisiones?perPage=501').expect(400);
-      expect(mucho.body.detalles.perPage).toBe('Máximo 500 por página');
-      expect((await get('/comisiones?perPage=0').expect(400)).body.detalles).toHaveProperty('perPage');
-      expect((await get('/comisiones').expect(200)).body.meta.perPage).toBe(10);
-    });
-
-    it('/liquidaciones filtra por tienda, estado y periodo', async () => {
-      const lista = async (consulta: string): Promise<{ aliadoNombre: string; periodo: string; estado: string }[]> =>
-        (await get(`/liquidaciones${consulta}`).expect(200)).body;
-      expect(await lista('')).toHaveLength(2);
-      expect((await lista(`?aliadoId=${ids['granja-cundi']}`)).map((l) => [l.periodo, l.estado])).toEqual([
-        ['2026-09', 'pagada'],
-      ]);
-      expect((await lista('?estado=abierta')).map((l) => l.aliadoNombre)).toEqual(['Avícola San Isidro']);
-      expect((await lista('?periodo=2026-09')).map((l) => l.aliadoNombre)).toEqual(['Alimentos y Granja Cundi']);
-      expect(await lista(`?aliadoId=${ids['granja-cundi']}&estado=abierta`)).toEqual([]);
-      expect(await lista('?periodo=2027-01')).toEqual([]);
-      expect((await get('/liquidaciones?periodo=2026-13').expect(400)).body.detalles).toHaveProperty('periodo');
-      expect((await get(`/liquidaciones?aliado=${ids['granja-cundi']}`).expect(200)).body).toHaveLength(1);
-    });
-  });
-
-  // ───────────────────────── pagar una liquidación ─────────────────────────
-
-  describe('pagar una liquidación', () => {
-    it('la liquidación y sus comisiones pasan a «pagada», y todo el sistema lo refleja', async () => {
-      const [abierta] = (await get(`/liquidaciones?aliadoId=${ids['san-isidro']}&estado=abierta`).expect(200)).body as {
-        id: string;
-        totalComisiones: number;
-      }[];
-      expect(abierta).toMatchObject({
-        periodo: '2026-10',
-        numPedidos: 2,
-        totalVentas: 2_864_000,
-        totalComisiones: 85_920,
-        netoAliado: 2_778_080,
-        estado: 'abierta',
-      });
-      const incluidas = await sql<{ id: string; codigo: string }>(
-        `SELECT c.id, p.codigo FROM comisiones c JOIN pedidos p ON p.id = c.pedido_id WHERE c.liquidacion_id = $1 ORDER BY p.codigo`,
-        [abierta.id],
-      );
-      expect(incluidas.map((c) => c.codigo)).toEqual(['ZA-2026-0002', 'ZA-2026-0009']);
-      const antes = (await http.get(`${API}/mi-tienda/resumen`).set(conToken('ricardo')).expect(200)).body.comisiones;
-      expect(antes).toEqual({ pendiente: 0, porLiquidar: 85_920, pagada: 0 });
-
-      const res = await http.patch(`${API}/admin/liquidaciones/${abierta.id}/pagar`).set(conToken('admin')).expect(200);
-      expect(res.body).toMatchObject({
-        id: abierta.id,
-        aliadoId: ids['san-isidro'],
-        aliadoNombre: 'Avícola San Isidro',
-        periodo: '2026-10',
-        totalComisiones: 85_920,
-        estado: 'pagada',
-      });
-      expect(Date.parse(res.body.pagadaEn)).not.toBeNaN();
-      expect(Date.now() - Date.parse(res.body.pagadaEn)).toBeLessThan(60_000);
-
-      // sus comisiones, en la API y en el detalle del pedido
-      const comisionesPagadas = (await get(`/comisiones?aliadoId=${ids['san-isidro']}&estado=pagada`).expect(200)).body
-        .data as { pedidoCodigo: string }[];
-      expect(comisionesPagadas.map((c) => c.pedidoCodigo).sort()).toEqual(['ZA-2026-0002', 'ZA-2026-0009']);
-      expect((await get('/pedidos/ZA-2026-0002').expect(200)).body.comision).toMatchObject({
-        estado: 'pagada',
-        valor: 60_000,
-      });
-      expect(
-        await cuenta(
-          `SELECT count(*) AS n FROM comisiones WHERE aliado_id = $1 AND estado IN ('confirmada', 'ajustada', 'pendiente')`,
-          [ids['san-isidro']],
-        ),
-      ).toBe(0);
-      // el panel del vendedor y el del administrador
-      expect((await http.get(`${API}/mi-tienda/resumen`).set(conToken('ricardo')).expect(200)).body.comisiones).toEqual(
-        { pendiente: 0, porLiquidar: 0, pagada: 85_920 },
-      );
-      const resumen = (await get('/admin/resumen').expect(200)).body;
-      expect(resumen.atencion).toMatchObject({
-        comisionesPorLiquidar: { cantidad: 0, valor: 0 },
-        liquidacionesPorPagar: 0,
-      });
-      expect(resumen.comisiones.porEstado.find((c: { estado: string }) => c.estado === 'pagada')).toMatchObject({
-        cantidad: 3,
-        valor: 216_780 + 60_000 + 25_920,
-      });
-      const reporte = (await get('/admin/reportes/comisiones').expect(200)).body;
-      expect(reporte).toMatchObject({ porPagar: 0, pagado: 216_780 + 60_000 + 25_920, totalGenerado: 685_150 });
-      expect((await get(`/liquidaciones?aliadoId=${ids['san-isidro']}`).expect(200)).body[0]).toMatchObject({
-        estado: 'pagada',
-        pagadaEn: res.body.pagadaEn,
-      });
-    });
-
-    it('no se paga dos veces (YA_PAGADA), ni una que ya venía pagada, ni una que no existe', async () => {
-      const pagadas = (await get('/liquidaciones?estado=pagada').expect(200)).body as { id: string }[];
-      expect(pagadas).toHaveLength(2);
-      for (const { id } of pagadas) {
-        const res = await http.patch(`${API}/admin/liquidaciones/${id}/pagar`).set(conToken('admin')).expect(409);
-        expect(res.body).toEqual({ codigo: 'YA_PAGADA', mensaje: 'Esta liquidación ya está pagada.' });
-      }
-      for (const id of ['00000000-0000-4000-8000-000000000000', 'no-existe']) {
-        const res = await http.patch(`${API}/admin/liquidaciones/${id}/pagar`).set(conToken('admin')).expect(404);
-        expect(res.body).toEqual({ codigo: 'LIQUIDACION_NO_ENCONTRADA', mensaje: 'No encontramos esa liquidación.' });
-      }
-    });
-
-    it('dos pagos simultáneos de la misma liquidación: uno gana y el otro recibe YA_PAGADA', async () => {
-      const [aliado] = await sql<{ id: string }>(`SELECT id FROM aliados WHERE slug = 'maquiagro'`);
-      const [liquidacion] = await sql<{ id: string }>(
-        `INSERT INTO liquidaciones (aliado_id, periodo, num_pedidos, total_ventas, total_comisiones, neto_aliado)
-         VALUES ($1, '2026-11', 0, 0, 0, 0) RETURNING id`,
-        [aliado.id],
-      );
-      const estados = await Promise.all(
-        [1, 2, 3].map(
-          async () =>
-            (await http.patch(`${API}/admin/liquidaciones/${liquidacion.id}/pagar`).set(conToken('admin'))).status,
-        ),
-      );
-      expect(estados.filter((e) => e === 200)).toHaveLength(1);
-      expect(estados.filter((e) => e === 409)).toHaveLength(2);
+    it('el reporte de comisiones ya no existe', async () => {
+      await get('/admin/reportes/comisiones').expect(404);
     });
   });
 });

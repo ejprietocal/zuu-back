@@ -93,16 +93,11 @@ export class AnfitrionService {
   }
 
   async crearExperiencia(usuarioId: string, dto: CambiosExperienciaDto): Promise<ExperienciaDto> {
-    return this.gestion.crearExperiencia(await this.establecimientoId(usuarioId), dto, false);
+    return this.gestion.crearExperiencia(await this.establecimientoId(usuarioId), dto);
   }
 
   async guardarExperiencia(usuarioId: string, id: string, dto: CambiosExperienciaDto): Promise<ExperienciaDto> {
-    return this.gestion.guardarExperiencia(
-      id,
-      dto,
-      { establecimientoId: await this.establecimientoId(usuarioId) },
-      false,
-    );
+    return this.gestion.guardarExperiencia(id, dto, { establecimientoId: await this.establecimientoId(usuarioId) });
   }
 
   async activarExperiencia(usuarioId: string, id: string, activa: boolean): Promise<ExperienciaDto> {
