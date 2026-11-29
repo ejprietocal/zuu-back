@@ -130,6 +130,8 @@ export interface ProductoEntrada {
   descripcion: string;
   grupoComparacion: string;
   activo: boolean;
+  /** Sección del catálogo de la tienda: `null` = sin sección; `undefined` al actualizar = no cambia. */
+  seccionId?: string | null;
   unidades: UnidadEntrada[];
 }
 

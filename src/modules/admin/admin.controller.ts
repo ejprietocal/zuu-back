@@ -42,7 +42,7 @@ import { ReportesAdminService } from './reportes-admin.service.js';
 import { UsuariosAdminService } from './usuarios-admin.service.js';
 
 /**
- * Administración de Zu-Agroo: panel general, usuarios, tiendas, bitácora y reportes.
+ * Administración de Zu Agro: panel general, usuarios, tiendas, bitácora y reportes.
  * Solo el rol `admin` llega a la lógica; cualquier otro recibe `SIN_PERMISO`.
  */
 @ApiTags('Admin')

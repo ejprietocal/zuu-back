@@ -37,7 +37,7 @@ export class EstablecimientoResumenDto {
   conPromocion: boolean;
   /** Insignia «Destacado»: se deriva de la membresía vigente del dueño (plan con `destacado`); no se edita a mano. */
   destacado: boolean;
-  /** Información validada por Zu-Agroo. NO es una certificación oficial. */
+  /** Información validada por Zu Agro. NO es una certificación oficial. */
   verificado: boolean;
 }
 

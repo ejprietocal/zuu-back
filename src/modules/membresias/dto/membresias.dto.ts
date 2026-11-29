@@ -108,7 +108,7 @@ export class SolicitarMembresiaDto {
   @IsUUID('all', { message: 'Identificador no válido' })
   planId: string;
 
-  @ApiPropertyOptional({ maxLength: 300, description: 'Cuéntale al equipo de Zu-Agroo lo que necesites.' })
+  @ApiPropertyOptional({ maxLength: 300, description: 'Cuéntale al equipo de Zu Agro lo que necesites.' })
   @IsOptional()
   @IsString({ message: 'Debe ser texto' })
   @MaxLength(2000, { message: 'Máximo 300 caracteres' })

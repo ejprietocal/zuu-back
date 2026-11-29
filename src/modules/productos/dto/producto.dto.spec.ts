@@ -41,3 +41,21 @@ describe('RelacionadosDto', () => {
     expect(await errores(RelacionadosDto, { limite: 'x' })).toEqual(['limite']);
   });
 });
+
+describe('FiltroProductosDto · filtros de búsqueda', () => {
+  it('acepta rango de precio, marca, municipio del proveedor y orden por costo total', async () => {
+    const plano = { precioMin: '50000', precioMax: '200000', marca: 'NutriPostura', municipioProveedor: UUID_A, orden: 'costo_total' };
+    expect(await errores(FiltroProductosDto, plano)).toEqual([]);
+    const filtro = plainToInstance(FiltroProductosDto, plano);
+    expect(filtro.precioMin).toBe(50_000);
+    expect(filtro.precioMax).toBe(200_000);
+  });
+
+  it('rechaza precios negativos o no numéricos, marcas muy largas y municipios inválidos', async () => {
+    expect(await errores(FiltroProductosDto, { precioMin: '-1' })).toEqual(['precioMin']);
+    expect(await errores(FiltroProductosDto, { precioMax: 'mucho' })).toEqual(['precioMax']);
+    expect(await errores(FiltroProductosDto, { marca: 'x'.repeat(81) })).toEqual(['marca']);
+    expect(await errores(FiltroProductosDto, { municipioProveedor: 'rionegro' })).toEqual(['municipioProveedor']);
+    expect(await errores(FiltroProductosDto, { orden: 'barato' })).toEqual(['orden']);
+  });
+});

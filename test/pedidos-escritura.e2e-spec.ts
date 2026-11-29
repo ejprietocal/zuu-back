@@ -269,7 +269,7 @@ describe.skipIf(!hayServidor)('escritura (base desechable)', () => {
       const subtotal = 194_400 + concentrado.unidades[0].precio;
       expect(pedido.subtotal).toBe(subtotal);
       expect(pedido.total).toBe(subtotal + 8000);
-      // Zu-Agroo ya no cobra comisión por pedido: la respuesta no trae ningún dato de comisión.
+      // Zu Agro ya no cobra comisión por pedido: la respuesta no trae ningún dato de comisión.
       expect(pedido).not.toHaveProperty('comision');
 
       const eventos = (await http.get(`${API}/pedidos/${pedido.id}/eventos`).set(como('carlos')).expect(200)).body as {

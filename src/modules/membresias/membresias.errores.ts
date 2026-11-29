@@ -47,7 +47,7 @@ export const ErroresMembresias = {
     new ApiError(
       HttpStatus.FORBIDDEN,
       'SIN_PERMISO',
-      'Esta sección es solo para quienes ofrecen productos, servicios o experiencias en Zu-Agroo.',
+      'Esta sección es solo para quienes ofrecen productos, servicios o experiencias en Zu Agro.',
     ),
   validacion: (detalles: Record<string, string>) =>
     new ApiError(HttpStatus.BAD_REQUEST, 'VALIDACION_FALLIDA', 'Revisa los datos enviados.', detalles),

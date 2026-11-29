@@ -17,7 +17,7 @@ import { join } from 'node:path';
 import type { Pool } from 'pg';
 import { vi } from 'vitest';
 import { ejecutarMigraciones, esMigracionDeDatosDemo } from '../src/database/migrador.js';
-import { crearBaseVacia } from './helpers/bases-migraciones.js';
+import { crearBaseVacia, esMigracionPosteriorAlDespliegue } from './helpers/bases-migraciones.js';
 import { consultar } from './helpers/profesionales.js';
 
 const DESPLEGADA_HOY = (a: string): boolean => /^(0005|0006|0103|0104|0105|0106)_/.test(a); // 0001 a 0004 y 0100 a 0102
@@ -36,7 +36,8 @@ if (!A || !B || !C) {
 async function migrar(pool: Pool, orden: 'up' | 'down', excluir: (archivo: string) => boolean): Promise<void> {
   const silencio = vi.spyOn(console, 'log').mockImplementation(() => undefined);
   try {
-    await ejecutarMigraciones(pool, orden, { excluir });
+    // Las migraciones posteriores al despliegue (0007, 0009, 0107…) tienen sus propias pruebas.
+    await ejecutarMigraciones(pool, orden, { excluir: (a) => esMigracionPosteriorAlDespliegue(a) || excluir(a) });
   } finally {
     silencio.mockRestore();
   }

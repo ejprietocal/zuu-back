@@ -1,10 +1,11 @@
-# zuu-back · Zu-Agroo (backend)
+# zuu-back · Zu Agro (backend)
 
-API REST del marketplace agropecuario **Zu-Agroo** (Etapas 1 y 2A: marketplace y profesionales). NestJS 12 + PostgreSQL 16, autenticación JWT por roles,
+API REST del marketplace agropecuario **Zu Agro** (Etapas 1 y 2A: marketplace y profesionales). NestJS 12 + PostgreSQL 16, autenticación JWT por roles,
 Swagger en `/api/docs` y datos de demostración idénticos a los del mockup de Angular (repo hermano **zuu-front**), salvo los de
 profesionales: el mockup trae su propia semilla y no coincide con la base.
 
 Contrato REST de la Entrega 2A (directorio de profesionales, ficha propia, contactos y moderación): [`docs/contrato-profesionales.md`](docs/contrato-profesionales.md).
+Catálogo propio por tienda (secciones, carga masiva por CSV, exportación y vitrina por secciones): [`docs/contrato-catalogo.md`](docs/contrato-catalogo.md).
 
 > Todo es ficticio: usuarios, contraseñas y datos de demostración. Los secretos del `.env.example` son solo para desarrollo local.
 
@@ -20,8 +21,10 @@ npm run seed                  # opcional: restaura el juego pequeño de seeds (i
 npm run start:dev             # API en http://localhost:3000/api/v1
 ```
 
-Con `INCLUIR_DATOS_DEMO=false` las migraciones de datos de demostración (`0100`, `0101` y `0102`) se omiten y quedan solo las tablas: ahí sí hace falta
-`npm run seed` para tener datos (ver [Datos de demostración](#datos-de-demostración-migraciones-0100-y-0101)).
+Con `INCLUIR_DATOS_DEMO=false` las migraciones de datos de demostración (`0100`, `0101` y `0102`) se omiten y quedan las tablas con los datos de
+referencia (roles, departamentos, municipios y categorías, migración `0009`): ahí sí hace falta `npm run seed` para tener datos de prueba, o
+`npm run admin:crear` para el primer administrador de una instalación real (ver [Datos de demostración](#datos-de-demostración-migraciones-0100-y-0101)
+y [`docs/lanzamiento.md`](docs/lanzamiento.md)).
 
 - **Swagger:** <http://localhost:3000/api/docs> (JSON en `/api/docs-json`). Inicia sesión con `POST /auth/login`, copia el
   `accessToken` y pégalo en **Authorize**.
@@ -40,7 +43,8 @@ grande, p. ej., `ricardo…` tiene 26 pedidos y no 2.
 | vendedor | `patricia@la-esperanza.demo.zuagroo.test`, `hernan@la-cuchilla…`, `sandra@rio-bravo…`, `julian@granja-cundi…`, `oscar@maquiagro…` | Una tienda aprobada por correo |
 | vendedor | `nubia@campo-verde.demo.zuagroo.test` | Tienda **pendiente** de aprobación (no sale en el marketplace) |
 | comprador | `carlos@demo.zuagroo.test`, `luz@demo.zuagroo.test`, `jhon@demo.zuagroo.test` | Ven solo sus pedidos |
-| transportador | `wilmer@demo.zuagroo.test` | Etapa 2B (sin endpoints propios todavía) |
+| transportador | `wilmer@demo.zuagroo.test` | Con el juego grande: «Transportes Agudelo», perfil **visible** en `/transporte` (Premium, verificado) con 6 solicitudes de flete. Con el juego pequeño el perfil se crea vacío al abrir `/transportador/perfil` |
+| transportador | `fabio.londono@…`, `rodrigo.trujillo@…`, `amparo.quintana@…`, `henry.cuellar@…` (`@demo.zuagroo.test`) | Solo con el juego grande: Fletes Sabana (sin membresía vigente), Transportes Llanos, Carga Pacífico y Fletes Huila (sin membresía) |
 | profesional | `camila@demo.zuagroo.test` | Con el juego grande: ficha **publicada**, sin contactos. Con el juego pequeño no tiene ficha: se crea vacía al abrir `/profesionales/mi-perfil` |
 | profesional | `andres.felipe@…`, `esteban.salcedo@…`, `lucia.hurtado@…` (`@demo.zuagroo.test`) | Solo con el juego grande: las tres fichas quedan **en revisión** (completas, sin verificar) |
 | anfitrion | `carolina@experiencias.demo.zuagroo.test` | Solo con el juego grande: dueña de «Finca Cacaotera Santa Teresa» (publicada, 4 experiencias, solicitudes y cifras de 30 días) |
@@ -73,11 +77,14 @@ curl -X PATCH $B/pedidos/ZA-2026-0005/estado -H "Authorization: Bearer $TOKEN" -
 | `npm run migration:status` | Lista migraciones aplicadas y pendientes |
 | `npm run migration:run:prod` | Igual que `migration:run`, desde `dist/` (sin `tsx`) |
 | `npm run seed` | Siembra el juego pequeño de datos de demostración (idempotente). `seed:prod` lo corre desde `dist/`; con `--si-vacia` solo siembra si no hay usuarios |
+| `npm run admin:crear` | Crea el primer administrador (o asciende a un comprador, o le cambia nombre y contraseña a un admin): pregunta nombre, correo y contraseña (oculta, con confirmación) o los toma de `ADMIN_NOMBRE`, `ADMIN_EMAIL` y `ADMIN_PASSWORD` (`ADMIN_MUNICIPIO` opcional: código DANE o nombre; por defecto Bogotá D.C.). Mismas reglas y hash que el registro, idempotente, nunca imprime la contraseña. En la imagen Docker: `node dist/database/cli/crear-admin.js` (o `npm run admin:crear:prod`). Ver [`docs/lanzamiento.md`](docs/lanzamiento.md) |
 | `npm run db:reset` | Borra el esquema, migra y siembra de nuevo (**solo desarrollo**; rechaza `NODE_ENV=production`) |
 | `npm run db:sql-demo` | Regenera la `0100`: **no usar** mientras esté congelada (una prueba guarda su huella). Para cambiar datos de demostración, una migración nueva `NNNN_*_datos_demo` |
 | `npm run db:sql-experiencias` | Regenera la `0102_experiencias_datos_demo` (up y down) desde `src/database/seeds/data/experiencias.json`, el dataset canónico de Experiencias (copia idéntica en el mock de zuu-front). Es determinístico y una prueba exige que el SQL commiteado coincida con lo que genera |
 | `npm run db:sql-membresias` | Regenera la `0104_membresias_datos_demo` (up y down) desde `src/database/seeds/data/membresias.json`, el dataset canónico de Membresías (copia idéntica en el mock de zuu-front). Determinístico: una prueba exige que los archivos estén al día con el JSON. Las fechas son relativas a hoy y se resuelven al migrar |
+| `npm run db:sql-catalogo` | Regenera la `0108_catalogo_datos_demo` (up y down) desde `src/database/seeds/data/catalogo-demo.json` (copia idéntica en el mock de zuu-front): secciones de demostración del catálogo de 6 tiendas y la asignación de sus productos por prefijo del nombre. Determinístico (una prueba exige que los archivos estén al día con el JSON) |
 | `npm run db:sql-fotos` | Regenera la `0106_fotos_datos_demo` (up y down) desde `src/database/seeds/data/fotos-demo.json` (copia idéntica en el mock de zuu-front): pone ENLACES a fotos libres de Wikimedia Commons en productos, establecimientos, experiencias y profesionales de la demostración. Determinístico (una prueba exige que los archivos estén al día con el JSON) y sin descargar nada; créditos en `docs/creditos-fotos.md` |
+| `npm run db:sql-transporte` | Regenera la `0109_transporte_datos_demo` (up y down) desde `src/database/seeds/data/transporte.json` (copia idéntica en el mock de zuu-front): perfiles públicos, zonas y solicitudes de flete de los 5 transportadores de la `0100`. Determinístico (una prueba exige que los archivos estén al día con el JSON) |
 | `npm run typecheck` | Revisa los tipos de todo el proyecto, incluidos specs y e2e (`tsc --noEmit`); la CI la corre |
 | `npm run lint` | oxlint con reglas que usan tipos |
 | `npm test` | Pruebas unitarias (Vitest): lógica pura, guardas, filtro de errores, configuración, migraciones, datos semilla |
@@ -105,9 +112,11 @@ Las respuestas tienen exactamente la forma de los modelos de `src/app/core/model
 | `POST /auth/register` con `rol: 'anfitrion'`: crea el usuario y, en la misma transacción, su establecimiento de Experiencias en `pendiente` (`finca` = nombre del establecimiento; sin ella, «Establecimiento de {nombre}») | público (con límite de intentos) |
 | `GET /auth/me`, `PATCH /auth/me` (`nombre` ≥ 3 letras, `telefono`, `finca`, `municipioId` existente; devuelve el usuario) | autenticado |
 | `GET /categorias`, `/departamentos`, `/municipios?departamento=` | público |
-| `GET /productos` (`q`, `categoria`, `municipio`, `departamento`, `aliado`, `ids=id1,id2`, `destacados`, `soloDisponibles`, `soloCobertura`, `distanciaMaxKm`, `orden`, `page`, `perPage`) | público |
+| `GET /productos` (`q`, `categoria`, `municipio`, `departamento`, `municipioProveedor`, `aliado`, `marca`, `precioMin`, `precioMax`, `ids=id1,id2`, `destacados`, `soloDisponibles`, `soloCobertura`, `distanciaMaxKm`, `orden` = `relevancia`\|`costo_total`\|`precio_asc`\|`precio_desc`\|`calificacion`\|`cercania`, `page`, `perPage`). `q` exige cada palabra (sin tildes, plurales sencillos, sin «de», «para»…; regla en `common/utils/busqueda.ts`, la misma del mock del front); `costo_total` = precio desde + envío al `municipio` (los que no llegan, al final) | público |
+| `GET /productos/facetas` (mismos filtros, sin paginación ni orden): `total` y conteos por categoría, departamento y municipio del proveedor, tienda y marca, más el rango de precio; cada faceta ignora su propio filtro | público |
+| `GET /catalogo/sugerencias?q=&limite=5`: sugerencias del buscador (un producto por grupo de comparación con `proveedores` y `precioDesde`, hasta 3 categorías y 3 tiendas, y `totalProductos`); vacío con menos de 2 letras | público |
 | `GET /productos/:idOSlug?municipio=` (con `municipio` añade `distanciaKm`, `cubreMunicipio`, `costoEnvioEstimado`), `GET /productos/:idOSlug/comparar?municipio=&cantidad=&unidad=`, `GET /productos/:idOSlug/relacionados?limite=4` | público |
-| `GET /aliados`, `GET /aliados/:idOSlug`, `/aliados/:idOSlug/productos`, `/aliados/:idOSlug/calificaciones` | público (una tienda pendiente solo la ve su dueño o el admin) |
+| `GET /aliados`, `GET /aliados/:idOSlug`, `/aliados/:idOSlug/productos` (`seccion=<uuid\|otros>`, `q` dentro de la tienda), `/aliados/:idOSlug/catalogo?muestra=` (vitrina agrupada por las secciones de la tienda), `/aliados/:idOSlug/calificaciones` | público (una tienda pendiente solo la ve su dueño o el admin) |
 | `GET /profesionales` (`especialidad`, `municipio` UUID, `q`): fichas publicadas (activas, verificadas y completas, con usuario activo y rol vigente), máx. 300, `Cache-Control: no-store` y `Vary: Authorization`. Sin sesión `telefono` y `email` vienen `null`; con sesión válida (cuenta activa), llenos. Cada ficha trae `foto` (enlace a la foto de perfil, `null` si no tiene). Solo tiene el límite global de peticiones | público (la sesión es opcional y cambia la respuesta) |
 | `GET /profesionales/mi-perfil`, `PUT /profesionales/mi-perfil` (reemplazo total: datos, servicios por id —los que no llegan se dan de baja, nunca se borran— y disponibilidad; devuelve la ficha guardada). La `foto` de perfil es un enlace http/https de hasta 500 caracteres: si la clave no viaja no cambia, `null` o vacía la quita. Si el usuario tiene el rol y aún no tiene ficha, `GET` y `PUT` la crean vacía | profesional (solo la propia; el rol se comprueba en la base) |
 | `POST /profesionales/:id/contactos` `{canal}` → 204 (`telefono`, `correo` o `whatsapp`; el mismo canal del mismo usuario en una hora no se repite; 30 por minuto por IP, `THROTTLE_CONTACTOS_LIMIT`; `CONTACTO_PROPIO`, `NO_RECIBE_CONSULTAS`) | cualquier usuario con sesión |
@@ -127,6 +136,7 @@ Las respuestas tienen exactamente la forma de los modelos de `src/app/core/model
 | `GET /mi-tienda/productos` (`q`, `categoria` UUID o slug, `activo`, `disponibilidad=disponible\|bajo\|agotado`, `page`, `perPage`), `GET /mi-tienda/productos/:idOSlug`, `POST /mi-tienda/productos` (producto + unidades + precios por volumen + inventario, en transacción), `PUT /mi-tienda/productos/:idOSlug` (reemplaza datos y unidades), `PATCH /mi-tienda/productos/:idOSlug` `{activo}`, `DELETE /mi-tienda/productos/:idOSlug` (204; `PRODUCTO_CON_PEDIDOS` si hay pedidos en curso o historial) | vendedor (solo su tienda) |
 | `GET /mi-tienda/inventario`, `PATCH /mi-tienda/inventario/:unidadId` `{cantidad, umbralBajo?}` (`actualizadoEn` solo cambia si cambia la cantidad) | vendedor (solo su tienda) |
 | `GET /mi-tienda/perfil`, `PUT /mi-tienda/perfil` (logo —ruta, URL o `data:` URL ≤ 80 000 caracteres—, descripción, contacto, horario, métodos de pago, categorías, cobertura) | vendedor (solo su tienda) |
+| `GET`/`POST /mi-tienda/catalogo/secciones`, `PATCH`/`DELETE /mi-tienda/catalogo/secciones/:id`, `PUT /mi-tienda/catalogo/secciones/orden`, `PUT /mi-tienda/catalogo/asignacion`, `POST /mi-tienda/catalogo/importar` (hasta 200 filas, respeta el límite del plan: `excedente=rechazar\|ocultar`), `GET /mi-tienda/catalogo/exportar` (`SECCION_NO_ENCONTRADA`, `SECCION_DUPLICADA`, `LIMITE_SECCIONES`, `LIMITE_MEMBRESIA`; ver [`docs/contrato-catalogo.md`](docs/contrato-catalogo.md)) | vendedor (solo su tienda) |
 | `GET /admin/resumen` (incluye `atencion.profesionalesPorVerificar` y `atencion.establecimientosPorAprobar`), `GET /admin/reportes/ventas?desde=&hasta=` (meses `YYYY-MM`) | admin |
 | `GET /admin/usuarios` (`q`, `rol`, `activo`, `page`, `perPage` hasta **500**), `PATCH /admin/usuarios/:id` `{activo?, rol?}` (un admin no puede desactivarse ni cambiarse el rol: `NO_A_SI_MISMO`; al asignar `profesional` se crea la ficha vacía y al quitarlo se conserva sin verificación) | admin |
 | `GET /admin/profesionales` (`estado`, `verificado`, `activo`, `q`, `page`, `perPage` hasta **500**), `PATCH /admin/profesionales/:id` `{verificado?, activo?}` (`FICHA_INCOMPLETA` si falta algo) | admin |
@@ -136,6 +146,9 @@ Las respuestas tienen exactamente la forma de los modelos de `src/app/core/model
 | `PATCH /admin/usuarios/:id` con `rol: 'anfitrion'`: crea el establecimiento vacío en `pendiente` si el usuario no tiene (no exige tienda, a diferencia de `vendedor`); quien pierde el rol conserva el establecimiento pero ya no entra al panel | admin |
 | `GET /admin/aliados` (`estado`, `q`), `PATCH /admin/aliados/:id/aprobar`, `/suspender` `{motivo}`, `/reactivar` | admin |
 | `GET /admin/operaciones` (bitácora global de `pedido_eventos`: `estado`, `aliadoId`, `actorRol`, `desde`, `hasta` días `YYYY-MM-DD`, `q`, `page`, `perPage` hasta **10 000**, para exportar a CSV) | admin |
+| `GET /transporte/transportadores` (`departamentoId`, `municipioId`, `vehiculo`, `capacidadMinKg`, `page`, `perPage` hasta 50), `GET /transporte/transportadores/:slug` y `POST /transporte/transportadores/:slug/solicitudes` → 201 (solicitud de flete; 5 por minuto por IP, `THROTTLE_SOLICITUDES_LIMIT`). Solo los visibles: cuenta activa con el rol, `activo`, perfil completo y membresía que los expone | público, **sin cuenta** |
+| `GET`/`PUT /transportador/perfil` (lo crea vacío si no existe), `GET /transportador/solicitudes` (`estado`), `PATCH /transportador/solicitudes/:id` `{estado?, notaInterna?}` | transportador (solo lo suyo; el rol se comprueba en la base) |
+| `GET /admin/transporte/transportadores` (`q`, `estado`, `verificado`, `activo`), `PATCH /admin/transporte/transportadores/:id` `{verificado?, activo?}` (`PERFIL_INCOMPLETO` al verificar uno incompleto), `GET /admin/transporte/solicitudes` (`estado`, `transportadorId`; solo lectura) | admin |
 | `GET /health` | público |
 
 `:id` de pedidos acepta UUID o código (`ZA-2026-0002`); `:idOSlug` de productos y tiendas acepta UUID o slug.
@@ -156,7 +169,7 @@ Las respuestas tienen exactamente la forma de los modelos de `src/app/core/model
   + `max(consecutivo)+1` del año, sin tabla de secuencias ni migración; un pedido que falla no consume número. `UNIQUE (codigo)` queda como red.
 - **Cotización**: `POST /cotizaciones` crea el pedido (`origen: cotizacion`, `metodoPago: acuerdo`) y la
   cotización en la misma transacción.
-- **Sin comisiones:** Zu-Agroo ya no cobra comisión por pedido (el único ingreso será la membresía mensual, ver `docs/contrato-membresias.md`). La migración `0103` borró las tablas, los permisos y los endpoints de comisiones y liquidaciones.
+- **Sin comisiones:** Zu Agro ya no cobra comisión por pedido (el único ingreso será la membresía mensual, ver `docs/contrato-membresias.md`). La migración `0103` borró las tablas, los permisos y los endpoints de comisiones y liquidaciones.
 - **Panel del vendedor** (`modules/mi-tienda`): todo sale del `aliadoId` del token (nunca de la URL). «Venta» = subtotal de productos
   (sin transporte) de los pedidos **entregados**, contado por día de entrega (último evento «entregado») en hora de Colombia; el resumen
   solo usa datos reales. Productos, unidades, tramos de precio (cantidad creciente, precio decreciente) e inventario inicial se guardan
@@ -186,12 +199,20 @@ compartido con el front: [`docs/contrato-experiencias.md`](docs/contrato-experie
   Las promociones vencidas llegan `null`.
 - **Plan y destacado ya no se editan a mano** (la `0105_experiencias_sin_plan` quitó `plan`, `destacado` y `destacada`): salen de la membresía vigente del
   dueño (ver [Efectos de las membresías](#efectos-de-las-membresías)). El orden por relevancia es la prioridad del plan, luego validado y reciente.
-  «Validado» significa información validada por Zu-Agroo; **no** es una certificación oficial.
+  «Validado» significa información validada por Zu Agro; **no** es una certificación oficial.
 - **No hay** subida de fotos (las imágenes son URL), reservas ni pagos, envío de correos ni estadísticas avanzadas: ver [Pendientes](#pendientes-y-deuda-técnica).
 
-### Membresías (el único ingreso de Zu-Agroo)
+### Transporte y logística
 
-Zu-Agroo **no cobra comisión por pedido**: lo único que se cobra es una **membresía mensual** a quienes ofrecen algo en la plataforma
+Módulo `src/modules/transporte` (directorio público, solicitudes de flete sin cuenta, panel del transportador y su administración en `/admin/transporte/*`).
+Contrato compartido con el front: [`docs/contrato-transporte.md`](docs/contrato-transporte.md). La migración `0008_transporte_publico` amplía `transportadores` (slug,
+tipo de vehículo, descripción, teléfono, WhatsApp, foto y verificación) y crea `transportador_zonas` (departamento completo o municipio) y `flete_solicitudes`; la
+`0109_transporte_datos_demo` (generada) completa los 5 transportadores de la demostración. La visibilidad se deriva (cuenta activa con el rol, `activo`, perfil completo
+y `membresia_expone`); verificar exige el perfil completo. Registro con `rol: 'transportador'` incluido. No hay documentos del vehículo, calificaciones ni pagos.
+
+### Membresías (el único ingreso de Zu Agro)
+
+Zu Agro **no cobra comisión por pedido**: lo único que se cobra es una **membresía mensual** a quienes ofrecen algo en la plataforma
 (vendedores con su tienda, anfitriones con su establecimiento, profesionales con su ficha y transportadores). El admin parametriza los
 niveles; el pago lo registra **a mano** (no hay pasarela). Contrato completo y decisiones: [`docs/contrato-membresias.md`](docs/contrato-membresias.md).
 
@@ -228,13 +249,13 @@ niveles; el pago lo registra **a mano** (no hay pasarela). Contrato completo y d
 
 ### Efectos de las membresías
 
-Zu-Agroo cobra una **membresía mensual** (sin comisión por pedido). El módulo `membresias` administra planes, solicitudes y pagos; los **efectos** sobre los
+Zu Agro cobra una **membresía mensual** (sin comisión por pedido). El módulo `membresias` administra planes, solicitudes y pagos; los **efectos** sobre los
 demás módulos son estos (contrato: [`docs/contrato-membresias.md`](docs/contrato-membresias.md), R7). Todos dependen del interruptor
 `membresia_config.exigir_membresia` (por defecto `true`): con `false` no se filtra, ordena ni limita nada.
 
 La regla vive en SQL, en la migración `0005_membresias`: la vista `v_membresia_vigente` (membresía `activa` no vencida, día de `America/Bogota`) y las funciones
 `membresia_expone(usuario_id)`, `membresia_prioridad(usuario_id)` y `membresia_destacada(usuario_id)`. **Sin dueño** (`usuario_id` NULL: lo administra
-Zu-Agroo) es exento: se expone, sin prioridad ni insignia. Los límites los calcula `src/common/membresias/limites.ts`.
+Zu Agro) es exento: se expone, sin prioridad ni insignia. Los límites los calcula `src/common/membresias/limites.ts`.
 
 | Efecto | Dónde |
 | --- | --- |
@@ -305,7 +326,8 @@ Cada módulo sigue `controller → service → repository (+ domain/ con lógica
   las borra, junto con los permisos `comisiones.*`. Corre después de la `0100`, que todavía inserta en ellas. Su `.down` recrea las tres tablas VACÍAS para que la
   reversión encadenada siga funcionando (la `0100.down` hace `TRUNCATE` de ellas). Con `INCLUIR_DATOS_DEMO=false` las tablas están vacías y simplemente se eliminan.
 - `profesionales` y `servicios` (con `profesional_municipios` y `profesional_contactos`, migración `0003`) están implementadas.
-  `transportadores`, `viajes`, `lotes_avicolas` y `registros_diarios_postura` siguen solo como diseño.
+  `transportadores` está implementada desde la `0008_transporte_publico` (con `transportador_zonas` y `flete_solicitudes`); `viajes`, `lotes_avicolas` y
+  `registros_diarios_postura` siguen solo como diseño.
 - Función `distancia_km()` (haversine) y extensión `unaccent` (búsquedas sin tildes).
 - `0002_aliados_auditoria` agrega a `aliados` `aprobado_en`, `suspendido_en` y `motivo_suspension` (columnas NULL): la administración deja
   constancia de cuándo aprobó una tienda y, si la suspende, desde cuándo y por qué. Aplícala con `npm run migration:run`.
@@ -325,9 +347,22 @@ Cada módulo sigue `controller → service → repository (+ domain/ con lógica
 - `0006_profesionales_foto` agrega `profesionales.foto` (texto, NULL, enlace http/https de hasta 500 caracteres con `CHECK profesionales_foto_check`): la
   foto de perfil del profesional, por enlace (sin subida de archivos). Es **aditiva** y corre antes que la `0100`; las fichas existentes quedan sin
   foto. No cuenta para la completitud de la ficha. Reversión: quita la columna y su `CHECK`.
+- `0007_catalogo_secciones` crea `catalogo_secciones` (secciones propias de cada tienda: nombre de 2 a 40 único por tienda sin mayúsculas, `orden`)
+  y `productos.seccion_id` (NULL = «Otros productos») con FK compuesta `(seccion_id, aliado_id)` → la sección es de la misma tienda y, al borrarla,
+  el producto queda sin sección (`ON DELETE SET NULL (seccion_id)`). Es **aditiva** y corre antes que la `0100` (la `0100.down` también la vacía). La
+  `0108_catalogo_datos_demo` (generada, `npm run db:sql-catalogo`; se omite con `INCLUIR_DATOS_DEMO=false`) crea 30 secciones en 6 tiendas de la
+  demostración y asigna sus productos; su `.down` borra solo esas secciones por id. Contrato: [`docs/contrato-catalogo.md`](docs/contrato-catalogo.md).
+- `0009_datos_referencia` (**no** es de demostración: corre siempre) inserta los 23 departamentos, 153 municipios y 7 categorías, copia literal
+  de los `INSERT` de la `0100` (mismos id, textos y fechas; una prueba lo exige) con `ON CONFLICT DO NOTHING`. Sin ella, una base con
+  `INCLUIR_DATOS_DEMO=false` no tenía municipios (nadie podía registrarse) ni categorías. En una base nueva con demostración corre antes que
+  la `0100`, que omite esas filas sin fallar; en la desplegada no cambia nada. Su `.down` borra por id y se detiene si alguna fila está en
+  uso. Las pruebas con el juego pequeño (`crearBaseDesechable`) y el generador histórico de la `0100` la omiten (`esMigracionDeDatosDeReferencia`).
+- `0107_marca_zu_agro` cambia «Zu-Agroo» por «Zu Agro» en los textos guardados (descripción de roles y permisos, planes y membresías,
+  motivos de suspensión, textos de establecimientos y experiencias) y en los comentarios del esquema; solo toca filas que tengan la marca
+  vieja (sin efecto en tablas vacías) y nunca correos ni `pedido_eventos`. Su `.down` lo revierte.
 - `0101_profesionales_datos_demo` repite ese mismo relleno **después** de la `0100`, para las bases nuevas con datos de demostración
   (en ellas la `0003` corre antes que la `0100`). Es una migración de datos de demostración: `INCLUIR_DATOS_DEMO=false` la omite.
-- `0004_experiencias` (Zu-Agroo Experiencias) es **aditiva**: agrega el rol `anfitrion` (amplía el `CHECK` de `roles.codigo`, inserta el rol y sus
+- `0004_experiencias` (Zu Agro Experiencias) es **aditiva**: agrega el rol `anfitrion` (amplía el `CHECK` de `roles.codigo`, inserta el rol y sus
   permisos `experiencias.gestionar` y `experiencias.moderar`) y cuatro tablas nuevas, sin tocar columnas de tablas existentes, así que corre antes
   que la `0100` congelada. `establecimientos` (dueño `usuario_id` único —NULL si lo creó el admin—, `slug` estable, estado
   `pendiente|publicado|suspendido`, `plan`, `destacado`, `verificado`, tienda `aliado_id` opcional), `experiencias` (precio de referencia, horario,
@@ -434,6 +469,8 @@ crea el admin al asignar el rol o las pruebas e2e).
   Los archivos de profesionales y de experiencias fijan `THROTTLE_CONTACTOS_LIMIT`, `THROTTLE_SOLICITUDES_LIMIT` y `THROTTLE_EVENTOS_LIMIT` en 10000 (en `vitest.config.e2e.ts`); las pruebas del `429` los bajan solo dentro de su archivo, y van al final porque el contador no se reinicia dentro del minuto.
 - `test/app.e2e-spec.ts` (42 pruebas): catálogo, auth, alcance por rol, transiciones inválidas, Swagger, inmutabilidad de eventos. Solo lee o
   provoca rechazos antes de escribir.
+- `test/busqueda.e2e-spec.ts` (19 pruebas, solo lee): sugerencias del buscador, facetas y los filtros de búsqueda (texto por palabras,
+  rango de precio, marca, municipio del proveedor, orden por costo total y validación).
 - `test/pedidos-escritura.e2e-spec.ts` (34 pruebas, entra en `npm run test:e2e`): **escritura** (crear pedido → aceptar → confirmar → entregar,
   `SIN_STOCK`, `SIN_COBERTURA`, códigos consecutivos con pedidos simultáneos, cotizaciones, favoritos, listas, `PATCH /auth/me`, productos).
   Corre en una **base desechable** (`<DB_NAME>_e2e_escritura`): la crea en el mismo servidor, migra y siembra, y la borra al terminar; nunca
@@ -459,6 +496,10 @@ crea el admin al asignar el rol o las pruebas e2e).
   resumen de 30 días, registro con `rol: 'anfitrion'`), **admin** (lista y filtros, crear y editar, `PATCH` de estado, validación, destacado, plan, tienda y
   dueño con todo-o-nada, experiencias, bandeja global, cambio de rol y `establecimientosPorAprobar`) y **migraciones** (0004 y 0102 sobre una base ya
   desplegada, nueva con demostración y nueva sin ella; idempotencia de la 0102, reversión por id y CHECK de la base).
+- `test/transporte.e2e-spec.ts` (25 pruebas) y `test/migraciones-transporte.e2e-spec.ts` (9): Transporte. Directorio y filtros, perfil público y `404`, membresía
+  exigida (visibilidad, prioridad e insignia), solicitudes sin cuenta con autorización de datos, panel (perfil creado una sola vez aun con peticiones simultáneas, validación
+  por campo y por zona, rol y cuenta leídos de la base), bandeja, administración (verificar exige perfil completo, desactivar), registro con `rol: 'transportador'` y el `429`;
+  y las migraciones `0008`/`0109` sobre una base desplegada, nueva con demostración (con la reversión de la `0100`) y nueva sin ella (CHECK, trigger de slug y reversión).
 - `test/migraciones-comisiones.e2e-spec.ts` (7 pruebas): migración `0103` (retiro de comisiones y liquidaciones) sobre una base ya desplegada con demostración (790 comisiones y 157 liquidaciones que se borran sin tocar pedidos ni pagos; reversión que recrea las tablas vacías; cadena hasta la `0100`) y sobre una nueva sin demostración, y `npm run seed` sin las tablas de comisiones.
 - `test/membresias.e2e-spec.ts` (53 pruebas): planes públicos y del admin (código generado, precio fuera de rango, validación en dos capas, orden), configuración,
   «Mi membresía» (solicitar, retirar, carrera de dos solicitudes simultáneas, rol y cuenta leídos de la base), aprobación con pago y vigencia, cambio de nivel,
@@ -538,8 +579,9 @@ solo corre en `push` y *pull request* hacia `main`: para verla, abre un PR (pued
 
 ## Pendientes y deuda técnica
 
-- **Primer administrador sin datos de demostración:** con `INCLUIR_DATOS_DEMO=false` la base queda sin usuarios y el registro público solo crea
-  compradores y vendedores; falta una herramienta (CLI o seed) para crear el primer admin.
+- **Puesta en marcha real:** resuelto lo técnico (base sin demostración con geografía y categorías por la `0009`, primer admin con
+  `npm run admin:crear`); los pasos y los pendientes no técnicos (términos, política de datos de la Ley 1581, contacto, planes) están en
+  [`docs/lanzamiento.md`](docs/lanzamiento.md). Los municipios son los 153 de siempre, no los más de 1.100 de Colombia.
 - **Profesionales**: no hay forma de calificarlos (`calificacion` y `num_calificaciones` valen 0); no hay ficha pública por profesional ni se
   listan en el `sitemap.xml`; no se guarda la autorización del profesional para publicar sus datos (Ley 1581 de 2012) ni hay política de tratamiento
   de datos ni canal de soporte; un usuario registrado puede obtener todos los teléfonos y correos con una sola petición (riesgo aceptado, mitigado

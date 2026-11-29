@@ -9,9 +9,8 @@ import { AliadosRepository } from '../aliados/aliados.repository.js';
 import type { RegistroDto } from '../auth/dto/auth.dto.js';
 import { ExperienciasRepository } from '../experiencias/experiencias.repository.js';
 import type { UsuarioDto } from './dto/usuario.dto.js';
+import { hashClave, MIN_CLAVE, normalizarEmail } from './reglas-cuenta.js';
 import { UsuariosRepository } from './usuarios.repository.js';
-
-const MIN_CLAVE = 8;
 
 @Injectable()
 export class UsuariosService implements OnModuleInit {
@@ -53,8 +52,8 @@ export class UsuariosService implements OnModuleInit {
    */
   async registrar(dto: RegistroDto): Promise<UsuarioDto> {
     if (dto.password.length < MIN_CLAVE) throw Errores.claveDebil();
-    const passwordHash = await bcrypt.hash(dto.password, this.rondas);
-    const email = dto.email.trim().toLowerCase();
+    const passwordHash = await hashClave(dto.password, this.rondas);
+    const email = normalizarEmail(dto.email);
     const nombre = dto.nombre.trim();
     const telefono = dto.telefono.trim();
     const finca = dto.finca?.trim() || undefined;

@@ -84,6 +84,31 @@ export class AliadosRepository {
     return fila?.ok ?? false;
   }
 
+  /**
+   * Conteos de la vitrina por sección del catálogo propio: las secciones con productos visibles (en el orden de la tienda)
+   * y cuántos productos visibles no tienen sección.
+   */
+  async conteosVitrina(
+    aliadoId: string,
+  ): Promise<{ secciones: { id: string; nombre: string; orden: number; total: number }[]; otros: number }> {
+    const [secciones, otros] = await Promise.all([
+      this.db.filas<{ id: string; nombre: string; orden: number; total: number }>(
+        `SELECT s.id, s.nombre, s.orden, count(p.id)::int AS total
+           FROM catalogo_secciones s
+           JOIN productos p ON p.seccion_id = s.id AND p.activo
+          WHERE s.aliado_id = $1::uuid
+          GROUP BY s.id
+          ORDER BY s.orden, lower(s.nombre), s.id`,
+        [aliadoId],
+      ),
+      this.db.fila<{ n: number }>(
+        'SELECT count(*)::int AS n FROM productos WHERE aliado_id = $1::uuid AND activo AND seccion_id IS NULL',
+        [aliadoId],
+      ),
+    ]);
+    return { secciones, otros: otros?.n ?? 0 };
+  }
+
   calificaciones(aliadoId: string): Promise<CalificacionDto[]> {
     return this.db
       .filas<CalificacionDto & { productoId: string | null }>(

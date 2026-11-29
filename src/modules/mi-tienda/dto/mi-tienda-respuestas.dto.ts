@@ -112,6 +112,8 @@ export class ProductoTiendaDto {
   numCalificaciones: number;
   creadoEn: string;
   actualizadoEn: string;
+  /** Sección del catálogo de la tienda (`null` = sin sección, «Otros productos»). */
+  seccionId: string | null;
 }
 
 export class InventarioFilaDto {

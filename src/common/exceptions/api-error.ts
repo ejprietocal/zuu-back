@@ -37,7 +37,7 @@ export const Errores = {
     new ApiError(
       HttpStatus.FORBIDDEN,
       'USUARIO_INACTIVO',
-      'Tu usuario está desactivado. Escribe a soporte de Zu-Agroo.',
+      'Tu usuario está desactivado. Escribe a soporte de Zu Agro.',
     ),
   emailEnUso: () =>
     new ApiError(HttpStatus.CONFLICT, 'EMAIL_EN_USO', 'Ya existe una cuenta con ese correo.', {

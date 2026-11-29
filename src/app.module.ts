@@ -21,6 +21,7 @@ import { PedidosModule } from './modules/pedidos/pedidos.module.js';
 import { ProfesionalesModule } from './modules/profesionales/profesionales.module.js';
 import { ProductosModule } from './modules/productos/productos.module.js';
 import { SaludModule } from './modules/salud/salud.module.js';
+import { TransporteModule } from './modules/transporte/transporte.module.js';
 import { UsuariosModule } from './modules/usuarios/usuarios.module.js';
 
 @Module({
@@ -45,6 +46,7 @@ import { UsuariosModule } from './modules/usuarios/usuarios.module.js';
     ProfesionalesModule,
     ExperienciasModule,
     MembresiasModule,
+    TransporteModule,
     AdminModule,
     SaludModule,
   ],

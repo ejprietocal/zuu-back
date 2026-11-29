@@ -1,7 +1,11 @@
 import { vi } from 'vitest';
 import type { Pool } from 'pg';
 import { cargarEntornoDeArchivo } from '../../src/config/entorno.js';
-import { ejecutarMigraciones, esMigracionDeDatosDemo } from '../../src/database/migrador.js';
+import {
+  ejecutarMigraciones,
+  esMigracionDeDatosDemo,
+  esMigracionDeDatosDeReferencia,
+} from '../../src/database/migrador.js';
 import { crearPool } from '../../src/database/pool.js';
 import { sembrar } from '../../src/database/seeds/seed-runner.js';
 
@@ -42,8 +46,11 @@ export async function crearBaseDesechable(etiqueta: string): Promise<BaseDesecha
     // El runner de migraciones escribe en consola; en las pruebas no aporta.
     const silencio = vi.spyOn(console, 'log').mockImplementation(() => undefined);
     try {
-      // Las pruebas cuentan con el juego de datos pequeño (seeds/data), no con la migración de datos de demostración.
-      await ejecutarMigraciones(pool, 'up', { excluir: esMigracionDeDatosDemo });
+      // Las pruebas cuentan con el juego de datos pequeño (seeds/data), no con la migración de datos de demostración ni con
+      // la geografía completa de la 0009_datos_referencia (cuentan 3 departamentos y 8 municipios).
+      await ejecutarMigraciones(pool, 'up', {
+        excluir: (a) => esMigracionDeDatosDemo(a) || esMigracionDeDatosDeReferencia(a),
+      });
     } finally {
       silencio.mockRestore();
     }

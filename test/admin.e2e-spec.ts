@@ -2,7 +2,7 @@
  * Pruebas e2e de administración (`/admin/*`). Aprueban y suspenden tiendas y desactivan usuarios, así que corren contra
  * una BASE DESECHABLE (ver `helpers/base-desechable.ts`): se crea y se siembra al empezar y se elimina al terminar; los
  * datos de desarrollo no se tocan. Las cifras esperadas son las de los datos de demostración y, donde se puede, se
- * cruzan con consultas SQL independientes. Zu-Agroo ya no cobra comisión por pedido (migración 0103).
+ * cruzan con consultas SQL independientes. Zu Agro ya no cobra comisión por pedido (migración 0103).
  *
  *   docker compose up -d && npm run test:e2e
  */

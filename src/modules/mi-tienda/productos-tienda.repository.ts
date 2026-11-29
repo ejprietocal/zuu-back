@@ -13,6 +13,8 @@ export interface FiltroMisProductos {
   categoria?: string;
   activo?: boolean;
   disponibilidad?: 'disponible' | 'bajo' | 'agotado';
+  /** UUID de una sección de la tienda u `otros` (sin sección). */
+  seccion?: string;
 }
 
 export interface ProductoBloqueado {
@@ -36,6 +38,10 @@ export interface DatosProducto {
   marca: string;
   descripcion: string;
   activo: boolean;
+  /** Sección de la tienda (`null` = sin sección). `undefined` al actualizar = no cambia. */
+  seccionId?: string | null;
+  /** Enlace a la foto. Solo al crear (la importación por archivo); al actualizar no se toca. */
+  imagen?: string | null;
 }
 
 /** Pedido (o cotización) que referencia un producto o una unidad. */
@@ -65,7 +71,8 @@ interface FilaPrecioVolumen extends PrecioVolumenDto {
 
 const COLUMNAS = `
   p.id, p.slug, p.aliado_id, p.categoria_id, p.grupo_comparacion, p.nombre, p.marca, p.descripcion, p.imagen,
-  p.activo, p.destacado, p.calificacion, p.num_calificaciones, p.created_at AS creado_en, p.updated_at AS actualizado_en`;
+  p.activo, p.destacado, p.calificacion, p.num_calificaciones, p.created_at AS creado_en, p.updated_at AS actualizado_en,
+  p.seccion_id`;
 
 /** Estados en los que un pedido todavía puede afectar a un producto (impiden eliminarlo o quitar una de sus unidades). */
 const ESTADOS_EN_CURSO = ['creado', 'aceptado', 'confirmado', 'en_reclamacion'];
@@ -115,6 +122,8 @@ export class ProductosTiendaRepository {
     }
     if (filtro.activo !== undefined) donde.push(`p.activo = ${p(filtro.activo)}`);
     if (filtro.disponibilidad) donde.push(`(${DISPONIBILIDAD_SQL}) = ${p(filtro.disponibilidad)}`);
+    if (filtro.seccion === 'otros') donde.push('p.seccion_id IS NULL');
+    else if (filtro.seccion) donde.push(`p.seccion_id = ${p(filtro.seccion)}::uuid`);
     const condicion = donde.join(' AND ');
     const desde = 'FROM productos p JOIN categorias c ON c.id = p.categoria_id';
 
@@ -175,6 +184,13 @@ export class ProductosTiendaRepository {
     return !!(await ejecutor.fila('SELECT 1 FROM categorias WHERE id = $1::uuid', [id]));
   }
 
+  async seccionEsDeTienda(ejecutor: Consulta, aliadoId: string, seccionId: string): Promise<boolean> {
+    return !!(await ejecutor.fila('SELECT 1 FROM catalogo_secciones WHERE id = $1::uuid AND aliado_id = $2::uuid', [
+      seccionId,
+      aliadoId,
+    ]));
+  }
+
   // ───────────── escritura (siempre dentro de una transacción) ─────────────
 
   /** Lee el producto de la tienda bloqueando su fila hasta el final de la transacción. */
@@ -213,9 +229,21 @@ export class ProductosTiendaRepository {
 
   async insertarProducto(tx: Consulta, aliadoId: string, slug: string, d: DatosProducto): Promise<string> {
     const fila = await tx.fila<{ id: string }>(
-      `INSERT INTO productos (slug, aliado_id, categoria_id, grupo_comparacion, nombre, marca, descripcion, activo)
-       VALUES ($1, $2::uuid, $3::uuid, $4, $5, $6, $7, $8) RETURNING id`,
-      [slug, aliadoId, d.categoriaId, d.grupoComparacion, d.nombre, d.marca, d.descripcion, d.activo],
+      `INSERT INTO productos (slug, aliado_id, categoria_id, grupo_comparacion, nombre, marca, descripcion, activo, seccion_id,
+                             imagen)
+       VALUES ($1, $2::uuid, $3::uuid, $4, $5, $6, $7, $8, $9::uuid, $10) RETURNING id`,
+      [
+        slug,
+        aliadoId,
+        d.categoriaId,
+        d.grupoComparacion,
+        d.nombre,
+        d.marca,
+        d.descripcion,
+        d.activo,
+        d.seccionId ?? null,
+        d.imagen ?? null,
+      ],
     );
     if (!fila) throw new Error('El INSERT de producto no devolvió id.');
     return fila.id;
@@ -225,9 +253,20 @@ export class ProductosTiendaRepository {
     await tx.ejecutar(
       `UPDATE productos
           SET categoria_id = $2::uuid, grupo_comparacion = $3, nombre = $4, marca = $5, descripcion = $6, activo = $7,
+              seccion_id = CASE WHEN $8::boolean THEN $9::uuid ELSE seccion_id END,
               updated_at = now()
         WHERE id = $1::uuid`,
-      [productoId, d.categoriaId, d.grupoComparacion, d.nombre, d.marca, d.descripcion, d.activo],
+      [
+        productoId,
+        d.categoriaId,
+        d.grupoComparacion,
+        d.nombre,
+        d.marca,
+        d.descripcion,
+        d.activo,
+        d.seccionId !== undefined,
+        d.seccionId ?? null,
+      ],
     );
   }
 

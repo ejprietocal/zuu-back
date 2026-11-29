@@ -1,5 +1,5 @@
 /*
- * Vocabularios cerrados de Zu-Agroo Experiencias. Espejo de `zuu-front/src/app/core/models/experiencias.ts` (la fuente de
+ * Vocabularios cerrados de Zu Agro Experiencias. Espejo de `zuu-front/src/app/core/models/experiencias.ts` (la fuente de
  * verdad de las formas del contrato, docs/contrato-experiencias.md): si cambias uno, cambia el otro. El orden de los
  * arreglos es el orden de presentación y de desempate.
  */

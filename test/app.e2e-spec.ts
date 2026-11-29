@@ -19,7 +19,7 @@ if (!base) {
 
 const CLAVE = 'demo1234';
 
-describe.skipIf(!base)('API Zu-Agroo (e2e)', () => {
+describe.skipIf(!base)('API Zu Agro (e2e)', () => {
   let app: INestApplication;
   let http: ReturnType<typeof request>;
   const tokens: Record<string, string> = {};
@@ -420,7 +420,7 @@ describe.skipIf(!base)('API Zu-Agroo (e2e)', () => {
   });
 
   describe('comisiones y liquidaciones (retiradas)', () => {
-    // Zu-Agroo ya no cobra comisión por pedido (migración 0103): ni las rutas ni las tablas existen.
+    // Zu Agro ya no cobra comisión por pedido (migración 0103): ni las rutas ni las tablas existen.
     it('las rutas de comisiones y liquidaciones ya no existen', async () => {
       for (const ruta of ['/comisiones', '/liquidaciones', '/admin/comisiones/config', '/admin/reportes/comisiones']) {
         await http.get(`${API}${ruta}`).set(conToken('admin')).expect(404);

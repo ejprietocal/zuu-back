@@ -20,4 +20,21 @@ export const ErroresTienda = {
     new ApiError(HttpStatus.BAD_REQUEST, 'VALIDACION_FALLIDA', mensaje, detalles),
   productoConPedidos: (mensaje: string) => new ApiError(HttpStatus.CONFLICT, 'PRODUCTO_CON_PEDIDOS', mensaje),
   unidadConPedidos: (mensaje: string) => new ApiError(HttpStatus.CONFLICT, 'UNIDAD_CON_PEDIDOS', mensaje),
+
+  // ───── catálogo propio (secciones e importación; docs/contrato-catalogo.md) ─────
+  seccionNoEncontrada: () =>
+    new ApiError(HttpStatus.NOT_FOUND, 'SECCION_NO_ENCONTRADA', 'No encontramos esa sección en tu tienda.'),
+  seccionDuplicada: () =>
+    new ApiError(HttpStatus.CONFLICT, 'SECCION_DUPLICADA', 'Ya tienes una sección con ese nombre.', {
+      nombre: 'Ya existe en tu tienda',
+    }),
+  limiteSecciones: (maximo: number) =>
+    new ApiError(
+      HttpStatus.CONFLICT,
+      'LIMITE_SECCIONES',
+      `Puedes tener hasta ${maximo} secciones. Une o elimina alguna para crear otra.`,
+    ),
+  /** El lote importado no cabe en el límite de publicaciones del plan (mismo código que los demás límites). */
+  limiteImportacion: (mensaje: string, detalles: Record<string, string>) =>
+    new ApiError(HttpStatus.CONFLICT, 'LIMITE_MEMBRESIA', mensaje, detalles),
 } as const;

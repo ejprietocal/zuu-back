@@ -24,7 +24,7 @@ const LIMITE_SOLICITUDES = (): number => Number.parseInt(process.env.THROTTLE_SO
 const LIMITE_EVENTOS = (): number => Number.parseInt(process.env.THROTTLE_EVENTOS_LIMIT ?? '', 10) || 60;
 
 /**
- * Zu-Agroo Experiencias · lectura pública y acciones de un visitante SIN cuenta. El repo solo tiene `@Publica()` (fija
+ * Zu Agro Experiencias · lectura pública y acciones de un visitante SIN cuenta. El repo solo tiene `@Publica()` (fija
  * `true`): las rutas privadas del módulo viven en otros controladores (`/anfitrion/*`, `/admin/experiencias/*`).
  */
 @ApiTags('Experiencias')

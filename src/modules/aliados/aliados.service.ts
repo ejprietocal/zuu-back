@@ -3,11 +3,12 @@ import { Errores } from '../../common/exceptions/api-error.js';
 import type { UsuarioAutenticado } from '../../common/types/usuario-autenticado.js';
 import { armarPagina, type Pagina } from '../../common/utils/paginacion.js';
 import { resolverPagina } from '../../common/utils/paginacion.js';
-import type { PaginacionDto } from '../../common/dto/paginacion.dto.js';
 import type { ProductoConAliadoDto } from '../productos/dto/producto.dto.js';
 import { ProductosService } from '../productos/productos.service.js';
 import { AliadosRepository } from './aliados.repository.js';
+import { agruparVitrina } from './domain/vitrina.js';
 import type { AliadoDto, CalificacionDto, FiltroAliadosDto } from './dto/aliado.dto.js';
+import type { CatalogoTiendaDto, FiltroProductosTiendaDto } from './dto/catalogo-tienda.dto.js';
 
 @Injectable()
 export class AliadosService {
@@ -32,13 +33,26 @@ export class AliadosService {
 
   async productosDe(
     idOSlug: string,
-    paginacion: PaginacionDto,
+    filtro: FiltroProductosTiendaDto,
     usuario?: UsuarioAutenticado,
   ): Promise<Pagina<ProductoConAliadoDto>> {
     const aliado = await this.exigirVisible(idOSlug, usuario);
-    const ventana = resolverPagina(paginacion, 12);
-    const { productos, total } = await this.productos.listarDeAliado(aliado.id, ventana);
+    const ventana = resolverPagina(filtro, 12);
+    const { productos, total } = await this.productos.listarDeAliado(aliado.id, ventana, {
+      seccion: filtro.seccion?.toLowerCase(),
+      q: filtro.q,
+    });
     return armarPagina(productos, total, ventana);
+  }
+
+  /** Vitrina por secciones del catálogo propio de la tienda: conteos y los primeros `muestra` productos de cada una. */
+  async catalogo(idOSlug: string, muestra: number, usuario?: UsuarioAutenticado): Promise<CatalogoTiendaDto> {
+    const aliado = await this.exigirVisible(idOSlug, usuario);
+    const [conteos, productos] = await Promise.all([
+      this.repo.conteosVitrina(aliado.id),
+      this.productos.muestraDeAliado(aliado.id, muestra),
+    ]);
+    return agruparVitrina(conteos, productos);
   }
 
   async calificaciones(idOSlug: string, usuario?: UsuarioAutenticado): Promise<CalificacionDto[]> {

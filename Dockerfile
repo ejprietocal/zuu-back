@@ -1,4 +1,4 @@
-# zuu-back · API de Zu-Agroo (NestJS) lista para Easypanel. Escucha en el puerto 3000.
+# zuu-back · API de Zu Agro (NestJS) lista para Easypanel. Escucha en el puerto 3000.
 #
 # Variables de entorno (ver .env.example y docs de despliegue):
 #   DATABASE_URL            postgres://usuario:clave@host:5432/base   (o DB_HOST/DB_PORT/DB_USER/DB_PASSWORD/DB_NAME)
@@ -6,7 +6,9 @@
 #   JWT_REFRESH_SECRET      otro secreto distinto, de 32+ caracteres
 #   CORS_ORIGINS            dominio(s) del front, separados por coma (p. ej. https://zuu.tudominio.com)
 #   SEED_ON_START           true = además de migrar, siembra los datos de demostración si la base está vacía
+#   INCLUIR_DATOS_DEMO      false = base real, sin datos de demostración (desde el primer arranque; ver docs/lanzamiento.md)
 # Al arrancar, el contenedor aplica las migraciones pendientes (docker-entrypoint.sh).
+# Primer administrador (desde la consola del contenedor): cd /app && node dist/database/cli/crear-admin.js
 
 # ---- 1) Compilar ----
 FROM node:22-alpine AS build

@@ -14,6 +14,8 @@ import type { Pagina } from '../../common/utils/paginacion.js';
 import {
   CompararProductoDto,
   ComparacionDto,
+  FacetasProductosDto,
+  FiltroFacetasDto,
   FiltroProductosDto,
   MunicipioOpcionalDto,
   ProductoConAliadoDto,
@@ -39,6 +41,21 @@ export class ProductosController {
   @ApiBadRequestResponse({ description: 'VALIDACION_FALLIDA', type: ErrorApiDto })
   listar(@Query() filtro: FiltroProductosDto): Promise<Pagina<ProductoConAliadoDto>> {
     return this.productos.listar(filtro);
+  }
+
+  // Va antes de `:idOSlug` para que «facetas» no se tome como el slug de un producto.
+  @Get('facetas')
+  @ApiOperation({
+    summary: 'Opciones de los filtros de búsqueda, con conteo',
+    description:
+      'Recibe los mismos filtros que `GET /productos` (sin paginación ni orden) y devuelve cuántos productos hay en total y ' +
+      'por categoría, departamento y municipio del proveedor, tienda y marca, además del rango de precio. Cada faceta ' +
+      'aplica todos los filtros menos el suyo, para mostrar las alternativas.',
+  })
+  @ApiOkResponse({ type: FacetasProductosDto })
+  @ApiBadRequestResponse({ description: 'VALIDACION_FALLIDA', type: ErrorApiDto })
+  facetas(@Query() filtro: FiltroFacetasDto): Promise<FacetasProductosDto> {
+    return this.productos.facetas(filtro);
   }
 
   @Get(':idOSlug')

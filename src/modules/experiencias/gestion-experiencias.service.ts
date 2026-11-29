@@ -36,7 +36,7 @@ export interface Alcance {
  * `publicado` siempre queda completo; si no, `PERFIL_INCOMPLETO` y se deshace todo.
  *
  * Los límites de la membresía del dueño (contrato de membresías, R7) se aplican aquí para los dos paneles: publicaciones
- * activas, fotos de galería y video. Un establecimiento sin dueño (lo administra Zu-Agroo) no tiene límites, y bajar de
+ * activas, fotos de galería y video. Un establecimiento sin dueño (lo administra Zu Agro) no tiene límites, y bajar de
  * plan nunca quita nada: solo frena lo que AGREGA.
  */
 @Injectable()

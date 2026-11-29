@@ -34,7 +34,7 @@ import {
 import { ExperienciasAdminService } from './experiencias-admin.service.js';
 
 /**
- * Administración de Zu-Agroo Experiencias. Solo el rol `admin` llega a la lógica; cualquier otro recibe `SIN_PERMISO`.
+ * Administración de Zu Agro Experiencias. Solo el rol `admin` llega a la lógica; cualquier otro recibe `SIN_PERMISO`.
  * Contrato: docs/contrato-experiencias.md (M1–M10).
  */
 @ApiTags('Admin · Experiencias')

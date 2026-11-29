@@ -1,5 +1,5 @@
 /**
- * Pruebas e2e de Zu-Agroo Experiencias (agroturismo): catálogo y perfil públicos, solicitudes y eventos de visitantes sin
+ * Pruebas e2e de Zu Agro Experiencias (agroturismo): catálogo y perfil públicos, solicitudes y eventos de visitantes sin
  * cuenta, panel del anfitrión (`/anfitrion/*`), registro con `rol: 'anfitrion'` y los límites por IP. Escriben datos, así que
  * corren contra una BASE DESECHABLE (ver `helpers/base-desechable.ts`). Contrato: docs/contrato-experiencias.md.
  *

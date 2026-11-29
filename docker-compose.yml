@@ -1,4 +1,4 @@
-# PostgreSQL local para desarrollo de Zu-Agroo.
+# PostgreSQL local para desarrollo de Zu Agro.
 # Credenciales ficticias de desarrollo: se leen de .env (ver .env.example); si faltan, se usan los valores por defecto.
 # Puerto de host 5433 a propósito (el 5432 suele estar ocupado por otras instalaciones locales).
 name: zuagroo-backend

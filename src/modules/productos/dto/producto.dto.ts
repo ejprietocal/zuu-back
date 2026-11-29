@@ -1,4 +1,4 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional, OmitType } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import {
   ArrayMaxSize,
@@ -63,6 +63,8 @@ export class ProductoConAliadoDto {
   numCalificaciones: number;
   creadoEn: string;
   actualizadoEn: string;
+  /** Sección del catálogo propio de la tienda (`null` = sin sección). Las categorías del marketplace no cambian. */
+  seccionId: string | null;
   aliado: AliadoResumenDto;
   categoriaSlug: string;
   categoriaNombre: string;
@@ -104,12 +106,21 @@ export class ComparacionDto {
   ofertas: OfertaComparadaDto[];
 }
 
-export const ORDENES_PRODUCTO = ['relevancia', 'precio_asc', 'precio_desc', 'calificacion', 'cercania'] as const;
+export const ORDENES_PRODUCTO = [
+  'relevancia',
+  'costo_total',
+  'precio_asc',
+  'precio_desc',
+  'calificacion',
+  'cercania',
+] as const;
 export type OrdenProducto = (typeof ORDENES_PRODUCTO)[number];
 
 export class FiltroProductosDto extends PaginacionDto {
   @ApiPropertyOptional({
-    description: 'Texto a buscar en nombre, marca, descripción, categoría y tienda (tolera tildes).',
+    description:
+      'Texto a buscar en nombre, marca, descripción, categoría y tienda. Cada palabra debe aparecer (en cualquier orden); ' +
+      'tolera tildes, mayúsculas y plurales sencillos («huevos» encuentra «huevo») e ignora palabras como «de» o «para».',
     example: 'huevo',
   })
   @IsOptional()
@@ -136,10 +147,44 @@ export class FiltroProductosDto extends PaginacionDto {
   @IsUUID('all', { message: 'Debe ser un identificador válido' })
   municipio?: string;
 
+  @ApiPropertyOptional({
+    description: 'UUID del municipio donde está el proveedor (se suele combinar con `departamento`).',
+    format: 'uuid',
+  })
+  @IsOptional()
+  @IsUUID('all', { message: 'Debe ser un identificador válido' })
+  municipioProveedor?: string;
+
   @ApiPropertyOptional({ description: 'UUID de la tienda (aliado).', format: 'uuid' })
   @IsOptional()
   @IsUUID('all', { message: 'Debe ser un identificador válido' })
   aliado?: string;
+
+  @ApiPropertyOptional({ description: 'Marca exacta (sin distinguir mayúsculas ni tildes).', example: 'NutriPostura' })
+  @IsOptional()
+  @IsString({ message: 'Debe ser texto' })
+  @MaxLength(80, { message: 'Máximo 80 caracteres' })
+  marca?: string;
+
+  @ApiPropertyOptional({
+    description: 'Precio mínimo en COP. Se compara con el «precio desde» (la unidad más barata del producto).',
+    example: 50000,
+  })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber({}, { message: 'Debe ser un número' })
+  @Min(0, { message: 'Debe ser 0 o mayor' })
+  precioMin?: number;
+
+  @ApiPropertyOptional({
+    description: 'Precio máximo en COP (sobre el «precio desde»). Si es menor que `precioMin`, se intercambian.',
+    example: 200000,
+  })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber({}, { message: 'Debe ser un número' })
+  @Min(0, { message: 'Debe ser 0 o mayor' })
+  precioMax?: number;
 
   @ApiPropertyOptional({
     description:
@@ -183,11 +228,74 @@ export class FiltroProductosDto extends PaginacionDto {
   @ApiPropertyOptional({
     enum: ORDENES_PRODUCTO,
     default: 'relevancia',
-    description: '`cercania` requiere `municipio`.',
+    description:
+      '`costo_total` (precio desde + envío al `municipio`; los proveedores que no llegan van al final) y `cercania` requieren ' +
+      '`municipio`. Sin él, `costo_total` ordena por precio y `cercania` por relevancia. Con `q`, la relevancia favorece ' +
+      'los productos cuyo nombre empieza por (o contiene) lo buscado.',
   })
   @IsOptional()
   @IsIn(ORDENES_PRODUCTO, { message: 'Orden no permitido' })
   orden?: OrdenProducto;
+}
+
+/** Los mismos filtros del listado, sin paginación ni orden (`GET /productos/facetas`). */
+export class FiltroFacetasDto extends OmitType(FiltroProductosDto, ['page', 'perPage', 'orden'] as const) {}
+
+export class FacetaCategoriaDto {
+  slug: string;
+  nombre: string;
+  total: number;
+}
+
+export class FacetaDepartamentoDto {
+  id: string;
+  nombre: string;
+  total: number;
+}
+
+export class FacetaMunicipioDto {
+  id: string;
+  nombre: string;
+  departamentoId: string;
+  total: number;
+}
+
+export class FacetaTiendaDto {
+  id: string;
+  slug: string;
+  nombre: string;
+  total: number;
+}
+
+export class FacetaMarcaDto {
+  nombre: string;
+  total: number;
+}
+
+/** Rango del «precio desde» de los productos que cumplen los demás filtros (`null` si no hay ninguno). */
+export class RangoPrecioDto {
+  min: number | null;
+  max: number | null;
+}
+
+/**
+ * Opciones de cada filtro con cuántos productos quedarían. Cada faceta se calcula con TODOS los demás filtros pero sin
+ * el suyo (así se ven las alternativas): `categorias` ignora `categoria`; `departamentos` ignora `departamento` y
+ * `municipioProveedor`; `municipios` ignora `municipioProveedor`; `tiendas` ignora `aliado`; `marcas` ignora `marca`;
+ * `precio` ignora `precioMin` y `precioMax`. `total` sí aplica todos.
+ */
+export class FacetasProductosDto {
+  @ApiProperty({ description: 'Productos que cumplen todos los filtros.', example: 12 })
+  total: number;
+  categorias: FacetaCategoriaDto[];
+  departamentos: FacetaDepartamentoDto[];
+  /** Municipios de los proveedores (si hay `departamento`, solo los de ese departamento). */
+  municipios: FacetaMunicipioDto[];
+  /** Hasta 50 tiendas, las de más productos primero. */
+  tiendas: FacetaTiendaDto[];
+  /** Hasta 50 marcas (sin las vacías), las de más productos primero. */
+  marcas: FacetaMarcaDto[];
+  precio: RangoPrecioDto;
 }
 
 export class MunicipioOpcionalDto {

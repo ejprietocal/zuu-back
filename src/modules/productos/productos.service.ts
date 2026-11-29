@@ -6,12 +6,36 @@ import { armarComparacion, type CandidatoOferta } from './domain/comparador.js';
 import type {
   CompararProductoDto,
   ComparacionDto,
+  FacetasProductosDto,
+  FiltroFacetasDto,
   FiltroProductosDto,
   ProductoConAliadoDto,
 } from './dto/producto.dto.js';
-import { ProductosRepository } from './productos.repository.js';
+import { ProductosRepository, type FiltroListadoProductos } from './productos.repository.js';
 
 const PUBLICO = { soloAprobados: true } as const;
+
+/** Traduce los query params públicos al filtro del repositorio. Un rango de precio invertido se corrige solo. */
+export function aFiltroListado(filtro: FiltroFacetasDto): FiltroListadoProductos {
+  let { precioMin, precioMax } = filtro;
+  if (precioMin !== undefined && precioMax !== undefined && precioMin > precioMax) [precioMin, precioMax] = [precioMax, precioMin];
+  return {
+    q: filtro.q,
+    categoria: filtro.categoria,
+    departamentoId: filtro.departamento,
+    municipioProveedorId: filtro.municipioProveedor,
+    aliadoId: filtro.aliado,
+    marca: filtro.marca,
+    precioMin,
+    precioMax,
+    ids: filtro.ids,
+    destacados: filtro.destacados,
+    soloDisponibles: filtro.soloDisponibles,
+    municipioId: filtro.municipio,
+    soloCobertura: filtro.soloCobertura,
+    distanciaMaxKm: filtro.distanciaMaxKm,
+  };
+}
 
 @Injectable()
 export class ProductosService {
@@ -22,29 +46,26 @@ export class ProductosService {
 
   async listar(filtro: FiltroProductosDto): Promise<Pagina<ProductoConAliadoDto>> {
     const ventana = resolverPagina(filtro, 12);
-    const { productos, total } = await this.repo.listar(
-      {
-        q: filtro.q,
-        categoria: filtro.categoria,
-        departamentoId: filtro.departamento,
-        aliadoId: filtro.aliado,
-        ids: filtro.ids,
-        destacados: filtro.destacados,
-        soloDisponibles: filtro.soloDisponibles,
-        municipioId: filtro.municipio,
-        soloCobertura: filtro.soloCobertura,
-        distanciaMaxKm: filtro.distanciaMaxKm,
-        orden: filtro.orden,
-      },
-      ventana,
-      PUBLICO,
-    );
+    const { productos, total } = await this.repo.listar({ ...aFiltroListado(filtro), orden: filtro.orden }, ventana, PUBLICO);
     return armarPagina(productos, total, ventana);
   }
 
-  /** Catálogo de una tienda ya validada por quien llama (incluye tiendas pendientes si el dueño las consulta). */
-  listarDeAliado(aliadoId: string, ventana: VentanaPagina) {
-    return this.repo.listar({ aliadoId }, ventana, { soloAprobados: false });
+  /** Opciones de cada filtro (categorías, ubicación del proveedor, tiendas, marcas, rango de precio) con su conteo. */
+  facetas(filtro: FiltroFacetasDto): Promise<FacetasProductosDto> {
+    return this.repo.facetas(aFiltroListado(filtro), PUBLICO);
+  }
+
+  /**
+   * Catálogo de una tienda ya validada por quien llama (incluye tiendas pendientes si el dueño las consulta). `seccion`
+   * (UUID u `otros`) y `q` filtran la vitrina por sección y buscan dentro de la tienda.
+   */
+  listarDeAliado(aliadoId: string, ventana: VentanaPagina, filtro: { seccion?: string; q?: string } = {}) {
+    return this.repo.listar({ aliadoId, seccion: filtro.seccion, qTienda: filtro.q }, ventana, { soloAprobados: false });
+  }
+
+  /** Hasta `porSeccion` productos de cada sección de la tienda (vitrina), en orden de relevancia. */
+  muestraDeAliado(aliadoId: string, porSeccion: number): Promise<ProductoConAliadoDto[]> {
+    return this.repo.muestraPorSeccion(aliadoId, porSeccion);
   }
 
   async obtener(idOSlug: string, municipioId?: string): Promise<ProductoConAliadoDto> {

@@ -43,6 +43,7 @@ export class ProductosTiendaService {
         categoria: filtro.categoria ?? filtro.categoriaId,
         activo: filtro.activo,
         disponibilidad: filtro.disponibilidad,
+        seccion: filtro.seccion?.toLowerCase(),
       },
       ventana,
     );
@@ -60,6 +61,7 @@ export class ProductosTiendaService {
     const p = this.validar(dto);
     const id = await this.db.transaccion(async (tx) => {
       await this.exigirCategoria(tx, p.categoriaId);
+      await this.exigirSeccion(tx, aliadoId, p.seccionId);
       if (p.activo) await this.exigirCupo(tx, aliadoId);
       const principal = unidadPrincipal(p.unidades)!;
       const tienda = await this.repo.slugDeTienda(tx, aliadoId);
@@ -88,6 +90,7 @@ export class ProductosTiendaService {
       if (!producto) throw ErroresTienda.productoNoEncontrado();
       const p = this.validar(dto);
       await this.exigirCategoria(tx, p.categoriaId);
+      await this.exigirSeccion(tx, aliadoId, p.seccionId);
       // Reactivar un producto oculto cuenta como una publicación nueva; editar uno que ya está activo, no.
       if (p.activo && !producto.activo) await this.exigirCupo(tx, aliadoId);
 
@@ -204,7 +207,15 @@ export class ProductosTiendaService {
       marca: p.marca,
       descripcion: p.descripcion,
       activo: p.activo,
+      seccionId: p.seccionId,
     };
+  }
+
+  /** La sección elegida debe ser de la tienda (`null` o ausente no se revisa). */
+  private async exigirSeccion(tx: Consulta, aliadoId: string, seccionId: string | null | undefined): Promise<void> {
+    if (seccionId && !(await this.repo.seccionEsDeTienda(tx, aliadoId, seccionId))) {
+      throw ErroresTienda.seccionNoEncontrada();
+    }
   }
 
   /**

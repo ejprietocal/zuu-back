@@ -10,6 +10,7 @@ import {
   IsOptional,
   IsString,
   IsUUID,
+  Matches,
   MaxLength,
   ValidateNested,
 } from 'class-validator';
@@ -17,6 +18,9 @@ import { BooleanoQuery } from '../../../common/decorators/booleano-query.decorat
 import { PaginacionDto } from '../../../common/dto/paginacion.dto.js';
 import { METODOS_PAGO, type MetodoPago } from '../../../common/types/dominio.js';
 import { PERIODOS_PANEL, type PeriodoPanel } from '../domain/periodos.js';
+
+/** `otros` (sin sección) o el UUID de una sección. */
+export const SECCION_O_OTROS = /^(otros|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 
 /*
  * DTO de entrada de «mi tienda». Siguen los modelos `ProductoPayload`, `CambioInventario` y `PerfilTiendaPayload` del
@@ -61,6 +65,11 @@ export class FiltroMisProductosDto extends PaginacionDto {
   @IsOptional()
   @IsIn(['disponible', 'bajo', 'agotado'], { message: 'Usa disponible, bajo o agotado' })
   disponibilidad?: 'disponible' | 'bajo' | 'agotado';
+
+  @ApiPropertyOptional({ description: 'Sección de la tienda (UUID) u `otros` para los productos sin sección.' })
+  @IsOptional()
+  @Matches(SECCION_O_OTROS, { message: 'Usa el identificador de una sección u «otros»' })
+  seccion?: string;
 }
 
 export class PrecioVolumenEntradaDto {
@@ -159,6 +168,17 @@ export class ProductoEntradaDto {
   @ApiProperty({ example: true, description: 'Visible en el marketplace.' })
   @IsBoolean({ message: 'Debe ser verdadero o falso' })
   activo: boolean;
+
+  @ApiPropertyOptional({
+    format: 'uuid',
+    nullable: true,
+    type: String,
+    description:
+      'Sección del catálogo de la tienda; `null` = sin sección. Al actualizar, si no viaja, la sección no cambia.',
+  })
+  @IsOptional()
+  @IsUUID('all', { message: 'Debe ser un identificador válido' })
+  seccionId?: string | null;
 
   @ApiProperty({ type: [UnidadEntradaDto], description: 'Al menos una; exactamente una marcada como principal.' })
   @IsArray({ message: 'Debe ser una lista' })

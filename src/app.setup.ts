@@ -47,10 +47,10 @@ export function configurarApp(app: INestApplication): void {
 /** Swagger en `/api/docs` (JSON en `/api/docs-json`). */
 export function configurarSwagger(app: INestApplication): void {
   const documento = new DocumentBuilder()
-    .setTitle('Zu-Agroo API')
+    .setTitle('Zu Agro API')
     .setDescription(
       [
-        'API REST de **Zu-Agroo**, marketplace agropecuario colombiano (Etapa 1 · MVP).',
+        'API REST de **Zu Agro**, marketplace agropecuario colombiano (Etapa 1 · MVP).',
         '',
         '- Base: `/api/v1`. Respuestas paginadas: `{ data, meta: { page, perPage, total, totalPages } }`.',
         '- Errores: `{ codigo, mensaje, detalles? }` con mensaje en español y código estable.',

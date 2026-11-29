@@ -1,0 +1,65 @@
+{
+  "descripcion": "Secciones de demostración del catálogo propio de las tiendas (migración 0108_catalogo_datos_demo y mock de zuu-front, copia idéntica en src/app/mocks/data/catalogo-demo.json). Cada producto de la tienda va a la PRIMERA sección (en orden) que tenga un prefijo con el que empiece su nombre en minúsculas y sin tildes; el resto queda en «Otros productos».",
+  "tiendas": [
+    {
+      "aliado": "san-isidro",
+      "secciones": [
+        { "nombre": "Huevos", "prefijos": ["huevo"] },
+        { "nombre": "Concentrados", "prefijos": ["concentrado"] },
+        { "nombre": "Pollitas y pollos", "prefijos": ["pollita", "pollito", "pollo"] },
+        { "nombre": "Sanidad", "prefijos": ["vacuna", "desinfectante", "rodenticida", "acidificante", "jabon", "desparasitante"] },
+        { "nombre": "Empaques", "prefijos": ["bandeja", "estuche", "etiquetas", "costal", "bolsa", "cinta", "hilo", "canastilla", "estiba"] },
+        { "nombre": "Equipos de galpón", "prefijos": ["comedero", "nido", "termometro", "campana", "cortina", "bascula", "linea de bebederos", "balanza"] }
+      ]
+    },
+    {
+      "aliado": "la-esperanza",
+      "secciones": [
+        { "nombre": "Concentrados y sales", "prefijos": ["concentrado", "sal ", "salvado", "harina", "bicarbonato"] },
+        { "nombre": "Medicamentos", "prefijos": ["vacuna", "ivermectina", "oxitetraciclina", "antimastitico", "desparasitante", "vitaminas", "desinfectante"] },
+        { "nombre": "Fertilizantes", "prefijos": ["fertilizante", "urea", "nitrato", "abono", "gallinaza", "cal "] },
+        { "nombre": "Semillas", "prefijos": ["semilla", "esquejes", "turba"] },
+        { "nombre": "Agroquímicos", "prefijos": ["fungicida", "insecticida", "acaricida", "coadyuvante"] },
+        { "nombre": "Equipos y herramientas", "prefijos": ["guadana", "fumigadora", "pulverizador", "motobomba", "electrobomba", "motosierra", "machete", "desgranadora", "hidrolavadora"] }
+      ]
+    },
+    {
+      "aliado": "la-cuchilla",
+      "secciones": [
+        { "nombre": "Sales y minerales", "prefijos": ["sal ", "bloque", "bicarbonato", "melaza"] },
+        { "nombre": "Concentrados", "prefijos": ["concentrado"] },
+        { "nombre": "Sanidad animal", "prefijos": ["desparasitante", "hierro"] },
+        { "nombre": "Cercas", "prefijos": ["electrificador", "alambre", "grapas"] }
+      ]
+    },
+    {
+      "aliado": "rio-bravo",
+      "secciones": [
+        { "nombre": "Alevinos", "prefijos": ["alevino"] },
+        { "nombre": "Concentrados", "prefijos": ["concentrado"] },
+        { "nombre": "Sanidad", "prefijos": ["antiparasitario", "formalina", "cal "] }
+      ]
+    },
+    {
+      "aliado": "granja-cundi",
+      "secciones": [
+        { "nombre": "Huevos", "prefijos": ["huevo"] },
+        { "nombre": "Concentrados", "prefijos": ["concentrado"] },
+        { "nombre": "Animales", "prefijos": ["lechon", "cerdo", "cerda", "alevino"] },
+        { "nombre": "Sanidad", "prefijos": ["vacuna", "desparasitante", "antibiotico", "desinfectante", "vitaminas", "probiotico", "antidiarreico", "acidificante", "insecticida", "rodenticida", "azul de metileno"] },
+        { "nombre": "Materias primas", "prefijos": ["lisina", "metionina", "salvado", "torta", "maiz", "harina"] }
+      ]
+    },
+    {
+      "aliado": "maquiagro",
+      "secciones": [
+        { "nombre": "Maquinaria", "prefijos": ["guadana", "fumigadora", "pulverizador", "motobomba", "electrobomba", "planta electrica", "motosierra", "hidrolavadora", "molino", "desgranadora", "empacadora", "selladora", "pasteurizador", "deshidratador"] },
+        { "nombre": "Herramientas", "prefijos": ["machete", "pala", "tijera", "carretilla"] },
+        { "nombre": "Repuestos", "prefijos": ["disco", "nylon", "filtro", "cabezal", "cadena", "sable", "kit", "bujia", "arnes"] },
+        { "nombre": "Fertilizantes", "prefijos": ["fertilizante", "urea", "dap ", "nitrato", "cal ", "humus", "cascarilla"] },
+        { "nombre": "Semillas", "prefijos": ["semilla", "bandejas de germinacion"] },
+        { "nombre": "Empaques", "prefijos": ["bandeja de carton", "estuche", "costal", "bolsa", "cinta", "hilo", "canastilla", "estiba"] }
+      ]
+    }
+  ]
+}

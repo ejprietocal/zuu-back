@@ -17,7 +17,7 @@ import { join } from 'node:path';
 import type { Pool } from 'pg';
 import { vi } from 'vitest';
 import { esMigracionDeDatosDemo, ejecutarMigraciones } from '../src/database/migrador.js';
-import { crearBaseVacia } from './helpers/bases-migraciones.js';
+import { crearBaseVacia, esMigracionPosteriorAlDespliegue } from './helpers/bases-migraciones.js';
 import { consultar } from './helpers/profesionales.js';
 
 // Este archivo prueba SOLO la Entrega 2A: las migraciones de Experiencias (0004 y 0102) y el retiro de comisiones (0103) se dejan
@@ -77,7 +77,8 @@ interface Instantanea {
 async function migrar(pool: Pool, orden: 'up' | 'down', excluir: (archivo: string) => boolean): Promise<void> {
   const silencio = vi.spyOn(console, 'log').mockImplementation(() => undefined);
   try {
-    await ejecutarMigraciones(pool, orden, { excluir });
+    // Las migraciones posteriores al despliegue (0007, 0009, 0107…) tienen sus propias pruebas.
+    await ejecutarMigraciones(pool, orden, { excluir: (a) => esMigracionPosteriorAlDespliegue(a) || excluir(a) });
   } finally {
     silencio.mockRestore();
   }

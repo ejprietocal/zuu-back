@@ -2,7 +2,7 @@
 
 Rama `membresias` (sobre `experiencias`) en `zuu-back` y `zuu-front` · Base: `/api/v1`.
 
-**Reestructuración del cobro.** Zu-Agroo **deja de cobrar comisión por pedido**. El único ingreso es una **membresía mensual** que pagan quienes ofrecen algo en la plataforma. Cada nivel de membresía lo parametriza el administrador (precio, exposición y límites). El comprador nunca paga membresía. Este documento fija el modelo, las reglas, las rutas y el retiro de las comisiones. Las formas exactas de los objetos viven en `zuu-front/src/app/core/models/membresias.ts` y los contratos de servicio en `zuu-front/src/app/core/api/membresias.service.ts`; si algo choca, gana este documento y se corrige aquí.
+**Reestructuración del cobro.** Zu Agro **deja de cobrar comisión por pedido**. El único ingreso es una **membresía mensual** que pagan quienes ofrecen algo en la plataforma. Cada nivel de membresía lo parametriza el administrador (precio, exposición y límites). El comprador nunca paga membresía. Este documento fija el modelo, las reglas, las rutas y el retiro de las comisiones. Las formas exactas de los objetos viven en `zuu-front/src/app/core/models/membresias.ts` y los contratos de servicio en `zuu-front/src/app/core/api/membresias.service.ts`; si algo choca, gana este documento y se corrige aquí.
 
 Convenciones: las de Profesionales y Experiencias (camelCase, arreglos `[]`, la clave nula siempre viaja, COP entero, fechas de día `AAAA-MM-DD` con `to_char`, instantes con `-05:00`, errores `{ codigo, mensaje, detalles? }`, español de Colombia).
 
@@ -13,7 +13,7 @@ Convenciones: las de Profesionales y Experiencias (camelCase, arreglos `[]`, la 
 3. **Precio:** entre **$19.900 y $39.900** (valores iniciales de `membresia_config`, editables por el admin). Un plan fuera de ese rango se rechaza.
 4. **Pago manual:** no hay pasarela. El usuario **solicita** un nivel; el admin **aprueba y registra el pago** (transferencia, Nequi, Daviplata, efectivo, cortesía u otro) con su vigencia. Los periodos promocionales («seis meses de aliados fundadores») son pagos de método `cortesia` con monto 0.
 5. **Comisiones: se eliminan por completo** (código, pantallas, tablas y datos).
-6. **Sin membresía activa no hay exposición:** la tienda, el establecimiento o la ficha deja de aparecer en los listados públicos hasta tener una membresía vigente (interruptor `exigirMembresia`, activo por defecto). El dueño puede entrar a su panel y preparar su perfil. Lo que no tiene dueño (lo administra Zu-Agroo, p. ej. un establecimiento creado por el admin) queda **exento**: visible, sin prioridad ni insignia.
+6. **Sin membresía activa no hay exposición:** la tienda, el establecimiento o la ficha deja de aparecer en los listados públicos hasta tener una membresía vigente (interruptor `exigirMembresia`, activo por defecto). El dueño puede entrar a su panel y preparar su perfil. Lo que no tiene dueño (lo administra Zu Agro, p. ej. un establecimiento creado por el admin) queda **exento**: visible, sin prioridad ni insignia.
 
 ## 1. Modelo de datos (migración `0005_membresias`)
 

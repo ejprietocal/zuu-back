@@ -1,20 +1,35 @@
 import { Injectable } from '@nestjs/common';
 import { DatabaseService } from '../../database/database.service.js';
-import { escaparLike, esUuid } from '../../common/utils/texto.js';
+import { condicionTerminos, contieneTodos, empiezaPor, terminosDeBusqueda } from '../../common/utils/busqueda.js';
+import { esUuid } from '../../common/utils/texto.js';
 import type { VentanaPagina } from '../../common/utils/paginacion.js';
 import type {
+  FacetaCategoriaDto,
+  FacetaDepartamentoDto,
+  FacetaMarcaDto,
+  FacetaMunicipioDto,
+  FacetasProductosDto,
+  FacetaTiendaDto,
   InventarioDto,
   OrdenProducto,
   PrecioVolumenDto,
   ProductoConAliadoDto,
   ProductoUnidadDto,
+  RangoPrecioDto,
 } from './dto/producto.dto.js';
 
 export interface FiltroListadoProductos {
   q?: string;
   categoria?: string;
   departamentoId?: string;
+  /** Municipio donde está el proveedor. */
+  municipioProveedorId?: string;
   aliadoId?: string;
+  /** Marca exacta (sin distinguir mayúsculas ni tildes). */
+  marca?: string;
+  /** Rango del «precio desde» (la unidad más barata). */
+  precioMin?: number;
+  precioMax?: number;
   /** Solo estos productos (favoritos, listas). Una lista vacía no deja pasar ninguno. */
   ids?: string[];
   destacados?: boolean;
@@ -24,6 +39,10 @@ export interface FiltroListadoProductos {
   soloCobertura?: boolean;
   distanciaMaxKm?: number;
   orden?: OrdenProducto;
+  /** Vitrina de una tienda: UUID de una de sus secciones u `otros` (productos sin sección). */
+  seccion?: string;
+  /** Búsqueda DENTRO de una tienda: nombre, marca, descripción, categoría y sección (no el nombre de la tienda). */
+  qTienda?: string;
 }
 
 export interface OpcionesVisibilidad {
@@ -56,6 +75,7 @@ interface FilaProducto {
   numCalificaciones: number;
   creadoEn: string;
   actualizadoEn: string;
+  seccionId: string | null;
   categoriaSlug: string;
   categoriaNombre: string;
   aliadoSlug: string;
@@ -94,7 +114,7 @@ interface FilaPrecioVolumen extends PrecioVolumenDto {
 const COLUMNAS = `
   p.id, p.slug, p.aliado_id, p.categoria_id, p.grupo_comparacion, p.nombre, p.marca, p.descripcion, p.imagen,
   p.activo, p.destacado, p.calificacion, p.num_calificaciones, p.created_at AS creado_en, p.updated_at AS actualizado_en,
-  c.slug AS categoria_slug, c.nombre AS categoria_nombre,
+  p.seccion_id, c.slug AS categoria_slug, c.nombre AS categoria_nombre,
   a.slug AS aliado_slug, a.nombre AS aliado_nombre, a.logo AS aliado_logo, a.verificado AS aliado_verificado,
   a.municipio_id AS aliado_municipio_id, am.nombre AS aliado_municipio_nombre, ad.nombre AS aliado_departamento_nombre,
   a.calificacion AS aliado_calificacion, a.num_calificaciones AS aliado_num_calificaciones,
@@ -115,7 +135,25 @@ const DESDE = `
 
 /** Existencias totales del producto (suma de todas sus unidades). */
 const STOCK_TOTAL = `COALESCE((SELECT sum(i.cantidad) FROM producto_unidades pu JOIN inventarios i ON i.producto_unidad_id = pu.id WHERE pu.producto_id = p.id), 0)`;
-const PRECIO_DESDE = `(SELECT min(pu.precio) FROM producto_unidades pu WHERE pu.producto_id = p.id)`;
+export const PRECIO_DESDE = `(SELECT min(pu.precio) FROM producto_unidades pu WHERE pu.producto_id = p.id)`;
+/** Texto donde busca `qTienda` (vitrina de UNA tienda): como `TEXTO_PRODUCTO`, con la sección y sin el nombre de la tienda. */
+const TEXTO_EN_TIENDA = `unaccent(lower(concat_ws(' ', p.nombre, p.marca, p.descripcion, c.nombre,
+  (SELECT s.nombre FROM catalogo_secciones s WHERE s.id = p.seccion_id))))`;
+/** Texto donde busca `q` (ya en minúsculas y sin tildes). */
+export const TEXTO_PRODUCTO = `unaccent(lower(concat_ws(' ', p.nombre, p.marca, p.descripcion, c.nombre, a.nombre)))`;
+export const NOMBRE_PRODUCTO = 'unaccent(lower(p.nombre))';
+/** Máximo de tiendas y marcas que devuelve cada faceta. */
+const MAX_FACETA = 50;
+
+/** Consulta armada: parámetros, FROM, columnas, WHERE y, si hubo texto, el criterio de relevancia por nombre. */
+interface ConsultaArmada {
+  parametros: unknown[];
+  desde: string;
+  columnas: string;
+  donde: string;
+  /** Fragmento de `ORDER BY` que favorece los nombres que empiezan por / contienen lo buscado (reutiliza parámetros). */
+  rangoTexto?: string;
+}
 
 @Injectable()
 export class ProductosRepository {
@@ -136,13 +174,59 @@ export class ProductosRepository {
 
     const filas = await this.db.filas<FilaProducto>(
       `SELECT ${consulta.columnas} ${consulta.desde} WHERE ${consulta.donde}
-        ORDER BY ${this.ordenSql(filtro)}
+        ORDER BY ${this.ordenSql(filtro, consulta)}
         LIMIT ${ventana.limite} OFFSET ${ventana.desplazamiento}`,
       consulta.parametros,
     );
     const productos = filas.map((f) => this.aProducto(f, !!filtro.municipioId));
     await this.hidratarUnidades(productos);
     return { productos, total };
+  }
+
+  /**
+   * Opciones de cada filtro con su conteo. Cada faceta aplica todos los filtros menos el suyo, para que se vean las
+   * alternativas (ver `FacetasProductosDto`).
+   */
+  async facetas(filtro: FiltroListadoProductos, opciones: OpcionesVisibilidad): Promise<FacetasProductosDto> {
+    const sin = (...claves: (keyof FiltroListadoProductos)[]): FiltroListadoProductos => {
+      const copia = { ...filtro };
+      for (const clave of claves) delete copia[clave];
+      return copia;
+    };
+    const agrupar = <T>(f: FiltroListadoProductos, columnas: string, grupo: string, orden: string, extra = '') => {
+      const c = this.armar(f, opciones);
+      return this.db.filas<T>(
+        `SELECT ${columnas}, count(*) AS total ${c.desde} WHERE ${c.donde} ${extra} GROUP BY ${grupo} ORDER BY ${orden}`,
+        c.parametros,
+      );
+    };
+    const todos = this.armar(filtro, opciones);
+    const rango = this.armar(sin('precioMin', 'precioMax'), opciones);
+
+    const [[{ total }], categorias, departamentos, municipios, tiendas, marcas, [precio]] = await Promise.all([
+      this.db.filas<{ total: number }>(`SELECT count(*) AS total ${todos.desde} WHERE ${todos.donde}`, todos.parametros),
+      agrupar<FacetaCategoriaDto>(sin('categoria'), 'c.slug, c.nombre', 'c.id, c.slug, c.nombre, c.orden', 'c.orden, c.nombre'),
+      agrupar<FacetaDepartamentoDto>(sin('departamentoId', 'municipioProveedorId'), 'ad.id, ad.nombre', 'ad.id, ad.nombre', 'ad.nombre'),
+      agrupar<FacetaMunicipioDto>(
+        sin('municipioProveedorId'),
+        'am.id, am.nombre, am.departamento_id',
+        'am.id, am.nombre, am.departamento_id, ad.nombre',
+        'ad.nombre, am.nombre',
+      ),
+      agrupar<FacetaTiendaDto>(
+        sin('aliadoId'),
+        'a.id, a.slug, a.nombre',
+        'a.id, a.slug, a.nombre',
+        `total DESC, a.nombre LIMIT ${MAX_FACETA}`,
+      ),
+      agrupar<FacetaMarcaDto>(sin('marca'), 'p.marca AS nombre', 'p.marca', `total DESC, p.marca LIMIT ${MAX_FACETA}`, `AND p.marca <> ''`),
+      this.db.filas<RangoPrecioDto>(
+        `SELECT min(s.precio) AS min, max(s.precio) AS max
+           FROM (SELECT ${PRECIO_DESDE} AS precio ${rango.desde} WHERE ${rango.donde}) s`,
+        rango.parametros,
+      ),
+    ]);
+    return { total, categorias, departamentos, municipios, tiendas, marcas, precio: { min: precio?.min ?? null, max: precio?.max ?? null } };
   }
 
   /** Por UUID o slug. Solo productos activos. */
@@ -197,9 +281,32 @@ export class ProductosRepository {
     return productos;
   }
 
+  /**
+   * Vitrina de una tienda: hasta `porSeccion` productos visibles de CADA sección (y de los que no tienen sección), en el
+   * mismo orden de relevancia del catálogo. Una sola consulta (ventana por sección) y una hidratación.
+   */
+  async muestraPorSeccion(aliadoId: string, porSeccion: number): Promise<ProductoConAliadoDto[]> {
+    if (porSeccion <= 0) return [];
+    const consulta = this.armar({ aliadoId }, { soloAprobados: false });
+    const n = consulta.parametros.length;
+    const filas = await this.db.filas<FilaProducto & { puesto: number }>(
+      `SELECT x.* FROM (
+         SELECT ${consulta.columnas},
+                row_number() OVER (PARTITION BY p.seccion_id ORDER BY ${this.ordenSql({}, consulta)}) AS puesto
+         ${consulta.desde} WHERE ${consulta.donde}
+       ) x
+       WHERE x.puesto <= $${n + 1}::int
+       ORDER BY x.seccion_id NULLS LAST, x.puesto`,
+      [...consulta.parametros, porSeccion],
+    );
+    const productos = filas.map((f) => this.aProducto(f, false));
+    await this.hidratarUnidades(productos);
+    return productos;
+  }
+
   // ───────────── construcción de la consulta ─────────────
 
-  private armar(filtro: FiltroListadoProductos, opciones: OpcionesVisibilidad) {
+  private armar(filtro: FiltroListadoProductos, opciones: OpcionesVisibilidad): ConsultaArmada {
     const parametros: unknown[] = [];
     const p = (valor: unknown): string => {
       parametros.push(valor);
@@ -220,29 +327,46 @@ export class ProductosRepository {
     }
 
     const donde: string[] = ['p.activo'];
+    let rangoTexto: string | undefined;
     if (opciones.soloAprobados) donde.push(`a.estado = 'aprobado'`, 'membresia_expone(a.usuario_id)');
-    if (filtro.q?.trim()) {
-      donde.push(
-        `unaccent(lower(concat_ws(' ', p.nombre, p.marca, p.descripcion, c.nombre, a.nombre))) LIKE '%' || unaccent(lower(${p(escaparLike(filtro.q.trim()))})) || '%' ESCAPE '\\'`,
-      );
+    const terminos = terminosDeBusqueda(filtro.q);
+    if (terminos.length) {
+      const texto = condicionTerminos(TEXTO_PRODUCTO, terminos, p);
+      donde.push(texto.sql);
+      rangoTexto = `(${empiezaPor(NOMBRE_PRODUCTO, texto.marcadores[0])}) DESC, (${contieneTodos(NOMBRE_PRODUCTO, texto.marcadores)}) DESC`;
     }
     if (filtro.categoria) donde.push(`c.slug = ${p(filtro.categoria)}`);
     if (filtro.departamentoId) donde.push(`am.departamento_id = ${p(filtro.departamentoId)}::uuid`);
+    if (filtro.municipioProveedorId) donde.push(`a.municipio_id = ${p(filtro.municipioProveedorId)}::uuid`);
     if (filtro.aliadoId) donde.push(`p.aliado_id = ${p(filtro.aliadoId)}::uuid`);
+    if (filtro.marca?.trim()) donde.push(`unaccent(lower(p.marca)) = unaccent(lower(${p(filtro.marca.trim())}))`);
+    if (filtro.precioMin !== undefined) donde.push(`${PRECIO_DESDE} >= ${p(filtro.precioMin)}`);
+    if (filtro.precioMax !== undefined) donde.push(`${PRECIO_DESDE} <= ${p(filtro.precioMax)}`);
     if (filtro.ids) donde.push(`p.id = ANY(${p(filtro.ids)}::uuid[])`);
     if (filtro.destacados) donde.push('(p.destacado OR membresia_destacada(a.usuario_id))');
     if (filtro.soloDisponibles) donde.push(`${STOCK_TOTAL} > 0`);
     if (conMunicipio && filtro.soloCobertura) donde.push('cob.id IS NOT NULL');
     if (conMunicipio && filtro.distanciaMaxKm) donde.push(`${distancia} <= ${p(filtro.distanciaMaxKm)}`);
+    if (filtro.seccion === 'otros') donde.push('p.seccion_id IS NULL');
+    else if (filtro.seccion) donde.push(`p.seccion_id = ${p(filtro.seccion)}::uuid`);
+    const terminosTienda = terminosDeBusqueda(filtro.qTienda);
+    if (terminosTienda.length) donde.push(condicionTerminos(TEXTO_EN_TIENDA, terminosTienda, p).sql);
 
-    return { parametros, desde, columnas, donde: donde.join(' AND ') };
+    return { parametros, desde, columnas, donde: donde.join(' AND '), rangoTexto };
   }
 
   /** Criterio de orden (siempre con desempate por id para que la paginación sea estable). */
-  private ordenSql(filtro: FiltroListadoProductos): string {
-    // La prioridad del plan del proveedor manda; después, lo que ya había (destacado, con existencias, calificación).
-    const relevancia = `membresia_prioridad(a.usuario_id) DESC, p.destacado DESC, (${STOCK_TOTAL} > 0) DESC, p.calificacion DESC, p.nombre ASC`;
+  private ordenSql(filtro: FiltroListadoProductos, consulta?: Pick<ConsultaArmada, 'rangoTexto'>): string {
+    // La prioridad del plan del proveedor manda; con texto, después van los nombres que empiezan por / contienen lo
+    // buscado; luego lo que ya había (destacado, con existencias, calificación).
+    const texto = consulta?.rangoTexto ? `${consulta.rangoTexto}, ` : '';
+    const relevancia = `membresia_prioridad(a.usuario_id) DESC, ${texto}p.destacado DESC, (${STOCK_TOTAL} > 0) DESC, p.calificacion DESC, p.nombre ASC`;
     switch (filtro.orden ?? 'relevancia') {
+      case 'costo_total':
+        // Precio desde + envío hasta el municipio de entrega; los que no llegan, al final (sin municipio: por precio).
+        return filtro.municipioId
+          ? `(cob.id IS NULL) ASC, (${PRECIO_DESDE} + COALESCE(cob.costo_envio, 0)) ASC, p.nombre ASC, p.id`
+          : `${PRECIO_DESDE} ASC, p.nombre ASC, p.id`;
       case 'precio_asc':
         return `${PRECIO_DESDE} ASC, p.nombre ASC, p.id`;
       case 'precio_desc':
@@ -278,6 +402,7 @@ export class ProductosRepository {
       numCalificaciones: f.numCalificaciones,
       creadoEn: f.creadoEn,
       actualizadoEn: f.actualizadoEn,
+      seccionId: f.seccionId,
       aliado: {
         id: f.aliadoId,
         slug: f.aliadoSlug,

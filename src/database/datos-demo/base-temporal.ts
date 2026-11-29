@@ -4,6 +4,7 @@
  */
 import type { Pool } from 'pg';
 import type { Entorno } from '../../config/entorno.js';
+import { esMigracionDeDatosDeReferencia } from '../migrador.js';
 import { crearPool } from '../pool.js';
 
 export const BASE_TEMPORAL = 'zuagroo_datos_tmp';
@@ -20,9 +21,12 @@ export const esMigracionDatosDemo = (archivo: string): boolean => /_datos_demo\.
  */
 export const esRetiroDeComisiones = (archivo: string): boolean => archivo.startsWith('0103_retirar_comisiones.');
 
-/** Migraciones que NO se aplican al esquema temporal del generador y de su verificación. */
+/**
+ * Migraciones que NO se aplican al esquema temporal del generador y de su verificación. La `0009_datos_referencia` tampoco:
+ * copia de la `0100` la geografía y las categorías, que el generador produce por su cuenta.
+ */
 export const excluirDelEsquemaDeDemo = (archivo: string): boolean =>
-  esMigracionDatosDemo(archivo) || esRetiroDeComisiones(archivo);
+  esMigracionDatosDemo(archivo) || esRetiroDeComisiones(archivo) || esMigracionDeDatosDeReferencia(archivo);
 
 /** Tablas de referencia que crea el esquema (migración 0001): no forman parte de los datos de negocio. */
 export const TABLAS_REFERENCIA: readonly string[] = ['roles', 'permisos', 'roles_permisos', 'schema_migrations'];

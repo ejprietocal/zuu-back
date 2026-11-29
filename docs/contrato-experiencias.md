@@ -1,4 +1,4 @@
-# CONTRATO REST · Zu-Agroo Experiencias (agroturismo y turismo rural) · v1.0
+# CONTRATO REST · Zu Agro Experiencias (agroturismo y turismo rural) · v1.0
 
 > **Nota (membresías):** este contrato se escribió antes de la reestructuración del cobro. Con el contrato de membresías ([`contrato-membresias.md`](contrato-membresias.md), §4)
 > cambia lo siguiente y **manda ese documento**: `plan`, `destacado` y `destacada` ya no existen como campos editables (la migración `0105_experiencias_sin_plan` los quita);
@@ -15,12 +15,12 @@ Convenciones de Profesionales (ver `contrato-profesionales.md` §3): camelCase, 
 
 ## 0. Decisiones ya tomadas (no se reabren)
 
-1. **Quién administra:** el administrador de Zu-Agroo **y** el propietario. Hay un rol nuevo, `anfitrion` (un usuario = un rol, como en el resto de la plataforma), con su propio panel `/anfitrion/*`.
+1. **Quién administra:** el administrador de Zu Agro **y** el propietario. Hay un rol nuevo, `anfitrion` (un usuario = un rol, como en el resto de la plataforma), con su propio panel `/anfitrion/*`.
 2. **Solicitudes de visitantes:** se aceptan **sin cuenta** (nombre, teléfono, correo opcional, fecha tentativa, personas, mensaje y consentimiento de datos), con límite de envíos por IP.
 3. **Fotos:** por **enlace (URL)**, como los productos. Sin foto, el front dibuja una ilustración por tipo. No hay subida de archivos ni almacenamiento en esta entrega.
 4. **Primera versión = promoción y generación de contactos** (la propuesta §8). **No hay reservas, calendario ni pagos.** No se cobra la membresía: `plan` y `destacado` son etiquetas que gestiona el admin y pesan en el orden del catálogo. No se publican precios de membresía en la interfaz (la propuesta dice que son preliminares).
 5. **No hay envío de correos** en la plataforma (la recuperación de contraseña tampoco lo hace). Los avisos de solicitudes se ven en el panel del anfitrión (contador de «nuevas»).
-6. **Validación ≠ certificación:** `verificado` significa «información validada por Zu-Agroo» y se aclara en la interfaz (tooltip o nota) que no equivale a una certificación oficial.
+6. **Validación ≠ certificación:** `verificado` significa «información validada por Zu Agro» y se aclara en la interfaz (tooltip o nota) que no equivale a una certificación oficial.
 
 ## 1. Roles y acceso
 
@@ -172,7 +172,7 @@ Nombre con el sufijo `_datos_demo` para que `INCLUIR_DATOS_DEMO=false` la omita.
 | `/admin/experiencias/solicitudes` | admin | Bandeja global de solicitudes |
 
 - **Botón de navegación:** «Experiencias» (ícono `TentTree`) **a la derecha de «Profesionales»** en la barra de categorías del marketplace; también en el menú del celular (sección «Más») y en el pie.
-- **Aviso de responsabilidad** visible en el perfil: la solicitud no confirma disponibilidad ni reserva y el pago, si lo hay, se acuerda directamente con el establecimiento; Zu-Agroo no gestiona reservas ni cobros.
+- **Aviso de responsabilidad** visible en el perfil: la solicitud no confirma disponibilidad ni reserva y el pago, si lo hay, se acuerda directamente con el establecimiento; Zu Agro no gestiona reservas ni cobros.
 - **Registro:** nueva opción «Quiero ofrecer experiencias» (`?rol=anfitrion` la preselecciona). El login de demostración suma el acceso «Anfitrión».
 - **SEO:** perfil con título y descripción dinámicos y `noindex` en los paneles (patrón de `Seo`/`ruta()`); `/experiencias` entra al `sitemap.xml`.
 - **Modo mock y modo API** con la misma lógica: servicios en `core/api/experiencias.service.ts`; implementación mock en `mocks/` y HTTP en `core/http/`, enlazadas en `provide-mocks.ts` y `provide-http-api.ts`.

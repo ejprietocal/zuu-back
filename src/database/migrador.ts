@@ -28,6 +28,14 @@ const huellaDe = (sql: string): string => createHash('sha256').update(sql).diges
 export const esMigracionDeDatosDemo = (archivo: string): boolean => /_datos_demo\./.test(archivo);
 
 /**
+ * `true` si es la migración de datos de referencia (`0009_datos_referencia`: departamentos, municipios y categorías, copia de
+ * los de la 0100). NO es de demostración y corre siempre; solo la omiten las pruebas que cuentan con el juego pequeño de
+ * seeds/data (3 departamentos y 8 municipios) y el generador histórico de la 0100.
+ */
+export const esMigracionDeDatosDeReferencia = (archivo: string): boolean =>
+  archivo.startsWith('0009_datos_referencia.');
+
+/**
  * Por defecto se aplican TODAS las migraciones, incluida la de datos de demostración. Con `INCLUIR_DATOS_DEMO=false`
  * se omite (un entorno real sin datos ficticios, o las pruebas que dependen del juego de datos pequeño).
  */

@@ -428,7 +428,7 @@ export class ControlEstablecimientoDto {
   @MaxLength(2000, { message: 'Máximo 300 caracteres' })
   motivo?: string;
 
-  @ApiPropertyOptional({ description: 'Información validada por Zu-Agroo (no es una certificación oficial).' })
+  @ApiPropertyOptional({ description: 'Información validada por Zu Agro (no es una certificación oficial).' })
   @IsOptional()
   @IsBoolean({ message: 'Debe ser verdadero o falso' })
   verificado?: boolean;

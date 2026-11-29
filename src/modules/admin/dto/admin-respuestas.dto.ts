@@ -90,7 +90,7 @@ export class ResumenAdminDto {
   ventasPorPeriodo: FilaVentasDto[];
   ventasPorAliado: FilaVentasDto[];
   ventasPorCategoria: FilaVentasDto[];
-  /** Membresías: el único ingreso de Zu-Agroo (no hay comisión por pedido). */
+  /** Membresías: el único ingreso de Zu Agro (no hay comisión por pedido). */
   membresias: ResumenAdminMembresiasDto;
   atencion: ResumenAdminAtencionDto;
 }

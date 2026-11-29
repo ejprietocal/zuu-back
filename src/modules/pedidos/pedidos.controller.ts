@@ -48,7 +48,7 @@ export class PedidosController {
       'El comprador envía el carrito de UN proveedor (un carrito con varias tiendas se parte en un pedido por tienda). ' +
       'Valida que la tienda esté aprobada, que los productos y unidades sean suyos, el stock (`SIN_STOCK`), que entregue en el ' +
       'municipio (`SIN_COBERTURA`) y la dirección de entrega (`DIRECCION_REQUERIDA`). Calcula el precio con descuento por volumen, ' +
-      'suma el transporte de la tienda hasta el municipio y congela la comisión de Zu-Agroo (aliado → categoría → operación → global) ' +
+      'suma el transporte de la tienda hasta el municipio y congela la comisión de Zu Agro (aliado → categoría → operación → global) ' +
       'en estado `pendiente`. Nace en estado «Creado» con su evento inicial y un código consecutivo `ZA-AAAA-NNNN`; ' +
       'todo ocurre en una sola transacción.',
   })

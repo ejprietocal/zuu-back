@@ -12,6 +12,8 @@
 -- profesional_contactos y profesional_municipios (tablas de la 0003 con FK a tablas de esta lista; sin ellas, TRUNCATE falla). Ajuste de
 -- Experiencias: incluye también establecimientos, experiencias, experiencia_solicitudes y establecimiento_eventos (tablas de la 0004).
 -- Membresías: incluye membresia_pagos, membresia_planes y membresias (tablas de la 0005; membresia_config es configuración y no se vacía).
+-- Catálogo por tienda: incluye catalogo_secciones (tabla de la 0007, con FK a aliados).
+-- Transporte: incluye transportador_zonas y flete_solicitudes (tablas de la 0008, con FK a transportadores y municipios).
 -- El vaciado es dinámico: solo trunca las tablas de esta lista que existen (ver el bloque DO más abajo).
 -- Si se regenera, construirDown() las incluye solo (lista dinámica de tablas de negocio).
 -- =============================================================================
@@ -31,6 +33,7 @@ BEGIN
       'public.aliado_cobertura',
       'public.aliados',
       'public.calificaciones',
+      'public.catalogo_secciones',
       'public.categorias',
       'public.comision_config',
       'public.comisiones',
@@ -42,6 +45,7 @@ BEGIN
       'public.experiencia_solicitudes',
       'public.experiencias',
       'public.favoritos',
+      'public.flete_solicitudes',
       'public.inventarios',
       'public.liquidaciones',
       'public.lista_recurrente_items',
@@ -63,6 +67,7 @@ BEGIN
       'public.profesionales',
       'public.registros_diarios_postura',
       'public.servicios',
+      'public.transportador_zonas',
       'public.transportadores',
       'public.usuarios',
       'public.usuarios_roles',

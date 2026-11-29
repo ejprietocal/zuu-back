@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsEmail, IsIn, IsNotEmpty, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
 import { UsuarioDto } from '../../usuarios/dto/usuario.dto.js';
+import { MAX_CLAVE, MAX_EMAIL, MAX_NOMBRE, MIN_CLAVE } from '../../usuarios/reglas-cuenta.js';
 
 export class LoginDto {
   @ApiProperty({ description: 'Correo del usuario.', example: 'admin@demo.zuagroo.test' })
@@ -19,12 +20,12 @@ export class RegistroDto {
   @ApiProperty({ example: 'Carlos Muñoz' })
   @IsString({ message: 'Debe ser texto' })
   @IsNotEmpty({ message: 'Obligatorio' })
-  @MaxLength(120, { message: 'Máximo 120 caracteres' })
+  @MaxLength(MAX_NOMBRE, { message: `Máximo ${MAX_NOMBRE} caracteres` })
   nombre: string;
 
   @ApiProperty({ example: 'carlos@correo.test' })
   @IsEmail({}, { message: 'Correo no válido' })
-  @MaxLength(254, { message: 'Máximo 254 caracteres' })
+  @MaxLength(MAX_EMAIL, { message: `Máximo ${MAX_EMAIL} caracteres` })
   email: string;
 
   @ApiProperty({ example: '+57 300 555 0100' })
@@ -32,18 +33,21 @@ export class RegistroDto {
   @MaxLength(30, { message: 'Máximo 30 caracteres' })
   telefono: string;
 
-  @ApiProperty({ description: 'Mínimo 8 caracteres.', minLength: 8, example: 'una-clave-segura' })
+  @ApiProperty({ description: `Mínimo ${MIN_CLAVE} caracteres.`, minLength: MIN_CLAVE, example: 'una-clave-segura' })
   @IsString({ message: 'Debe ser texto' })
-  @MaxLength(128, { message: 'Máximo 128 caracteres' })
+  @MaxLength(MAX_CLAVE, { message: `Máximo ${MAX_CLAVE} caracteres` })
   password: string;
 
   @ApiProperty({
-    enum: ['comprador', 'vendedor', 'anfitrion'],
+    enum: ['comprador', 'vendedor', 'anfitrion', 'transportador'],
     description:
-      'Un vendedor crea además su tienda y un anfitrión de experiencias su establecimiento, ambos pendientes de aprobación.',
+      'Un vendedor crea además su tienda y un anfitrión de experiencias su establecimiento, ambos pendientes de aprobación. ' +
+      'Un transportador recibe su perfil de transporte (vacío) al abrir su panel por primera vez.',
   })
-  @IsIn(['comprador', 'vendedor', 'anfitrion'], { message: 'Debe ser comprador, vendedor o anfitrion' })
-  rol: 'comprador' | 'vendedor' | 'anfitrion';
+  @IsIn(['comprador', 'vendedor', 'anfitrion', 'transportador'], {
+    message: 'Debe ser comprador, vendedor, anfitrion o transportador',
+  })
+  rol: 'comprador' | 'vendedor' | 'anfitrion' | 'transportador';
 
   @ApiProperty({ description: 'Municipio de la finca o de la tienda.', format: 'uuid' })
   @IsUUID('all', { message: 'Debe ser un identificador válido' })
