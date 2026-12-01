@@ -25,6 +25,8 @@ export interface FiltroListadoProductos {
   /** Municipio donde está el proveedor. */
   municipioProveedorId?: string;
   aliadoId?: string;
+  /** Productos de cualquiera de estos proveedores (filtro «Proveedor» del buscador). */
+  aliadoIds?: string[];
   /** Marca exacta (sin distinguir mayúsculas ni tildes). */
   marca?: string;
   /** Rango del «precio desde» (la unidad más barata). */
@@ -142,8 +144,10 @@ const TEXTO_EN_TIENDA = `unaccent(lower(concat_ws(' ', p.nombre, p.marca, p.desc
 /** Texto donde busca `q` (ya en minúsculas y sin tildes). */
 export const TEXTO_PRODUCTO = `unaccent(lower(concat_ws(' ', p.nombre, p.marca, p.descripcion, c.nombre, a.nombre)))`;
 export const NOMBRE_PRODUCTO = 'unaccent(lower(p.nombre))';
-/** Máximo de tiendas y marcas que devuelve cada faceta. */
+/** Máximo de marcas que devuelve su faceta. */
 const MAX_FACETA = 50;
+/** Máximo de tiendas de su faceta (el filtro de proveedores tiene buscador: conviene traer más). */
+const MAX_TIENDAS = 100;
 
 /** Consulta armada: parámetros, FROM, columnas, WHERE y, si hubo texto, el criterio de relevancia por nombre. */
 interface ConsultaArmada {
@@ -214,10 +218,10 @@ export class ProductosRepository {
         'ad.nombre, am.nombre',
       ),
       agrupar<FacetaTiendaDto>(
-        sin('aliadoId'),
-        'a.id, a.slug, a.nombre',
-        'a.id, a.slug, a.nombre',
-        `total DESC, a.nombre LIMIT ${MAX_FACETA}`,
+        sin('aliadoId', 'aliadoIds'),
+        'a.id, a.slug, a.nombre, am.nombre AS municipio_nombre, ad.nombre AS departamento_nombre',
+        'a.id, a.slug, a.nombre, am.nombre, ad.nombre',
+        `total DESC, a.nombre LIMIT ${MAX_TIENDAS}`,
       ),
       agrupar<FacetaMarcaDto>(sin('marca'), 'p.marca AS nombre', 'p.marca', `total DESC, p.marca LIMIT ${MAX_FACETA}`, `AND p.marca <> ''`),
       this.db.filas<RangoPrecioDto>(
@@ -226,7 +230,33 @@ export class ProductosRepository {
         rango.parametros,
       ),
     ]);
+    await this.agregarTiendasElegidas(tiendas, [filtro.aliadoId, ...(filtro.aliadoIds ?? [])], opciones);
     return { total, categorias, departamentos, municipios, tiendas, marcas, precio: { min: precio?.min ?? null, max: precio?.max ?? null } };
+  }
+
+  /**
+   * Las tiendas elegidas en el filtro que no salieron en la faceta (sin productos con los demás filtros, o fuera del
+   * tope) se agregan al final con `total` 0: así el filtro puede nombrarlas y quitarlas. Solo las visibles al público.
+   */
+  private async agregarTiendasElegidas(
+    tiendas: FacetaTiendaDto[],
+    elegidas: (string | undefined)[],
+    opciones: OpcionesVisibilidad,
+  ): Promise<void> {
+    const faltan = [...new Set(elegidas.filter((id): id is string => !!id))].filter((id) => !tiendas.some((t) => t.id === id));
+    if (!faltan.length) return;
+    const visibles = opciones.soloAprobados ? `AND a.estado = 'aprobado' AND membresia_expone(a.usuario_id)` : '';
+    tiendas.push(
+      ...(await this.db.filas<FacetaTiendaDto>(
+        `SELECT a.id, a.slug, a.nombre, am.nombre AS municipio_nombre, ad.nombre AS departamento_nombre, 0 AS total
+           FROM aliados a
+           JOIN municipios am ON am.id = a.municipio_id
+           JOIN departamentos ad ON ad.id = am.departamento_id
+          WHERE a.id = ANY($1::uuid[]) ${visibles}
+          ORDER BY a.nombre`,
+        [faltan],
+      )),
+    );
   }
 
   /** Por UUID o slug. Solo productos activos. */
@@ -339,6 +369,7 @@ export class ProductosRepository {
     if (filtro.departamentoId) donde.push(`am.departamento_id = ${p(filtro.departamentoId)}::uuid`);
     if (filtro.municipioProveedorId) donde.push(`a.municipio_id = ${p(filtro.municipioProveedorId)}::uuid`);
     if (filtro.aliadoId) donde.push(`p.aliado_id = ${p(filtro.aliadoId)}::uuid`);
+    if (filtro.aliadoIds?.length) donde.push(`p.aliado_id = ANY(${p(filtro.aliadoIds)}::uuid[])`);
     if (filtro.marca?.trim()) donde.push(`unaccent(lower(p.marca)) = unaccent(lower(${p(filtro.marca.trim())}))`);
     if (filtro.precioMin !== undefined) donde.push(`${PRECIO_DESDE} >= ${p(filtro.precioMin)}`);
     if (filtro.precioMax !== undefined) donde.push(`${PRECIO_DESDE} <= ${p(filtro.precioMax)}`);

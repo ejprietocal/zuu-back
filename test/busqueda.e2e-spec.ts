@@ -31,6 +31,14 @@ interface Pagina {
   meta: { total: number };
 }
 
+interface Tienda {
+  id: string;
+  slug: string;
+  total: number;
+  municipioNombre: string;
+  departamentoNombre: string;
+}
+
 const precioDesde = (p: Producto) => Math.min(...p.unidades.map((u) => u.precio));
 
 describe.skipIf(!base)('Buscador y filtros (e2e)', () => {
@@ -163,6 +171,21 @@ describe.skipIf(!base)('Buscador y filtros (e2e)', () => {
       expect(precios).toEqual([...precios].sort((x, y) => x - y));
     });
 
+    it('varios proveedores: productos de cualquiera de ellos (y se suma a `aliado`)', async () => {
+      const tiendas = (await http.get(`${API}/productos/facetas`).expect(200)).body.tiendas as Tienda[];
+      const t = (slug: string) => tiendas.find((x) => x.slug === slug)!;
+      const dos = await productos(`aliados=${t('san-isidro').id},${t('la-esperanza').id}`);
+      expect(new Set(dos.data.map((p) => p.aliado.slug))).toEqual(new Set(['san-isidro', 'la-esperanza']));
+      expect(dos.meta.total).toBe(t('san-isidro').total + t('la-esperanza').total);
+
+      const mezcla = await productos(`aliado=${t('granja-cundi').id}&aliados=${t('san-isidro').id}`);
+      expect(new Set(mezcla.data.map((p) => p.aliado.slug))).toEqual(new Set(['granja-cundi', 'san-isidro']));
+      expect((await productos('aliados=')).meta.total).toBe((await productos('')).meta.total);
+
+      const malo = await http.get(`${API}/productos?aliados=x,${t('san-isidro').id}`).expect(400);
+      expect(Object.keys(malo.body.detalles)).toContain('aliados');
+    });
+
     it('valida los filtros nuevos', async () => {
       const res = await http
         .get(`${API}/productos?precioMin=-5&precioMax=mucho&municipioProveedor=x&orden=barato`)
@@ -194,6 +217,19 @@ describe.skipIf(!base)('Buscador y filtros (e2e)', () => {
       expect(tiendas).toEqual(['granja-cundi', 'la-esperanza', 'san-isidro']);
       expect(res.body.tiendas.reduce((s: number, t: { total: number }) => s + t.total, 0)).toBe(total);
       expect(res.body.marcas.every((m: { nombre: string }) => m.nombre !== '')).toBe(true);
+    });
+
+    it('tiendas ignora el filtro de proveedores, dice dónde está cada una y siempre trae las elegidas', async () => {
+      const libre = (await http.get(`${API}/productos/facetas`).expect(200)).body as { tiendas: Tienda[] };
+      const t = (slug: string) => libre.tiendas.find((x) => x.slug === slug)!;
+      const res = await http.get(`${API}/productos/facetas?aliados=${t('san-isidro').id},${t('la-esperanza').id}`).expect(200);
+      expect(res.body.tiendas.map((x: Tienda) => x.slug).sort()).toEqual(libre.tiendas.map((x) => x.slug).sort());
+      expect(res.body.total).toBe(t('san-isidro').total + t('la-esperanza').total);
+      expect(t('san-isidro')).toMatchObject({ municipioNombre: 'Rionegro', departamentoNombre: 'Antioquia' });
+
+      // Elegida pero sin productos con los demás filtros: viene igual, con 0, para poder quitarla.
+      const vacia = await http.get(`${API}/productos/facetas?q=nada-de-esto-existe&aliados=${t('san-isidro').id}`).expect(200);
+      expect(vacia.body.tiendas).toEqual([expect.objectContaining({ slug: 'san-isidro', total: 0, municipioNombre: 'Rionegro' })]);
     });
 
     it('ubicación del proveedor: departamentos sin su filtro y municipios del departamento elegido', async () => {

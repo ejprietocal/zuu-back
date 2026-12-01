@@ -15,6 +15,12 @@ import { ProductosRepository, type FiltroListadoProductos } from './productos.re
 
 const PUBLICO = { soloAprobados: true } as const;
 
+/** `aliado` y `aliados` juntos, sin repetir; `undefined` si no hay ninguno (no filtra). */
+function proveedores(uno: string | undefined, varios: string[] | undefined): string[] | undefined {
+  const lista = [...new Set([uno, ...(varios ?? [])].filter((id): id is string => !!id).map((id) => id.toLowerCase()))];
+  return lista.length ? lista : undefined;
+}
+
 /** Traduce los query params públicos al filtro del repositorio. Un rango de precio invertido se corrige solo. */
 export function aFiltroListado(filtro: FiltroFacetasDto): FiltroListadoProductos {
   let { precioMin, precioMax } = filtro;
@@ -24,7 +30,7 @@ export function aFiltroListado(filtro: FiltroFacetasDto): FiltroListadoProductos
     categoria: filtro.categoria,
     departamentoId: filtro.departamento,
     municipioProveedorId: filtro.municipioProveedor,
-    aliadoId: filtro.aliado,
+    aliadoIds: proveedores(filtro.aliado, filtro.aliados),
     marca: filtro.marca,
     precioMin,
     precioMax,

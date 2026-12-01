@@ -17,6 +17,13 @@ import { BooleanoQuery } from '../../../common/decorators/booleano-query.decorat
 import { PaginacionDto } from '../../../common/dto/paginacion.dto.js';
 import { AliadoResumenDto } from '../../aliados/dto/aliado-resumen.dto.js';
 
+/** `a, b,,c` → `['a', 'b', 'c']` (query params con listas separadas por coma). */
+const listaCsv = (valor: string): string[] =>
+  valor
+    .split(',')
+    .map((id) => id.trim())
+    .filter(Boolean);
+
 export class InventarioDto {
   cantidad: number;
   /** Con esta cantidad o menos se considera «bajo inventario». */
@@ -155,10 +162,23 @@ export class FiltroProductosDto extends PaginacionDto {
   @IsUUID('all', { message: 'Debe ser un identificador válido' })
   municipioProveedor?: string;
 
-  @ApiPropertyOptional({ description: 'UUID de la tienda (aliado).', format: 'uuid' })
+  @ApiPropertyOptional({ description: 'UUID de la tienda (aliado). Para varias, `aliados`.', format: 'uuid' })
   @IsOptional()
   @IsUUID('all', { message: 'Debe ser un identificador válido' })
   aliado?: string;
+
+  @ApiPropertyOptional({
+    description:
+      'Uno o varios proveedores (tiendas): UUID separados por coma, máximo 50. Devuelve los productos de CUALQUIERA de ' +
+      'ellos. Se suma a `aliado` si vienen los dos; una lista vacía (`aliados=`) no filtra.',
+    example: 'c1d2e3f4-0000-4000-8000-000000000001,c1d2e3f4-0000-4000-8000-000000000002',
+  })
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? listaCsv(value) : value))
+  @IsArray({ message: 'Debe ser una lista de identificadores' })
+  @ArrayMaxSize(50, { message: 'Máximo 50 proveedores' })
+  @IsUUID('all', { each: true, message: 'Cada elemento debe ser un identificador válido' })
+  aliados?: string[];
 
   @ApiPropertyOptional({ description: 'Marca exacta (sin distinguir mayúsculas ni tildes).', example: 'NutriPostura' })
   @IsOptional()
@@ -193,14 +213,7 @@ export class FiltroProductosDto extends PaginacionDto {
     example: 'c1d2e3f4-0000-4000-8000-000000000001,c1d2e3f4-0000-4000-8000-000000000002',
   })
   @IsOptional()
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string'
-      ? value
-          .split(',')
-          .map((id) => id.trim())
-          .filter(Boolean)
-      : value,
-  )
+  @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? listaCsv(value) : value))
   @IsArray({ message: 'Debe ser una lista de identificadores' })
   @ArrayMaxSize(100, { message: 'Máximo 100 identificadores' })
   @IsUUID('all', { each: true, message: 'Cada elemento debe ser un identificador válido' })
@@ -264,6 +277,9 @@ export class FacetaTiendaDto {
   id: string;
   slug: string;
   nombre: string;
+  /** Dónde está la tienda, para distinguir proveedores de nombre parecido en el filtro. */
+  municipioNombre: string;
+  departamentoNombre: string;
   total: number;
 }
 
@@ -281,7 +297,7 @@ export class RangoPrecioDto {
 /**
  * Opciones de cada filtro con cuántos productos quedarían. Cada faceta se calcula con TODOS los demás filtros pero sin
  * el suyo (así se ven las alternativas): `categorias` ignora `categoria`; `departamentos` ignora `departamento` y
- * `municipioProveedor`; `municipios` ignora `municipioProveedor`; `tiendas` ignora `aliado`; `marcas` ignora `marca`;
+ * `municipioProveedor`; `municipios` ignora `municipioProveedor`; `tiendas` ignora `aliado` y `aliados`; `marcas` ignora `marca`;
  * `precio` ignora `precioMin` y `precioMax`. `total` sí aplica todos.
  */
 export class FacetasProductosDto {
@@ -291,7 +307,10 @@ export class FacetasProductosDto {
   departamentos: FacetaDepartamentoDto[];
   /** Municipios de los proveedores (si hay `departamento`, solo los de ese departamento). */
   municipios: FacetaMunicipioDto[];
-  /** Hasta 50 tiendas, las de más productos primero. */
+  /**
+   * Hasta 100 tiendas, las de más productos primero. Las elegidas en `aliado`/`aliados` siempre vienen (al final y con
+   * `total` 0 si con los demás filtros no les queda ningún producto), para poder verlas y quitarlas.
+   */
   tiendas: FacetaTiendaDto[];
   /** Hasta 50 marcas (sin las vacías), las de más productos primero. */
   marcas: FacetaMarcaDto[];
