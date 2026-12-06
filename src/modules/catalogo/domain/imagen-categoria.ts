@@ -6,6 +6,7 @@
  * `version` cambia en cada subida (secuencia de la base, nunca se repite), así que la URL puede cachearse un año.
  */
 import { RAIZ_API } from '../../../app.setup.js';
+import { etagDeVersion } from '../../../common/archivos/servir-foto.js';
 
 export type OrigenImagenCategoria = 'subida' | 'enlace';
 
@@ -33,30 +34,11 @@ export function imagenCategoria(c: FuenteImagenCategoria): string | null {
   return c.imagenEnlace || null;
 }
 
-/** ETag fuerte de una versión de la foto: `"v3"`. */
-export const etagImagenCategoria = (version: number): string => `"v${version}"`;
+/** ETag fuerte de una versión de la foto: `"v3"` (el mismo de toda foto servida, ver `common/archivos/servir-foto.ts`). */
+export const etagImagenCategoria = etagDeVersion;
 
-/** Versiones que el cliente dice tener en `If-None-Match` (`"v3"`, `W/"v3"`, listas separadas por comas o `*`). */
-export interface VersionesConocidas {
-  /** `If-None-Match: *` (cualquier versión sirve). */
-  todas: boolean;
-  versiones: number[];
-}
-
-const ETAG_VERSION = /^(?:W\/)?"v(\d{1,9})"$/;
-
-export function versionesConocidas(ifNoneMatch: string | undefined): VersionesConocidas {
-  const partes = (ifNoneMatch ?? '')
-    .split(',')
-    .map((p) => p.trim())
-    .filter(Boolean);
-  const versiones = partes.flatMap((p) => {
-    const m = ETAG_VERSION.exec(p);
-    return m ? [Number(m[1])] : [];
-  });
-  return { todas: partes.includes('*'), versiones };
-}
-
-/** `true` si el cliente ya tiene esta versión en caché: se responde `304` sin enviar los bytes. */
-export const clienteTieneVersion = (conocidas: VersionesConocidas, version: number): boolean =>
-  conocidas.todas || conocidas.versiones.includes(version);
+export {
+  clienteTieneVersion,
+  versionesConocidas,
+  type VersionesConocidas,
+} from '../../../common/archivos/servir-foto.js';

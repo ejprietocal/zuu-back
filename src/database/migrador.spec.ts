@@ -90,8 +90,9 @@ describe('migraciones de la Entrega 2A (profesionales)', () => {
   it('la 0100.down vacía TODAS las tablas de negocio de las migraciones de esquema (si no, TRUNCATE falla por las FK)', async () => {
     const migraciones = await leerMigraciones(directorio, () => false);
     const esquema = migraciones.filter((m) => !esMigracionDeDatosDemo(`${m.version}_${m.nombre}.up.sql`));
-    // `membresia_config` es la configuración general (una sola fila): la 0100.down no la vacía.
-    const referencia = ['roles', 'permisos', 'roles_permisos', 'membresia_config'];
+    // `membresia_config` es la configuración general (una sola fila): la 0100.down no la vacía. Tampoco la configuración ni
+    // las diapositivas del carrusel de la portada (0011: no tienen FK a tablas de negocio); sí sus fotos subidas (FK a usuarios).
+    const referencia = ['roles', 'permisos', 'roles_permisos', 'membresia_config', 'portada_config', 'portada_slides'];
     const tablas = esquema.flatMap((m) => tablasDe(m.up)).filter((t) => !referencia.includes(t));
     const truncadas = [...leer('0100_datos_demo.down.sql').matchAll(/public\.(\w+)/g)].map((m) => m[1]);
     expect(tablas).toEqual(expect.arrayContaining(['profesional_municipios', 'profesional_contactos']));

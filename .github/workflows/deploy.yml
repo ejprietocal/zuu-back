@@ -1,8 +1,9 @@
 name: Publicar imagen (GHCR) y redesplegar en Easypanel
 
-# OPCIONAL. Solo se usa si Easypanel despliega desde una IMAGEN (ghcr.io/<dueño>/zuu-back:latest).
-# Si Easypanel construye directo desde el repositorio con el Dockerfile (recomendado), este workflow no hace falta.
-# Se lanza a mano desde la pestaña Actions; para que corra en cada push a main, agrega  push: { branches: [main] }.
+# OPCIONAL Y MANUAL. El despliegue automático de cada push a main lo hace ci.yml (job «Desplegar en Easypanel»), que
+# llama al webhook de Easypanel solo si el CI pasa: ver docs/despliegue-automatico.md.
+# Este workflow solo sirve si la app de Easypanel despliega desde una IMAGEN (ghcr.io/<dueño>/zuu-back:latest) en lugar de
+# construir desde GitHub: construye la imagen, la publica en GHCR y llama al mismo webhook. Se lanza a mano (pestaña Actions).
 on:
   workflow_dispatch:
 

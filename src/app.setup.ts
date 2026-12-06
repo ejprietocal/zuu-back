@@ -68,6 +68,7 @@ export function configurarSwagger(app: INestApplication): void {
     .addBearerAuth({ type: 'http', scheme: 'bearer', bearerFormat: 'JWT' })
     .addTag('Auth', 'Registro, inicio de sesión, renovación de sesión y perfil.')
     .addTag('Catálogo', 'Categorías (con su foto de portada), departamentos y municipios.')
+    .addTag('Portada', 'Carrusel de la portada del marketplace: diapositivas activas y su foto de fondo.')
     .addTag('Productos', 'Búsqueda, detalle, comparador de proveedores y productos relacionados.')
     .addTag('Aliados (tiendas)', 'Tiendas de los vendedores.')
     .addTag('Pedidos', 'Pedidos, línea de tiempo y cambios de estado.')

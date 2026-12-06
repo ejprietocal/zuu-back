@@ -15,6 +15,8 @@
 -- Catálogo por tienda: incluye catalogo_secciones (tabla de la 0007, con FK a aliados).
 -- Transporte: incluye transportador_zonas y flete_solicitudes (tablas de la 0008, con FK a transportadores y municipios).
 -- Fotos de categorías: incluye categoria_imagenes (tabla de la 0010, con FK a categorias y usuarios).
+-- Portada: incluye portada_slide_imagenes (tabla de la 0011, con FK a usuarios). portada_config y portada_slides son
+-- configuración y contenido del carrusel (sin FK a tablas de esta lista): no se vacían.
 -- El vaciado es dinámico: solo trunca las tablas de esta lista que existen (ver el bloque DO más abajo).
 -- Si se regenera, construirDown() las incluye solo (lista dinámica de tablas de negocio).
 -- =============================================================================
@@ -61,6 +63,7 @@ BEGIN
       'public.pedido_eventos',
       'public.pedido_items',
       'public.pedidos',
+      'public.portada_slide_imagenes',
       'public.producto_precios_volumen',
       'public.producto_unidades',
       'public.productos',

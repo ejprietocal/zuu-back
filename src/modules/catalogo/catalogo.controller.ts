@@ -11,25 +11,15 @@ import {
 } from '@nestjs/swagger';
 import { SkipThrottle } from '@nestjs/throttler';
 import type { Response } from 'express';
+import { responderFoto, versionesConocidas } from '../../common/archivos/servir-foto.js';
 import { Publica } from '../../common/decorators/public.decorator.js';
 import { ErrorApiDto } from '../../common/dto/error-api.dto.js';
 import { ErroresCatalogo } from './catalogo.errores.js';
 import { CatalogoRepository } from './catalogo.repository.js';
-import { clienteTieneVersion, etagImagenCategoria, versionesConocidas } from './domain/imagen-categoria.js';
 import { CategoriaDto, DepartamentoDto, FiltroMunicipiosDto, MunicipioDetalleDto } from './dto/catalogo.dto.js';
 
 /** Un slug de categoría (`avicultura`, `ganaderia`…). Cualquier otra cosa es una categoría que no existe. */
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-
-/**
- * Cabeceras de la foto de una categoría. La URL lleva la versión (`?v=`), así que se puede cachear un año sin revalidar.
- * `Cross-Origin-Resource-Policy: cross-origin` reemplaza el `same-origin` que pone helmet: el front vive en otro subdominio
- * y, sin esto, el navegador bloquea la imagen.
- */
-const CABECERAS_IMAGEN = {
-  'Cache-Control': 'public, max-age=31536000, immutable',
-  'Cross-Origin-Resource-Policy': 'cross-origin',
-} as const;
 
 @ApiTags('Catálogo')
 @Publica()
@@ -79,13 +69,8 @@ export class CatalogoController {
     const imagen = await this.repo.imagenSubida(slug, conocidas);
     if (imagen === undefined) throw ErroresCatalogo.categoriaNoEncontrada();
     if (imagen === null) throw ErroresCatalogo.imagenNoEncontrada();
-
-    res.set({ ...CABECERAS_IMAGEN, ETag: etagImagenCategoria(imagen.version) });
-    if (clienteTieneVersion(conocidas, imagen.version) || !imagen.datos) {
-      res.status(HttpStatus.NOT_MODIFIED).end();
-      return;
-    }
-    res.status(HttpStatus.OK).type(imagen.tipo).send(imagen.datos);
+    // Cabeceras de caché (un año: la URL lleva la versión), ETag, `Cross-Origin-Resource-Policy: cross-origin` y 304.
+    responderFoto(res, imagen, conocidas);
   }
 
   @Get('departamentos')

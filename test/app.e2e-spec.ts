@@ -53,6 +53,9 @@ describe.skipIf(!base)('API Zu Agro (e2e)', () => {
     it('GET /health confirma que la API y PostgreSQL responden', async () => {
       const res = await http.get(`${API}/health`).expect(200);
       expect(res.body).toMatchObject({ estado: 'ok', baseDeDatos: 'ok' });
+      // El commit desplegado (en pruebas, sin GIT_SHA, «dev») y cuándo arrancó el proceso.
+      expect(res.body.version).toEqual(expect.any(String));
+      expect(Number.isNaN(Date.parse(res.body.iniciadaEn))).toBe(false);
     });
 
     it('envía cabeceras de seguridad (helmet) y permite CORS al front de Angular', async () => {

@@ -22,8 +22,13 @@ RUN npm run build && npm prune --omit=dev
 
 # ---- 2) Ejecutar ----
 FROM node:22-alpine AS runtime
+# Commit con el que se construyó (Easypanel lo pasa al construir desde GitHub). Lo muestra GET /api/v1/health como
+# `version`: así el despliegue automático (ci.yml → desplegar) confirma que producción ya corre el commit nuevo.
+ARG GIT_SHA=dev
+LABEL org.opencontainers.image.revision="$GIT_SHA"
 ENV NODE_ENV=production \
-    PORT=3000
+    PORT=3000 \
+    GIT_SHA=$GIT_SHA
 WORKDIR /app
 
 COPY --from=build --chown=node:node /app/node_modules ./node_modules

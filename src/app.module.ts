@@ -18,6 +18,7 @@ import { FavoritosModule } from './modules/favoritos/favoritos.module.js';
 import { MembresiasModule } from './modules/membresias/membresias.module.js';
 import { MiTiendaModule } from './modules/mi-tienda/mi-tienda.module.js';
 import { PedidosModule } from './modules/pedidos/pedidos.module.js';
+import { PortadaModule } from './modules/portada/portada.module.js';
 import { ProfesionalesModule } from './modules/profesionales/profesionales.module.js';
 import { ProductosModule } from './modules/productos/productos.module.js';
 import { SaludModule } from './modules/salud/salud.module.js';
@@ -47,6 +48,7 @@ import { UsuariosModule } from './modules/usuarios/usuarios.module.js';
     ExperienciasModule,
     MembresiasModule,
     TransporteModule,
+    PortadaModule,
     AdminModule,
     SaludModule,
   ],

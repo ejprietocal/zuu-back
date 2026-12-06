@@ -5,6 +5,8 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  # A mano desde la pestaña Actions (p. ej. para volver a desplegar main).
+  workflow_dispatch:
 
 jobs:
   lint-pruebas-build:
@@ -35,6 +37,10 @@ jobs:
       - name: Las migraciones viajan en dist (la imagen Docker las necesita)
         shell: bash
         run: diff <(ls src/database/migrations) <(ls dist/database/migrations)
+
+      # La misma imagen que construirá Easypanel: si el Dockerfile falla, no se despliega.
+      - name: Construir la imagen
+        run: docker build --build-arg GIT_SHA=${{ github.sha }} -t zuu-back:ci .
 
   # Pruebas de integración contra un PostgreSQL real (migraciones + datos + endpoints)
   e2e:
@@ -77,3 +83,64 @@ jobs:
             echo "::error::Hay pruebas e2e omitidas (¿no se pudo crear la base desechable?)."
             exit 1
           fi
+
+  # ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  # Despliegue automático en Easypanel: en un push a main (o a mano) y solo si TODO lo anterior pasó (un CI rojo no despliega).
+  # Llama al webhook de despliegue de la app en Easypanel, que reconstruye desde GitHub, y espera a que la API responda
+  # con este commit en GET /health (`version`). Configuración (una vez): ver docs/despliegue-automatico.md.
+  #   - Secret  EASYPANEL_DEPLOY_URL  (Settings → Environments → production): «Deploy webhook» de la app en Easypanel.
+  #   - Variable URL_SALUD_API (opcional, mismo entorno): por defecto la API actual de producción.
+  # ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  desplegar:
+    name: Desplegar en Easypanel
+    needs: [lint-pruebas-build, e2e]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 30
+    # Un despliegue a la vez; si llegan dos pushes seguidos, el segundo espera (no cancela uno a medias).
+    concurrency:
+      group: despliegue-produccion-api
+      cancel-in-progress: false
+    env:
+      URL_SALUD_API: ${{ vars.URL_SALUD_API || 'https://api-zu-agroo.teslo-server-oracle.com/api/v1/health' }}
+    steps:
+      - name: Pedir el despliegue a Easypanel
+        id: disparar
+        env:
+          EASYPANEL_DEPLOY_URL: ${{ secrets.EASYPANEL_DEPLOY_URL }}
+        run: |
+          if [ -z "$EASYPANEL_DEPLOY_URL" ]; then
+            echo "::error::Falta el secret EASYPANEL_DEPLOY_URL en el environment 'production' (Settings → Environments → production → Secrets): es el Deploy Webhook de la app de la API en Easypanel."
+            exit 1
+          fi
+          echo "desde=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+          curl -fsS --retry 3 --retry-delay 10 --retry-all-errors -X POST "$EASYPANEL_DEPLOY_URL" -o /dev/null
+          echo "pedido=si" >> "$GITHUB_OUTPUT"
+          echo "Despliegue de ${GITHUB_SHA::7} pedido a Easypanel."
+
+      - name: Esperar a que la API corra este commit
+        if: steps.disparar.outputs.pedido == 'si'
+        env:
+          DESDE: ${{ steps.disparar.outputs.desde }}
+        run: |
+          # Easypanel construye la imagen (unos minutos) y reinicia el contenedor, que aplica las migraciones al arrancar.
+          ultimo=""
+          for _ in $(seq 1 75); do
+            respuesta=$(curl -fsS -m 10 "$URL_SALUD_API" 2>/dev/null || true)
+            version=$(echo "$respuesta" | jq -r '.version // empty' 2>/dev/null || true)
+            iniciada=$(echo "$respuesta" | jq -r '.iniciadaEn // empty' 2>/dev/null || true)
+            if [ "$version" = "$GITHUB_SHA" ]; then
+              echo "✅ La API ya corre ${GITHUB_SHA::7} (arrancó $iniciada)."
+              exit 0
+            fi
+            # Si Easypanel no pasa GIT_SHA al construir, la versión es «dev»: basta con que haya arrancado después del pedido.
+            if [ "$version" = "dev" ] && [ -n "$iniciada" ] && [[ "$iniciada" > "$DESDE" ]]; then
+              echo "::warning title=Sin número de versión::La API se reinició ($iniciada) pero no informa su commit: Easypanel no pasó GIT_SHA al construir. Se da por desplegada."
+              exit 0
+            fi
+            if [ "$version" != "$ultimo" ]; then echo "La API responde con: ${version:-sin respuesta}"; ultimo="$version"; fi
+            sleep 20
+          done
+          echo "::error title=La API no llegó a la versión nueva::Después de 25 minutos $URL_SALUD_API sigue en '${ultimo:-sin respuesta}'. Revisa los registros del despliegue en Easypanel (build o migraciones)."
+          exit 1
