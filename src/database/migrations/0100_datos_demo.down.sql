@@ -14,6 +14,7 @@
 -- Membresías: incluye membresia_pagos, membresia_planes y membresias (tablas de la 0005; membresia_config es configuración y no se vacía).
 -- Catálogo por tienda: incluye catalogo_secciones (tabla de la 0007, con FK a aliados).
 -- Transporte: incluye transportador_zonas y flete_solicitudes (tablas de la 0008, con FK a transportadores y municipios).
+-- Fotos de categorías: incluye categoria_imagenes (tabla de la 0010, con FK a categorias y usuarios).
 -- El vaciado es dinámico: solo trunca las tablas de esta lista que existen (ver el bloque DO más abajo).
 -- Si se regenera, construirDown() las incluye solo (lista dinámica de tablas de negocio).
 -- =============================================================================
@@ -34,6 +35,7 @@ BEGIN
       'public.aliados',
       'public.calificaciones',
       'public.catalogo_secciones',
+      'public.categoria_imagenes',
       'public.categorias',
       'public.comision_config',
       'public.comisiones',

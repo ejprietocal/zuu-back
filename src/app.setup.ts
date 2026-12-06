@@ -7,6 +7,10 @@ import { crearValidationPipe } from './common/pipes/validacion.pipe.js';
 import type { Entorno } from './config/entorno.js';
 
 export const PREFIJO_API = 'api';
+/** Versión por defecto de las rutas (versionado por URI: `/api/v1/...`). */
+export const VERSION_API = '1';
+/** Raíz de las rutas de la API desde el origen del dominio (`/api/v1`), para armar enlaces que devuelve la propia API. */
+export const RAIZ_API = `/${PREFIJO_API}/v${VERSION_API}`;
 export const RUTA_DOCS = 'api/docs';
 
 /**
@@ -17,7 +21,7 @@ export function configurarApp(app: INestApplication): void {
   const config = app.get<ConfigService<Entorno, true>>(ConfigService);
 
   app.setGlobalPrefix(PREFIJO_API);
-  app.enableVersioning({ type: VersioningType.URI, defaultVersion: '1' });
+  app.enableVersioning({ type: VersioningType.URI, defaultVersion: VERSION_API });
   app.useGlobalPipes(crearValidationPipe());
 
   // Helmet con valores seguros por defecto; Swagger UI necesita scripts/estilos en línea, así que solo /api/docs los permite.
@@ -63,7 +67,7 @@ export function configurarSwagger(app: INestApplication): void {
     .setVersion('1.0')
     .addBearerAuth({ type: 'http', scheme: 'bearer', bearerFormat: 'JWT' })
     .addTag('Auth', 'Registro, inicio de sesión, renovación de sesión y perfil.')
-    .addTag('Catálogo', 'Categorías, departamentos y municipios.')
+    .addTag('Catálogo', 'Categorías (con su foto de portada), departamentos y municipios.')
     .addTag('Productos', 'Búsqueda, detalle, comparador de proveedores y productos relacionados.')
     .addTag('Aliados (tiendas)', 'Tiendas de los vendedores.')
     .addTag('Pedidos', 'Pedidos, línea de tiempo y cambios de estado.')

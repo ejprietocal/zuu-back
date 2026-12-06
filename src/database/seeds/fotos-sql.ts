@@ -1,13 +1,15 @@
 /**
- * Genera el SQL de la migración `0106_fotos_datos_demo` a partir del dataset de fotos de demostración
- * (`seeds/data/fotos-demo.json`, copia idéntica del que usa el mock del front). Funciones puras y determinísticas: el mismo
+ * Genera el SQL de las migraciones `0106_fotos_datos_demo` y `0110_categorias_fotos_datos_demo` a partir del dataset de fotos de
+ * demostración (`seeds/data/fotos-demo.json`, copia idéntica del que usa el mock del front). Funciones puras y determinísticas: el mismo
  * JSON da el mismo archivo, byte a byte (`datos-fotos.spec.ts` lo comprueba). La CLI que escribe los archivos es
  * `cli/generar-sql-fotos.ts` (`npm run db:sql-fotos`).
  *
  * Qué hace: pone enlaces (URL) a fotos libres en los datos de demostración, para ver el catálogo «lleno»:
  *   - `productos.imagen` por nombre del producto (y, para lo que no tenga foto propia, la foto de respaldo de su categoría);
  *   - `establecimientos.imagen`/`galeria` y `experiencias.imagen`/`galeria` por id (los de la 0102);
- *   - `profesionales.foto` por correo del usuario (columna creada por la 0006).
+ *   - `profesionales.foto` por correo del usuario (columna creada por la 0006);
+ *   - (0110) `categorias.imagen`, la foto de portada de cada categoría (columna creada por la 0010), con las mismas fotos de
+ *     respaldo por categoría.
  *
  * Qué NO hace: no descarga ni guarda archivos (solo enlaces) y no pisa lo que ya tenga foto: todos los UPDATE llevan
  * `IS NULL` (o galería vacía), así que una foto real que cargue un usuario nunca se sobrescribe. El `.down` solo deja en NULL
@@ -194,6 +196,57 @@ UPDATE experiencias
 UPDATE profesionales
    SET foto = NULL
  WHERE foto = ANY (${lista([...new Set(profesionales.map((p) => p.url))].toSorted())});
+`;
+
+  return { up, down };
+}
+
+/**
+ * `up` y `down` de la migración 0110: la foto de PORTADA de cada categoría (`categorias.imagen`, columna de la 0010), con las
+ * mismas fotos de respaldo por categoría que la 0106 usa para los productos sin foto propia (`categorias` del dataset).
+ */
+export function construirSqlFotosCategorias(d: DatosFotos): { up: string; down: string } {
+  const categorias = ordenar(Object.entries(d.categorias)).map(([slug, id]) => ({ slug, url: urlDe(d, id, `categoría ${slug}`) }));
+  const valores = filas(categorias.map((c) => `${q(c.slug)}, ${q(c.url)}`));
+
+  const up = `-- =============================================================================
+-- Zu Agro · Migración 0110 · Fotos de portada de las categorías (demostración, por enlace)
+-- =============================================================================
+-- ARCHIVO GENERADO: no lo edites a mano. Se regenera con «npm run db:sql-fotos» (src/database/seeds/fotos-sql.ts) a partir de la
+-- clave «categorias» de src/database/seeds/data/fotos-demo.json (las mismas fotos de respaldo por categoría de la 0106). Mismo
+-- JSON = mismo archivo, byte a byte. Los créditos de cada foto están en docs/creditos-fotos.md.
+--
+-- El nombre termina en «_datos_demo» A PROPÓSITO: el migrador (esMigracionDeDatosDemo, /_datos_demo\\./) la omite con
+-- INCLUIR_DATOS_DEMO=false. Corre DESPUÉS de la 0010 (columna \`categorias.imagen\`); las categorías ya existen (0009).
+--
+-- Contenido: ${categorias.length} categorías con un ENLACE a una foto libre de Wikimedia Commons en \`categorias.imagen\`. No se
+-- descarga ni se guarda ningún archivo y no pisa nada: solo toca categorías sin enlace. Una foto que suba el administrador
+-- (\`categoria_imagenes\`) tiene prioridad sobre el enlace, así que tampoco la tapa.
+-- =============================================================================
+
+UPDATE categorias c
+   SET imagen = v.url
+  FROM (VALUES
+${valores}
+  ) AS v(slug, url)
+ WHERE c.slug = v.slug
+   AND c.imagen IS NULL;
+`;
+
+  const down = `-- =============================================================================
+-- Zu Agro · Reversión de la migración 0110 · Fotos de portada de las categorías
+-- =============================================================================
+-- ARCHIVO GENERADO (npm run db:sql-fotos). Deja sin enlace SOLO las categorías cuyo valor sigue siendo exactamente el enlace que
+-- puso la 0110: un enlace distinto no se toca, ni tampoco las fotos subidas por el administrador (\`categoria_imagenes\`).
+-- =============================================================================
+
+UPDATE categorias c
+   SET imagen = NULL
+  FROM (VALUES
+${valores}
+  ) AS v(slug, url)
+ WHERE c.slug = v.slug
+   AND c.imagen = v.url;
 `;
 
   return { up, down };

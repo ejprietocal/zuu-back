@@ -1,6 +1,7 @@
 import type { ResumenAdminMembresiasDto } from '../../membresias/dto/membresias-respuestas.dto.js';
 import type { Especialidad, EstadoFichaProfesional, EstadoPedido } from '../../../common/types/dominio.js';
 import type { Rol } from '../../../common/types/rol.js';
+import type { OrigenImagenCategoria } from '../../catalogo/domain/imagen-categoria.js';
 import { AliadoDto } from '../../aliados/dto/aliado.dto.js';
 import { PedidoEventoDto } from '../../pedidos/dto/pedido.dto.js';
 import {
@@ -197,4 +198,28 @@ export class ProfesionalAdminDto {
   contactosMes: number;
   creadoEn: string;
   actualizadoEn: string;
+}
+
+// ───────────── categorías (foto de la portada) ─────────────
+
+/** `GET /admin/categorias`: cada categoría del marketplace con su foto de portada y de dónde sale. */
+export class CategoriaAdminDto {
+  id: string;
+  /** Identificador legible: `avicultura`, `ganaderia`… */
+  slug: string;
+  nombre: string;
+  /** Nombre de ícono lucide que dibuja el front. */
+  icono: string;
+  /** Posición en la portada (menor primero), tal como está guardada. */
+  orden: number;
+  /** La misma que ve el público en `GET /categorias`: ruta de la foto subida, enlace o `null` (sin foto). */
+  imagen: string | null;
+  /** `subida` (la subió el administrador), `enlace` (URL guardada, p. ej. las fotos de demostración) o `null`. */
+  origenImagen: OrigenImagenCategoria | null;
+  /** Solo con foto subida: tipo detectado por los bytes (`image/jpeg`, `image/png` o `image/webp`). */
+  imagenTipo: string | null;
+  /** Solo con foto subida: peso en bytes. */
+  imagenBytes: number | null;
+  /** Solo con foto subida: cuándo se subió (ISO 8601 con zona). */
+  imagenActualizadaEn: string | null;
 }

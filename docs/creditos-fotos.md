@@ -1,6 +1,6 @@
 # Créditos de las fotos de demostración
 
-Las fotos del catálogo de demostración (productos, experiencias, establecimientos y retratos de profesionales) son **enlaces** a imágenes de
+Las fotos del catálogo de demostración (productos, experiencias, establecimientos, retratos de profesionales y la portada de las categorías, migraciones `0106` y `0110`) son **enlaces** a imágenes de
 [Wikimedia Commons](https://commons.wikimedia.org/) con licencia libre. No se descarga ni se guarda ningún archivo en este repositorio.
 
 - Licencias aceptadas: CC0, dominio público, **CC BY** (atribución) y, solo cuando no había alternativa, **CC BY-SA** (atribución; el «compartir igual» solo afecta a obras derivadas, y aquí las imágenes se muestran sin modificar).

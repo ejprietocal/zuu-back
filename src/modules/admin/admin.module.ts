@@ -5,6 +5,9 @@ import { ProfesionalesModule } from '../profesionales/profesionales.module.js';
 import { AdminController } from './admin.controller.js';
 import { AliadosAdminRepository } from './aliados-admin.repository.js';
 import { AliadosAdminService } from './aliados-admin.service.js';
+import { CategoriasAdminController } from './categorias-admin.controller.js';
+import { CategoriasAdminRepository } from './categorias-admin.repository.js';
+import { CategoriasAdminService } from './categorias-admin.service.js';
 import { ExperienciasAdminController } from './experiencias-admin.controller.js';
 import { ExperienciasAdminService } from './experiencias-admin.service.js';
 import { MembresiasAdminController, MembresiasReporteAdminController } from './membresias-admin.controller.js';
@@ -17,7 +20,10 @@ import { ReportesAdminService } from './reportes-admin.service.js';
 import { UsuariosAdminRepository } from './usuarios-admin.repository.js';
 import { UsuariosAdminService } from './usuarios-admin.service.js';
 
-/** Administración (`/admin/*`): panel general, usuarios, tiendas, profesionales, experiencias, membresías, bitácora y reportes. */
+/**
+ * Administración (`/admin/*`): panel general, usuarios, tiendas, profesionales, experiencias, membresías, fotos de las
+ * categorías, bitácora y reportes.
+ */
 @Module({
   imports: [ProfesionalesModule, ExperienciasModule, MembresiasModule],
   controllers: [
@@ -25,6 +31,7 @@ import { UsuariosAdminService } from './usuarios-admin.service.js';
     ExperienciasAdminController,
     MembresiasAdminController,
     MembresiasReporteAdminController,
+    CategoriasAdminController,
   ],
   providers: [
     UsuariosAdminRepository,
@@ -38,6 +45,8 @@ import { UsuariosAdminService } from './usuarios-admin.service.js';
     OperacionesAdminService,
     ReportesAdminRepository,
     ReportesAdminService,
+    CategoriasAdminRepository,
+    CategoriasAdminService,
   ],
 })
 export class AdminModule {}

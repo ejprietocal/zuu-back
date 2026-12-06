@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { esMigracionDeDatosDemo } from '../migrador.js';
-import { construirSqlFotos, type DatosFotos } from './fotos-sql.js';
+import { esMigracionDeDatosDemo, leerMigraciones } from '../migrador.js';
+import { construirSqlFotos, construirSqlFotosCategorias, type DatosFotos } from './fotos-sql.js';
 
 const MIGRACIONES = join(import.meta.dirname, '..', 'migrations');
 const leer = (...ruta: string[]): string => readFileSync(join(import.meta.dirname, ...ruta), 'utf8');
@@ -126,5 +126,57 @@ describe('migración 0106_fotos_datos_demo (generada desde el dataset)', () => {
 
   it('un dataset inconsistente falla con un mensaje claro (no genera SQL a medias)', () => {
     expect(() => construirSqlFotos({ ...datos, productos: { Huevo: 'no-existe' } })).toThrow(/la fuente «no-existe»/);
+  });
+});
+
+describe('migración 0110_categorias_fotos_datos_demo (foto de portada de cada categoría, generada desde el dataset)', () => {
+  const { up, down } = construirSqlFotosCategorias(datos);
+  /** Pares `(slug, url)` del bloque VALUES de un script. */
+  const pares = (sql: string): [string, string][] =>
+    [...sql.matchAll(/^ {2}\('([a-z]+)', '([^']+)'\)/gm)].map((m) => [m[1], m[2]]);
+
+  it('los archivos de migraciones coinciden con lo que genera el código (no se editan a mano) y es determinística', () => {
+    expect(migracion('0110_categorias_fotos_datos_demo.up.sql')).toBe(up);
+    expect(migracion('0110_categorias_fotos_datos_demo.down.sql')).toBe(down);
+    const otra = construirSqlFotosCategorias(structuredClone(datos));
+    expect(otra.up).toBe(up);
+    expect(otra.down).toBe(down);
+  });
+
+  it('es de datos de demostración (INCLUIR_DATOS_DEMO=false la omite) y corre después de la 0010 y de la 0106', async () => {
+    expect(esMigracionDeDatosDemo('0110_categorias_fotos_datos_demo.up.sql')).toBe(true);
+    expect(esMigracionDeDatosDemo('0010_categorias_imagen.up.sql')).toBe(false);
+    const v = (await leerMigraciones(MIGRACIONES, () => false)).map((m) => m.version);
+    expect(v.indexOf('0010')).toBeGreaterThan(v.indexOf('0009'));
+    expect(v.indexOf('0010')).toBeLessThan(v.indexOf('0100'));
+    expect(v.indexOf('0110')).toBeGreaterThan(v.indexOf('0106'));
+  });
+
+  it('pone en las 7 categorías las mismas fotos de respaldo que la 0106 usa para los productos (enlaces https, ≤ 500)', () => {
+    const esperados = CATEGORIAS.map((slug): [string, string] => [slug, datos.fuentes[datos.categorias[slug]].url]);
+    expect(pares(up)).toEqual(esperados);
+    expect(pares(down)).toEqual(esperados);
+    for (const [, url] of esperados) {
+      expect(url).toMatch(/^https:\/\//);
+      expect(url.length).toBeLessThanOrEqual(500);
+      expect(migracion('0106_fotos_datos_demo.up.sql')).toContain(url);
+    }
+  });
+
+  it('solo actualiza categorias.imagen, sin pisar un enlace existente; el down solo borra el enlace exacto de cada categoría', () => {
+    const sentencias = (sql: string) => sql.replace(/^--.*$/gm, '');
+    expect(sentencias(up)).not.toMatch(/\b(DELETE|DROP|TRUNCATE|INSERT|ALTER)\b/);
+    expect(sentencias(up).match(/^UPDATE (\w+)/gm)).toEqual(['UPDATE categorias']);
+    expect(up).toMatch(/AND c\.imagen IS NULL;\n$/);
+    expect(sentencias(down)).not.toMatch(/\b(DELETE|DROP|TRUNCATE|INSERT|ALTER)\b/);
+    expect(sentencias(down).match(/^UPDATE (\w+)/gm)).toEqual(['UPDATE categorias']);
+    expect(down).toMatch(/WHERE c\.slug = v\.slug\n {3}AND c\.imagen = v\.url;\n$/);
+    expect(sentencias(up)).not.toMatch(/categoria_imagenes/);
+  });
+
+  it('un dataset inconsistente falla con un mensaje claro', () => {
+    expect(() => construirSqlFotosCategorias({ ...datos, categorias: { avicultura: 'no-existe' } })).toThrow(
+      /la fuente «no-existe» \(categoría avicultura\)/,
+    );
   });
 });

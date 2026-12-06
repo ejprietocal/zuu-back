@@ -9,6 +9,12 @@ export class CategoriaDto {
   descripcion: string;
   /** Nombre de ícono lucide que dibuja el front. */
   icono: string;
+  /**
+   * Foto de portada. Si el administrador subió una: ruta desde la raíz del dominio de la API
+   * (`/api/v1/categorias/{slug}/imagen?v={version}`; `v` cambia con cada foto). Si no, el enlace guardado (http/https) tal
+   * cual. `null` = sin foto (el front dibuja la ilustración).
+   */
+  imagen: string | null;
 }
 
 export class DepartamentoDto {
